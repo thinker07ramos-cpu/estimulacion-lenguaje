@@ -1533,7 +1533,26 @@ switchModule('dashboard', homeBtn);
     }
   }
 }
-        
+
+    function updateTopHeaderToggleLabel() {
+  const btn = document.getElementById('toggleTopNavBtn');
+  if (!btn) return;
+  const isCollapsed = document.body.classList.contains('top-nav-collapsed');
+  btn.textContent = isCollapsed ? '☰ Menú' : '✕ Ocultar';
+  btn.title = isCollapsed ? 'Mostrar barra superior' : 'Ocultar barra superior';
+}
+
+function toggleTopHeaderBar() {
+  document.body.classList.toggle('top-nav-collapsed');
+  updateTopHeaderToggleLabel();
+}
+
+function syncTopHeaderForView(viewName) {
+  const shouldCollapse = viewName === 'comunicador' || viewName === 'vocabulario';
+  document.body.classList.toggle('top-nav-collapsed', shouldCollapse);
+  updateTopHeaderToggleLabel();
+}
+    
     function drawPdfProgressBar(doc, x, y, width, height, percent, label, fillColor) {
   const safePct = Math.max(0, Math.min(100, Number(percent) || 0));
   const color = Array.isArray(fillColor) && fillColor.length === 3 ? fillColor : [80, 184, 156];
