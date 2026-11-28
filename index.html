@@ -1552,14 +1552,6 @@ function syncTopHeaderForView(viewName) {
   document.body.classList.toggle('top-nav-collapsed', shouldCollapse);
   updateTopHeaderToggleLabel();
 }
-    
-    function updateTopHeaderToggleLabel() {
-  const btn = document.getElementById('toggleTopNavBtn');
-  if (!btn) return;
-  const isCollapsed = document.body.classList.contains('top-nav-collapsed');
-  btn.textContent = isCollapsed ? '☰ Menú' : '✕ Ocultar';
-  btn.title = isCollapsed ? 'Mostrar barra superior' : 'Ocultar barra superior';
-}
 
 function toggleTopHeaderBar() {
   document.body.classList.toggle('top-nav-collapsed');
