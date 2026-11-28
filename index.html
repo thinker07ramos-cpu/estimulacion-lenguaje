@@ -1507,7 +1507,11 @@ switchModule('dashboard', homeBtn);
   const targetSec = document.getElementById(`view-${modId}`);
   if (targetSec) targetSec.classList.add('active');
 
-  const topBar = document.getElementById('topSentenceBar');
+  if (typeof syncTopHeaderForView === 'function') {
+    syncTopHeaderForView(modId);
+  }
+      
+      const topBar = document.getElementById('topSentenceBar');
   if (modId === 'comunicador') {
     topBar.style.display = 'flex';
   } else {
