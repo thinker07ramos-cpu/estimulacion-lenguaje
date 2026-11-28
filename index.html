@@ -1447,7 +1447,8 @@ if (importBackupInput) importBackupInput.addEventListener("change", importBackup
       currentFonoAgeGroup = pat.ageGroup; currentSemanticaAgeGroup = pat.ageGroup;
       persistState();
       document.getElementById('profileModal').style.display = 'none';
-      document.getElementById('topSentenceBar').style.display = 'flex';
+      const homeBtn = document.querySelector('.mod-btn[data-module="dashboard"]');
+switchModule('dashboard', homeBtn);
       renderGrid();
       renderVocabGrid();
       renderAgendaTimeline();
