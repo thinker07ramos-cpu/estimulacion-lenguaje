@@ -3134,11 +3134,92 @@ document.getElementById('agendaWebResults').innerHTML = '';
       updateStatsUI();
     }
 
-    function updateSentenceStrip() {
-      const strip = document.getElementById('sentenceStrip');
-      if (!sentence.length) { strip.innerHTML = '<span style="color: var(--text-muted); font-size: 15px;">Toca las tarjetas para formar una frase...</span>'; return; }
-      strip.innerHTML = sentence.map(i => `<div class="mini-card">${i.isCustom?`<img src="${i.imgSrc}">`:`<span>${i.emoji}</span>`}<span class="lbl">${i.word}</span></div>`).join('');
+    function moveSentenceItem(index, direction) {
+  const targetIndex = index + direction;
+  if (targetIndex < 0 || targetIndex >= sentence.length) return;
+  const temp = sentence[index];
+  sentence[index] = sentence[targetIndex];
+  sentence[targetIndex] = temp;
+  updateSentenceStrip();
+  persistState();
+}
+
+function removeSentenceItem(index) {
+  if (index < 0 || index >= sentence.length) return;
+  sentence.splice(index, 1);
+  updateSentenceStrip();
+  persistState();
+}
+
+function updateSentenceStrip() {
+  const strip = document.getElementById('sentenceStrip');
+  if (!strip) return;
+  strip.innerHTML = '';
+
+  if (!Array.isArray(sentence) || sentence.length === 0) {
+    strip.innerHTML = '<span style="color: var(--text-muted); font-size: 15px;">Toca las tarjetas para formar una frase...</span>';
+    return;
+  }
+
+  sentence.forEach((item, idx) => {
+    const mini = document.createElement('div');
+    mini.className = 'mini-card';
+    mini.style.position = 'relative';
+
+    const controls = document.createElement('div');
+    controls.style.cssText = 'display: flex; gap: 4px; align-items: center; justify-content: center; margin-bottom: 4px;';
+
+    if (idx > 0) {
+      const leftBtn = document.createElement('button');
+      leftBtn.type = 'button';
+      leftBtn.textContent = '◀';
+      leftBtn.title = 'Mover a la izquierda';
+      leftBtn.style.cssText = 'border: 1px solid var(--border-soft); background: var(--option-bg); color: var(--text-main); border-radius: 6px; padding: 1px 5px; font-size: 10px; cursor: pointer; line-height: 1.2;';
+      leftBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        moveSentenceItem(idx, -1);
+      });
+      controls.appendChild(leftBtn);
     }
+
+    if (idx < sentence.length - 1) {
+      const rightBtn = document.createElement('button');
+      rightBtn.type = 'button';
+      rightBtn.textContent = '▶';
+      rightBtn.title = 'Mover a la derecha';
+      rightBtn.style.cssText = 'border: 1px solid var(--border-soft); background: var(--option-bg); color: var(--text-main); border-radius: 6px; padding: 1px 5px; font-size: 10px; cursor: pointer; line-height: 1.2;';
+      rightBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        moveSentenceItem(idx, 1);
+      });
+      controls.appendChild(rightBtn);
+    }
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.textContent = '✕';
+    delBtn.title = 'Quitar este pictograma';
+    delBtn.style.cssText = 'border: none; background: var(--danger); color: #fff; border-radius: 6px; padding: 1px 5px; font-size: 10px; font-weight: bold; cursor: pointer; line-height: 1.2;';
+    delBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      removeSentenceItem(idx);
+    });
+    controls.appendChild(delBtn);
+
+    const visualHtml = item.isCustom || item.isImage
+      ? `<img src="${item.imgSrc}" alt="${item.word}">`
+      : `<span>${item.emoji || '⭐'}</span>`;
+
+    const lbl = document.createElement('div');
+    lbl.className = 'lbl';
+    lbl.textContent = item.word || '';
+
+    mini.appendChild(controls);
+    mini.insertAdjacentHTML('beforeend', visualHtml);
+    mini.appendChild(lbl);
+    strip.appendChild(mini);
+  });
+}
 
     function speakSentence() { if(sentence.length) speak(sentence.map(s => s.word).join(' ')); }
     function clearSentence() { sentence = []; updateSentenceStrip(); persistState(); }
