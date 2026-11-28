@@ -1552,12 +1552,6 @@ function syncTopHeaderForView(viewName) {
   document.body.classList.toggle('top-nav-collapsed', shouldCollapse);
   updateTopHeaderToggleLabel();
 }
-
-function syncTopHeaderForView(viewName) {
-  const shouldCollapse = viewName === 'comunicador' || viewName === 'vocabulario';
-  document.body.classList.toggle('top-nav-collapsed', shouldCollapse);
-  updateTopHeaderToggleLabel();
-}
     
     function drawPdfProgressBar(doc, x, y, width, height, percent, label, fillColor) {
   const safePct = Math.max(0, Math.min(100, Number(percent) || 0));
