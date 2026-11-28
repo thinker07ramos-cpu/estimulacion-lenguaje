@@ -1221,6 +1221,11 @@ if (credStatusEl && localAccountInfo.username) {
         });
       }
 
+      const newAgendaBtn = document.getElementById("newAgendaBtn");
+      if (newAgendaBtn) {
+        newAgendaBtn.addEventListener("click", createNewAgenda);
+      }
+      
       document.getElementById("themeToggleBtn").addEventListener("click", cycleTheme);
       document.getElementById("rFamiliar").addEventListener("click", () => setRole("Padre / Madre", "familiar"));
       document.getElementById("rPsico").addEventListener("click", () => setRole("Psicólogo", "psicologo"));
