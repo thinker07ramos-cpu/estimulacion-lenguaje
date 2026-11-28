@@ -1553,11 +1553,6 @@ function syncTopHeaderForView(viewName) {
   updateTopHeaderToggleLabel();
 }
 
-function toggleTopHeaderBar() {
-  document.body.classList.toggle('top-nav-collapsed');
-  updateTopHeaderToggleLabel();
-}
-
 function syncTopHeaderForView(viewName) {
   const shouldCollapse = viewName === 'comunicador' || viewName === 'vocabulario';
   document.body.classList.toggle('top-nav-collapsed', shouldCollapse);
