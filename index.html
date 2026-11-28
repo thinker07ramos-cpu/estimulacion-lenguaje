@@ -2901,20 +2901,65 @@ document.getElementById('agendaWebResults').innerHTML = '';
     }
 
     function saveCurrentRoutine() {
-      const pat = getCurrentPatient();
-      if(!pat.agendaSteps || pat.agendaSteps.length === 0) { alert("La agenda actual está vacía."); return; }
-      const routineName = prompt("Ingresa un nombre para guardar esta rutina:");
-      if(!routineName || !routineName.trim()) return;
+  const pat = getCurrentPatient();
+  if (!pat || !pat.agendaSteps || pat.agendaSteps.length === 0) {
+    alert("La agenda actual está vacía.");
+    return;
+  }
 
-      const templateSteps = pat.agendaSteps.map(s => ({ ...s, id: Date.now() + Math.random(), completed: false }));
-      savedRoutinesTemplates.push({
-        name: routineName.trim(),
-        steps: templateSteps
-      });
-      persistState();
-      updateSavedRoutinesDropdown();
-      alert(`¡Rutina "${routineName}" guardada correctamente!`);
+  const rawInput = prompt("Ingresa un nombre para guardar esta rutina:");
+  if (!rawInput || !rawInput.trim()) return;
+
+  const baseName = rawInput.trim();
+  const normalizedName = baseName.toLowerCase();
+  const existingIndex = savedRoutinesTemplates.findIndex(
+    (rut) => (rut.name || "").trim().toLowerCase() === normalizedName
+  );
+
+  let finalName = baseName;
+  let shouldOverwrite = false;
+
+  if (existingIndex !== -1) {
+    shouldOverwrite = confirm(
+      `Ya existe una rutina guardada llamada "${savedRoutinesTemplates[existingIndex].name}".\n\n¿Deseas SOBRESCRIBIRLA?\n(Pulsa Cancelar para guardarla como una plantilla nueva sin borrar la anterior).`
+    );
+
+    if (!shouldOverwrite) {
+      let counter = 2;
+      let candidate = `${baseName} (${counter})`;
+      while (
+        savedRoutinesTemplates.some(
+          (rut) => (rut.name || "").trim().toLowerCase() === candidate.toLowerCase()
+        )
+      ) {
+        counter += 1;
+        candidate = `${baseName} (${counter})`;
+      }
+      finalName = candidate;
     }
+  }
+
+  const templateSteps = pat.agendaSteps.map((s, idx) => ({
+    ...s,
+    id: Date.now() + Math.random() + idx,
+    completed: false
+  }));
+
+  const newTemplate = {
+    name: finalName,
+    steps: templateSteps
+  };
+
+  if (shouldOverwrite && existingIndex !== -1) {
+    savedRoutinesTemplates[existingIndex] = newTemplate;
+  } else {
+    savedRoutinesTemplates.push(newTemplate);
+  }
+
+  persistState();
+  updateSavedRoutinesDropdown();
+  alert(`¡Rutina "${finalName}" guardada correctamente!`);
+}
 
     function updateSavedRoutinesDropdown() {
       const select = document.getElementById('savedRoutinesSelect');
