@@ -1542,7 +1542,8 @@ switchModule('dashboard', homeBtn);
   const btn = document.getElementById('toggleTopNavBtn');
   if (!btn) return;
   const isCollapsed = document.body.classList.contains('top-nav-collapsed');
-  btn.textContent = isCollapsed ? '☰ Menú' : '✕ Ocultar';
+  btn.textContent = '⚙️';
+  btn.setAttribute('aria-expanded', String(!isCollapsed));
   btn.title = isCollapsed ? 'Mostrar barra superior' : 'Ocultar barra superior';
 }
 
