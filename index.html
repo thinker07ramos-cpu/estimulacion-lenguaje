@@ -2759,6 +2759,31 @@ function toggleAgendaFocusMode() {
   updateAgendaProgress(pat.agendaSteps);
 }
 
+    function createNewAgenda() {
+  const pat = typeof getCurrentPatient === "function" ? getCurrentPatient() : null;
+  if (!pat) return;
+
+  const hasExistingSteps = Array.isArray(pat.agendaSteps) && pat.agendaSteps.length > 0;
+  if (hasExistingSteps) {
+    const proceed = confirm(
+      "¿Iniciar una agenda nueva y vacía para este paciente? Si aún no guardaste la actual como plantilla, hazlo primero con 'Guardar Rutina'."
+    );
+    if (!proceed) return;
+  }
+
+  pat.agendaSteps = [];
+
+  if (typeof persistState === "function") {
+    persistState();
+  }
+  if (typeof renderAgendaTimeline === "function") {
+    renderAgendaTimeline();
+  }
+  if (typeof updateAgendaProgress === "function") {
+    updateAgendaProgress([]);
+  }
+}
+    
     function moveAgendaStep(index, delta) {
   const pat = typeof getCurrentPatient === 'function' ? getCurrentPatient() : null;
   if (!pat || !Array.isArray(pat.agendaSteps)) return;
