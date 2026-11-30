@@ -440,12 +440,15 @@ body.top-nav-collapsed .view-section {
         </div>
 
         <div class="dashboard-card">
-          <div>
-            <h4>🧩 Fonología y Semántica</h4>
-            <p style="font-size: 14px;">Ejercicios de sonido inicial, asociación de palabras, uniones y agrupación por atributos (color, forma, tamaño).</p>
-          </div>
-          <button class="action-btn btn-speak" type="button" style="font-size: 14px; padding: 10px; margin-top: 15px;" onclick="switchModule('fonologia', null)">Ir a Fonología ➔</button>
-        </div>
+  <div>
+    <h4>🧩 Fonología y Semántica</h4>
+    <p style="font-size: 14px;">Ejercicios de sonido inicial, asociación de palabras, uniones y agrupación por atributos (color, forma, tamaño).</p>
+  </div>
+  <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 15px;">
+    <button class="action-btn btn-speak" type="button" style="font-size: 13px; padding: 10px 12px; flex: 1; min-width: 120px;" onclick="switchModule('fonologia', null)">Ir a Fonología ➔</button>
+    <button class="action-btn btn-speak" type="button" style="font-size: 13px; padding: 10px 12px; flex: 1; min-width: 120px; background-color: var(--primary);" onclick="switchModule('semantica', null)">Ir a Semántica ➔</button>
+  </div>
+</div>
 
         <div class="dashboard-card">
           <div>
