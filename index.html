@@ -4378,7 +4378,20 @@ function resetSemanticaRoundUI() {
     function initSemanticaGame() {
   const pairs = semanticaDatabase[currentSemanticaAgeGroup] || semanticaDatabase["3-6"] || [];
   if (!pairs.length) return;
-  curSem = pairs[Math.floor(Math.random() * pairs.length)];
+
+  const fb = document.getElementById("semanticaFeedback");
+  if (fb) {
+    fb.innerText = "";
+  }
+
+  const candidates =
+    pairs.length > 1 && typeof lastSemItem !== "undefined" && lastSemItem
+      ? pairs.filter((item) => item !== lastSemItem)
+      : pairs;
+
+  curSem = candidates[Math.floor(Math.random() * candidates.length)];
+  lastSemItem = curSem;
+
   renderSemanticaRound(pairs, curSem);
 }
     
