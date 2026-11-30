@@ -4398,11 +4398,13 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
   const feedbackEl = document.getElementById("semanticaFeedback");
   const grid = document.getElementById("semanticaOptions");
 
-  const consigna = semPromptOf(itemActual);
-  const correcta = semCorrectOf(itemActual);
-  const emojiMatch = consigna.match(
-    /[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF]/
-  );
+  const consigna = typeof getSemanticaPromptValue === "function"
+    ? getSemanticaPromptValue(itemActual)
+    : String(itemActual.prompt || "").trim();
+  const correcta = typeof getSemanticaCorrectValue === "function"
+    ? getSemanticaCorrectValue(itemActual)
+    : String(itemActual.targetCorrect || itemActual.correct || "").trim();
+  const emojiMatch = consigna.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF]/);
   const visual = itemActual.emoji || (emojiMatch ? emojiMatch[0] : "🧠");
 
   if (promptEl) promptEl.innerText = consigna;
@@ -4418,13 +4420,21 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
     : Array.isArray(listaEjercicios)
       ? listaEjercicios
           .filter((it) => it !== itemActual)
-          .map((it) => semCorrectOf(it))
+          .map((it) =>
+            typeof getSemanticaCorrectValue === "function"
+              ? getSemanticaCorrectValue(it)
+              : it.targetCorrect || it.correct || ""
+          )
           .filter(Boolean)
       : [];
 
   const vistas = new Set();
   const opcionesUnicas = [correcta, ...distractorsRaw]
-    .map((op) => semTextOf(op))
+    .map((op) =>
+      typeof getSemanticaLabel === "function"
+        ? getSemanticaLabel(op)
+        : String(op || "").trim()
+    )
     .filter((texto) => {
       if (!texto) return false;
       const key = texto.toLowerCase();
