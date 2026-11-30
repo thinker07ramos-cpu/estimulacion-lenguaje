@@ -3035,6 +3035,7 @@ function toggleAgendaFocusMode() {
     speak("Modo enfoque desactivado.");
   }
 }
+    
     function renderAgendaTimeline() {
   const pat = getCurrentPatient();
   const container = document.getElementById('agendaTimelineContainer');
@@ -3048,8 +3049,22 @@ function toggleAgendaFocusMode() {
   if (!pat.agendaSteps || pat.agendaSteps.length === 0) {
     updateAgendaProgress([]);
     container.innerHTML = '<p style="text-align:center; color:var(--text-muted);">No hay actividades en la agenda de este paciente.</p>';
+    if (typeof applyAgendaRoleUI === 'function') {
+      applyAgendaRoleUI();
+    }
     return;
   }
+
+  const perms = typeof getAgendaRolePermissions === 'function'
+    ? getAgendaRolePermissions()
+    : {
+        canToggleDone: true,
+        canLoadTemplate: true,
+        canEditSteps: true,
+        canReorderSteps: true,
+        canSaveRoutine: true,
+        canDeleteRoutine: true
+      };
 
   const totalSteps = pat.agendaSteps.length;
   const activeIndex = pat.agendaSteps.findIndex(step => !step.completed);
@@ -3097,8 +3112,8 @@ function toggleAgendaFocusMode() {
         </div>
       </div>
       <div style="display: flex; gap: 8px; align-items: center;">
-        ${!isFocus ? `
-          <div style="display: flex; flex-direction: column; gap: 4px;">
+        ${!isFocus && perms.canReorderSteps ? `
+          <div style="display: flex; flex-direction: column; gap: 4px;" data-agenda-action="reorder-step">
             <button class="action-btn" type="button" style="font-size: 11px; padding: 4px 8px; background: var(--primary); min-height: 24px; ${!canMoveUp ? 'opacity:0.3; cursor:default;' : ''}" title="Mover arriba" onclick="moveAgendaStep(${index}, -1)" ${!canMoveUp ? 'disabled' : ''}>⬆️</button>
             <button class="action-btn" type="button" style="font-size: 11px; padding: 4px 8px; background: var(--primary); min-height: 24px; ${!canMoveDown ? 'opacity:0.3; cursor:default;' : ''}" title="Mover abajo" onclick="moveAgendaStep(${index}, 1)" ${!canMoveDown ? 'disabled' : ''}>⬇️</button>
           </div>
@@ -3106,8 +3121,8 @@ function toggleAgendaFocusMode() {
         <button class="action-btn ${step.completed ? 'btn-clear' : 'btn-speak'}" type="button" style="font-size: 14px; padding: 10px 14px; min-height: 44px;" onclick="toggleAgendaStep(${step.id})">
           ${step.completed ? '↩️' : '✅'}
         </button>
-        ${!isFocus ? `
-          <button class="delete-badge" type="button" onclick="deleteAgendaStep(${step.id})">✕</button>
+        ${!isFocus && perms.canEditSteps ? `
+          <button class="delete-badge" type="button" data-agenda-action="delete-step" onclick="deleteAgendaStep(${step.id})">✕</button>
         ` : ''}
       </div>
     `;
@@ -3115,6 +3130,9 @@ function toggleAgendaFocusMode() {
   });
 
   updateAgendaProgress(pat.agendaSteps);
+  if (typeof applyAgendaRoleUI === 'function') {
+    applyAgendaRoleUI();
+  }
 }
 
     function createNewAgenda() {
