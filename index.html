@@ -1426,25 +1426,18 @@ if (importBackupInput) importBackupInput.addEventListener("change", importBackup
   if (panelBtn) {
     panelBtn.style.display = currentRoleKey === 'familiar' ? 'none' : 'block';
   }
-
   const vocabUploadBtn = document.querySelector('#vocabGrid .vocab-upload-card, #vocabUploadCardBtn');
   if (vocabUploadBtn && typeof configureVocabUploadButtonByRole === 'function') {
     configureVocabUploadButtonByRole(vocabUploadBtn);
   }
-}
-
-    function applyRolePermissions() {
-  const panelBtn = document.getElementById('navPanelBtn');
-  if (panelBtn) {
-    panelBtn.style.display = currentRoleKey === 'familiar' ? 'none' : 'block';
+  if (typeof syncDashboardByRole === 'function') {
+    syncDashboardByRole();
   }
-  const vocabUploadBtn = document.querySelector('#vocabGrid .vocab-upload-card, #vocabUploadCardBtn');
-  if (vocabUploadBtn && typeof configureVocabUploadButtonByRole === 'function') {
-    configureVocabUploadButtonByRole(vocabUploadBtn);
+  if (typeof applyAgendaRoleUI === 'function') {
+    applyAgendaRoleUI();
   }
-  syncDashboardByRole();
 }
-
+    
 function syncDashboardByRole() {
   const grid = document.querySelector('#view-dashboard .dashboard-grid');
   const panelCard = grid ? grid.querySelector('.dashboard-card:last-child') : null;
