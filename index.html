@@ -4314,7 +4314,62 @@ function checkUnir(opt) {
       initSemanticaGame();
     }
 
-    function renderSemanticaRound(listaEjercicios, itemActual) {
+    let curSem = null;
+let lastSemItem = null;
+let semanticaNextRoundTimer = null;
+
+function getSemanticaLabel(val) {
+  if (typeof val === "string") return val.trim();
+  if (!val || typeof val !== "object") return "";
+  return String(
+    val.label || val.text || val.word || val.name || val.title || ""
+  ).trim();
+}
+
+function getSemanticaCorrectValue(item) {
+  if (!item || typeof item !== "object") return "";
+  return getSemanticaLabel(
+    item.targetCorrect || item.correct || item.answer || item.word || ""
+  );
+}
+
+function getSemanticaPromptValue(item) {
+  if (!item || typeof item !== "object") return "";
+  return String(item.prompt || item.question || item.text || "").trim();
+}
+
+function initSemanticaGame() {
+  if (semanticaNextRoundTimer) {
+    clearTimeout(semanticaNextRoundTimer);
+    semanticaNextRoundTimer = null;
+  }
+
+  const db =
+    typeof semanticaDatabase === "object" && semanticaDatabase
+      ? semanticaDatabase
+      : {};
+  const ageKey =
+    typeof currentSemanticaAgeGroup === "string" && Array.isArray(db[currentSemanticaAgeGroup])
+      ? currentSemanticaAgeGroup
+      : Array.isArray(db["3-6"])
+        ? "3-6"
+        : Object.keys(db)[0];
+
+  const listaEjercicios = ageKey && Array.isArray(db[ageKey]) ? db[ageKey] : [];
+  if (!listaEjercicios.length) return;
+
+  const candidatos =
+    listaEjercicios.length > 1 && lastSemItem
+      ? listaEjercicios.filter((item) => item !== lastSemItem)
+      : listaEjercicios;
+
+  curSem = candidatos[Math.floor(Math.random() * candidatos.length)];
+  lastSemItem = curSem;
+
+  renderSemanticaRound(listaEjercicios, curSem);
+}
+
+function renderSemanticaRound(listaEjercicios, itemActual) {
   if (!itemActual) return;
 
   const promptEl = document.getElementById("semanticaPrompt");
@@ -4322,8 +4377,8 @@ function checkUnir(opt) {
   const feedbackEl = document.getElementById("semanticaFeedback");
   const grid = document.getElementById("semanticaOptions");
 
-  const consigna = String(itemActual.prompt || "").trim();
-  const correcta = String(itemActual.targetCorrect || itemActual.correct || "").trim();
+  const consigna = getSemanticaPromptValue(itemActual);
+  const correcta = getSemanticaCorrectValue(itemActual);
   const visual =
     itemActual.emoji ||
     consigna.split(/\s+/).find((tok) => /\p{Emoji}/u.test(tok)) ||
@@ -4331,190 +4386,106 @@ function checkUnir(opt) {
 
   if (promptEl) promptEl.innerText = consigna;
   if (emojiEl) emojiEl.innerText = visual;
-  if (feedbackEl) feedbackEl.innerText = "";
+  if (feedbackEl) {
+    feedbackEl.innerText = "";
+    feedbackEl.style.color = "";
+  }
   if (!grid) return;
 
-  const itemConRespuesta = Object.assign({}, itemActual, {
-    correct: correcta,
-    targetCorrect: correcta
-  });
-
-  let opts =
-    typeof obtenerOpcionesConRespaldoVV === "function"
-      ? obtenerOpcionesConRespaldoVV(listaEjercicios, itemConRespuesta, 3)
+  const distractoresRaw = Array.isArray(itemActual.distractors)
+    ? itemActual.distractors
+    : Array.isArray(listaEjercicios)
+      ? listaEjercicios
+          .filter((it) => it !== itemActual)
+          .map((it) => getSemanticaCorrectValue(it))
+          .filter(Boolean)
       : [];
 
-  if (!Array.isArray(opts) || opts.length === 0) {
-    const distractores = Array.isArray(itemActual.distractors)
-      ? itemActual.distractors
-      : Array.isArray(listaEjercicios)
-        ? listaEjercicios
-            .filter((item) => item !== itemActual)
-            .map((item) => item.targetCorrect || item.correct)
-            .filter(Boolean)
-        : [];
-    opts = Array.from(new Set([correcta, ...distractors].filter(Boolean))).sort(
-      () => Math.random() - 0.5
-    );
-  }
+  const vistas = new Set();
+  const opcionesUnicas = [correcta, ...distractorsRaw]
+    .map((op) => getSemanticaLabel(op))
+    .filter((texto) => {
+      if (!texto) return false;
+      const key = texto.toLowerCase();
+      if (vistas.has(key)) return false;
+      vistas.add(key);
+      return true;
+    });
+
+  const opcionesBarajadas = [...opcionesUnicas].sort(() => Math.random() - 0.5);
 
   grid.innerHTML = "";
-  opts.forEach((opcionTexto) => {
+  opcionesBarajadas.forEach((opcionTexto) => {
     const b = document.createElement("button");
     b.className = "fono-option";
     b.type = "button";
     b.innerText = opcionTexto;
-    b.onclick = () => {
-      const esAcierto =
-        typeof esRespuestaCorrectaVV === "function"
-          ? esRespuestaCorrectaVV(itemConRespuesta, opcionTexto)
-          : String(opcionTexto).trim().toLowerCase() === correcta.toLowerCase();
-
-      if (!feedbackEl) return;
-
-      if (esAcierto) {
-        grid.querySelectorAll("button").forEach((btn) => {
-          btn.disabled = true;
-        });
-        feedbackEl.innerText = `¡Muy bien! (${opcionTexto})`;
-        feedbackEl.style.color = "var(--secondary)";
-        if (typeof speak === "function") {
-          try {
-            speak(`¡Muy bien! ${opcionTexto}`);
-          } catch (_) {}
-        }
-        if (typeof persistState === "function") persistState();
-        setTimeout(() => {
-          if (typeof initSemanticaGame === "function") {
-            initSemanticaGame();
-          }
-        }, 1000);
-      } else {
-        feedbackEl.innerText = "Ese no es. Piénsalo otra vez";
-        feedbackEl.style.color = "var(--danger)";
-        if (typeof speak === "function") {
-          try {
-            speak("Inténtalo de nuevo");
-          } catch (_) {}
-        }
-        if (typeof persistState === "function") persistState();
-      }
-    };
+    b.addEventListener("click", () => checkSem(opcionTexto));
     grid.appendChild(b);
   });
 }
 
-let lastSemanticaPrompt = "";
-
-function resetSemanticaRoundUI() {
-  const feedbackEl = document.getElementById("semanticaFeedback");
-  if (feedbackEl) {
-    feedbackEl.textContent = "";
-  }
-  const optionsContainer = document.getElementById("semanticaOptions");
-  if (optionsContainer) {
-    optionsContainer.querySelectorAll("button").forEach((btn) => {
-      btn.disabled = false;
-    });
-  }
-}
-    
-    function initSemanticaGame() {
-  if (typeof semanticaAdvanceTimer !== "undefined" && semanticaAdvanceTimer) {
-    clearTimeout(semanticaAdvanceTimer);
-    semanticaAdvanceTimer = null;
-  }
-
-  const pairs =
-    (typeof semanticaDatabase === "object" &&
-      semanticaDatabase &&
-      (semanticaDatabase[currentSemanticaAgeGroup] || semanticaDatabase["3-6"])) ||
-    [];
-  if (!pairs.length) return;
-
-  const fb = document.getElementById("semanticaFeedback");
-  if (fb) {
-    fb.innerText = "";
-    fb.textContent = "";
-  }
-
-  const optionsContainer = document.getElementById("semanticaOptions");
-  if (optionsContainer) {
-    optionsContainer.querySelectorAll("button").forEach((btn) => {
-      btn.disabled = false;
-    });
-  }
-
-  const candidates =
-    pairs.length > 1 && typeof lastSemItem !== "undefined" && lastSemItem
-      ? pairs.filter((item) => item !== lastSemItem)
-      : pairs;
-
-  curSem = candidates[Math.floor(Math.random() * candidates.length)];
-  lastSemItem = curSem;
-
-  if (typeof renderSemanticaRound === "function") {
-    renderSemanticaRound(pairs, curSem);
-  }
-}
-    
-    function playSemanticaPrompt() { if(curSem) speak(curSem.spoken); }
-    
-    function checkSem(o) {
+function checkSem(opcionElegida) {
   if (!curSem) return;
 
-  const fb = document.getElementById("semanticaFeedback");
-  const optionsBox = document.getElementById("semanticaOptions");
+  const feedbackEl = document.getElementById("semanticaFeedback");
+  const grid = document.getElementById("semanticaOptions");
+  const elegido = getSemanticaLabel(opcionElegida);
+  const correcta = getSemanticaCorrectValue(curSem);
 
-  const chosenText =
-    typeof o === "string"
-      ? o
-      : String(o?.label || o?.text || o?.word || o?.name || "").trim();
+  const esAcierto =
+    Boolean(elegido && correcta) &&
+    (elegido.toLowerCase() === correcta.toLowerCase() ||
+      elegido.toLowerCase().includes(correcta.toLowerCase()) ||
+      correcta.toLowerCase().includes(elegido.toLowerCase()));
 
-  const correctText = String(
-    curSem.targetCorrect || curSem.correct || curSem.answer || curSem.word || ""
-  ).trim();
-
-  const isCorrect =
-    Boolean(chosenText && correctText) &&
-    chosenText.toLowerCase() === correctText.toLowerCase();
-
-  if (isCorrect) {
-    if (optionsBox) {
-      optionsBox.querySelectorAll("button").forEach((btn) => {
+  if (esAcierto) {
+    if (grid) {
+      grid.querySelectorAll("button").forEach((btn) => {
         btn.disabled = true;
       });
     }
 
-    if (fb) {
-      fb.style.color = "#2ECC71";
-      fb.innerText = "¡Excelente asociación! ★";
+    if (feedbackEl) {
+      feedbackEl.innerText = `¡Muy bien! (${elegido || correcta})`;
+      feedbackEl.style.color = "var(--secondary)";
     }
 
     if (typeof speak === "function") {
       try {
-        speak("¡Excelente!");
+        speak(`¡Muy bien! ${elegido || correcta}`);
       } catch (_) {}
     }
 
-    setTimeout(() => {
-      if (typeof initSemanticaGame === "function") {
-        initSemanticaGame();
-      }
-    }, 1200);
+    if (typeof persistState === "function") {
+      try {
+        persistState();
+      } catch (_) {}
+    }
+
+    if (semanticaNextRoundTimer) {
+      clearTimeout(semanticaNextRoundTimer);
+    }
+
+    semanticaNextRoundTimer = setTimeout(() => {
+      semanticaNextRoundTimer = null;
+      initSemanticaGame();
+    }, 1000);
   } else {
-    if (fb) {
-      fb.style.color = "#E74C3C";
-      fb.innerText = "Piénsalo otra vez 💡";
+    if (feedbackEl) {
+      feedbackEl.innerText = "Ese no es. Piénsalo otra vez";
+      feedbackEl.style.color = "var(--danger)";
     }
 
     if (typeof speak === "function") {
       try {
-        speak("Piénsalo otra vez");
+        speak("Ese no es. Piénsalo otra vez");
       } catch (_) {}
     }
   }
 }
+    
+    function playSemanticaPrompt() { if(curSem) speak(curSem.spoken); }
 
     let curAgrupar = null;
     function initAgruparGame() {
