@@ -4415,16 +4415,62 @@ function resetSemanticaRoundUI() {
 }
     
     function playSemanticaPrompt() { if(curSem) speak(curSem.spoken); }
+    
     function checkSem(o) {
-      const fb = document.getElementById('semanticaFeedback');
-      if (o === curSem.targetCorrect) {
-        fb.style.color = "#2ECC71"; fb.innerText = "¡Excelente asociación! 🌟";
-        speak("¡Excelente!");
-        setTimeout(initSemanticaGame, 2000);
-      } else {
-        fb.style.color = "#E74C3C"; fb.innerText = "Piénsalo otra vez 💡";
-      }
+  if (!curSem) return;
+
+  const fb = document.getElementById("semanticaFeedback");
+  const optionsBox = document.getElementById("semanticaOptions");
+
+  const chosenText =
+    typeof o === "string"
+      ? o
+      : String(o?.label || o?.text || o?.word || o?.name || "").trim();
+
+  const correctText = String(
+    curSem.targetCorrect || curSem.correct || curSem.answer || curSem.word || ""
+  ).trim();
+
+  const isCorrect =
+    Boolean(chosenText && correctText) &&
+    chosenText.toLowerCase() === correctText.toLowerCase();
+
+  if (isCorrect) {
+    if (optionsBox) {
+      optionsBox.querySelectorAll("button").forEach((btn) => {
+        btn.disabled = true;
+      });
     }
+
+    if (fb) {
+      fb.style.color = "#2ECC71";
+      fb.innerText = "¡Excelente asociación! ★";
+    }
+
+    if (typeof speak === "function") {
+      try {
+        speak("¡Excelente!");
+      } catch (_) {}
+    }
+
+    setTimeout(() => {
+      if (typeof initSemanticaGame === "function") {
+        initSemanticaGame();
+      }
+    }, 1200);
+  } else {
+    if (fb) {
+      fb.style.color = "#E74C3C";
+      fb.innerText = "Piénsalo otra vez 💡";
+    }
+
+    if (typeof speak === "function") {
+      try {
+        speak("Piénsalo otra vez");
+      } catch (_) {}
+    }
+  }
+}
 
     let curAgrupar = null;
     function initAgruparGame() {
