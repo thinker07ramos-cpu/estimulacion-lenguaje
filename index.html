@@ -1178,10 +1178,22 @@ function filterItemsByCategory(items, selectedCategory) {
     };
 
     let semanticaDatabase = {
-      "3-6": [{ prompt: "Si llueve, usamos...", targetCorrect: "Paraguas ☂️", distractors: ["Zapato 👞"], spoken: "Si llueve, ¿qué usamos?" }],
-      "7-9": [{ prompt: "En la escuela usamos...", targetCorrect: "Libro 📚", distractors: ["Sartén 🍳"], spoken: "Para aprender usamos..." }],
-      "10-12": [{ prompt: "Para experimentos requerimos...", targetCorrect: "Laboratorio 🧪", distractors: ["Cancha 🏀"], spoken: "Para un experimento requerimos..." }]
-    };
+  "3-6": [
+    { prompt: "Si llueve, usamos...", targetCorrect: "Paraguas ☂️", distractors: ["Zapato 👞"], spoken: "Si llueve, ¿qué usamos?" },
+    { prompt: "Para dormir usamos...", targetCorrect: "Almohada 🛏️", distractors: ["Cuchara 🥄"], spoken: "¿Qué usamos para dormir?" },
+    { prompt: "Para comer sopa usamos...", targetCorrect: "Cuchara 🥄", distractors: ["Pelota ⚽"], spoken: "¿Con qué comemos sopa?" }
+  ],
+  "7-9": [
+    { prompt: "En la escuela usamos...", targetCorrect: "Libro 📚", distractors: ["Sartén 🍳"], spoken: "Para aprender usamos..." },
+    { prompt: "Para cortar papel usamos...", targetCorrect: "Tijeras ✂️", distractors: ["Cepillo 🪥"], spoken: "¿Qué usamos para cortar papel?" },
+    { prompt: "Para cepillarnos los dientes usamos...", targetCorrect: "Cepillo 🪥", distractors: ["Martillo 🔨"], spoken: "¿Qué usamos para los dientes?" }
+  ],
+  "10-12": [
+    { prompt: "Para experimentos requerimos...", targetCorrect: "Laboratorio 🧪", distractors: ["Cancha 🏀"], spoken: "Para un experimento requerimos..." },
+    { prompt: "Para observar células usamos...", targetCorrect: "Microscopio 🔬", distractors: ["Termómetro 🌡️"], spoken: "¿Qué instrumento usamos para ver células?" },
+    { prompt: "Para investigar en biblioteca consultamos...", targetCorrect: "Enciclopedia 📖", distractors: ["Raqueta 🎾"], spoken: "¿Dónde consultamos información para investigar?" }
+  ]
+};
 
     let sentence = [];
     let currentCommunicatorFilter = 'all';
