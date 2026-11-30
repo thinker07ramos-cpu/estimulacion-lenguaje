@@ -1659,6 +1659,12 @@ function configureVocabUploadButtonByRole(btnEl) {
       renderAgendaTimeline();
       updateSavedRoutinesDropdown();
       updateStatsUI();
+      if (typeof syncDashboardByRole === "function") {
+          syncDashboardByRole();
+        }
+        if (typeof renderSectionTitleHeader === "function") {
+          renderSectionTitleHeader("dashboard");
+        }
     }
 
     function openProfileModal() { renderPatientListModal(); document.getElementById('profileModal').style.display = 'flex'; }
