@@ -4128,31 +4128,46 @@ function advanceInitialSoundExercise(delayMs = 1100) {
     
     let curUnir = null;
     function initUnirGame() {
-      curUnir = vocabDatabase[Math.floor(Math.random() * vocabDatabase.length)];
-      document.getElementById('unirTargetWord').innerText = curUnir.word.toUpperCase();
-      document.getElementById('unirFeedback').innerText = '';
+  const poolSource = Array.isArray(window.unirPool) && window.unirPool.length
+    ? window.unirPool
+    : (Array.isArray(window.fonoDatabase) ? window.fonoDatabase : []);
 
-      let options = [curUnir];
-      while(options.length < 3 && options.length < vocabDatabase.length) {
-        let rand = vocabDatabase[Math.floor(Math.random() * vocabDatabase.length)];
-        if(!options.some(o => o.word === rand.word)) {
-          options.push(rand);
-        }
-      }
-      options.sort(() => Math.random() - 0.5);
+  const validItems = poolSource.filter((item) => {
+    if (!item || typeof item !== 'object') return false;
+    const word = String(item.word || item.name || item.title || '').trim();
+    const emoji = String(item.emoji || '').trim();
+    const imgSrc = String(item.imgSrc || item.src || item.image || '').trim();
+    return Boolean(word && (emoji || imgSrc));
+  });
 
-      const grid = document.getElementById('unirOptionsGrid');
-      grid.innerHTML = '';
-      options.forEach(opt => {
-        const btn = document.createElement('button');
-        btn.className = 'fono-option';
-        btn.type = 'button';
-        btn.style.cssText = 'font-size: 40px; padding: 20px; display: flex; align-items: center; justify-content: center;';
-        btn.innerText = opt.emoji;
-        btn.addEventListener("click", () => checkUnir(opt));
-        grid.appendChild(btn);
-      });
-    }
+  if (!validItems.length) return;
+
+  const target = validItems[Math.floor(Math.random() * validItems.length)];
+  const targetVisual = getSafeOptionVisual(target);
+
+  const targetEl = document.getElementById('unirTargetWord');
+  if (targetEl) {
+    targetEl.textContent = targetVisual.label.toUpperCase();
+  }
+
+  const others = validItems.filter(
+    (item) => item !== target && getSafeOptionVisual(item).label.toUpperCase() !== targetVisual.label.toUpperCase()
+  );
+  const shuffledOthers = [...others].sort(() => Math.random() - 0.5).slice(0, 3);
+
+  const options = [target, ...shuffledOthers]
+    .filter(Boolean)
+    .sort(() => Math.random() - 0.5);
+
+  curUnir = {
+    target,
+    options
+  };
+
+  if (typeof renderUnirOptions === 'function') {
+    renderUnirOptions(curUnir);
+  }
+}
 
     function renderUnirOptions(gameState) {
   const grid = document.getElementById('unirOptionsGrid');
