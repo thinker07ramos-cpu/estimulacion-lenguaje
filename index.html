@@ -1482,7 +1482,8 @@ if (importBackupInput) importBackupInput.addEventListener("change", importBackup
       persistState();
       document.getElementById('profileModal').style.display = 'none';
       const homeBtn = document.querySelector('.mod-btn[data-module="dashboard"]');
-switchModule('dashboard', homeBtn);
+      switchModule('dashboard', homeBtn);
+      syncTopHeaderForView('dashboard');
       renderGrid();
       renderVocabGrid();
       renderAgendaTimeline();
