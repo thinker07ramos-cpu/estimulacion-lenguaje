@@ -1674,6 +1674,29 @@ function syncTopHeaderForView(viewName) {
   updateTopHeaderToggleLabel();
 }
     
+    const SECTION_TITLES_MAP = {
+  comunicador: '💬 Comunicador CAA',
+  vocabulario: '🖼️ Vocabulario en Imágenes',
+  fonologia: '🧩 Ejercicios de Fonología',
+  semantica: '🧠 Ejercicios de Semántica'
+};
+
+function renderSectionTitleHeader(viewName) {
+  const targetView = viewName || document.querySelector('.view-section.active')?.id?.replace(/^view-/, '') || '';
+  document.querySelectorAll('.vv-section-title-header').forEach((el) => el.remove());
+
+  const titleText = SECTION_TITLES_MAP[targetView];
+  if (!titleText) return;
+
+  const secEl = document.getElementById(`view-${targetView}`);
+  if (!secEl) return;
+
+  const headerEl = document.createElement('div');
+  headerEl.className = 'vv-section-title-header';
+  headerEl.textContent = titleText;
+  secEl.insertBefore(headerEl, secEl.firstChild);
+}
+    
     function drawPdfProgressBar(doc, x, y, width, height, percent, label, fillColor) {
   const safePct = Math.max(0, Math.min(100, Number(percent) || 0));
   const color = Array.isArray(fillColor) && fillColor.length === 3 ? fillColor : [80, 184, 156];
