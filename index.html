@@ -1482,6 +1482,58 @@ function syncDashboardByRole() {
     }
   }
 }
+
+    function getAgendaRolePermissions() {
+  if (currentRoleKey === 'psicologo') {
+    return {
+      canToggleDone: true,
+      canLoadTemplate: true,
+      canEditSteps: true,
+      canReorderSteps: true,
+      canSaveRoutine: true,
+      canDeleteRoutine: true
+    };
+  }
+  if (currentRoleKey === 'familiar') {
+    return {
+      canToggleDone: true,
+      canLoadTemplate: true,
+      canEditSteps: true,
+      canReorderSteps: true,
+      canSaveRoutine: true,
+      canDeleteRoutine: false
+    };
+  }
+  return {
+    canToggleDone: true,
+    canLoadTemplate: false,
+    canEditSteps: false,
+    canReorderSteps: false,
+    canSaveRoutine: false,
+    canDeleteRoutine: false
+  };
+}
+
+function canPerformAgendaAction(permissionKey, message = 'Esta acción no está disponible para el rol activo.') {
+  const perms = typeof getAgendaRolePermissions === 'function'
+    ? getAgendaRolePermissions()
+    : {
+        canToggleDone: true,
+        canLoadTemplate: true,
+        canEditSteps: true,
+        canReorderSteps: true,
+        canSaveRoutine: true,
+        canDeleteRoutine: true
+      };
+
+  if (!perms[permissionKey]) {
+    if (typeof showToast === 'function') {
+      showToast(message);
+    }
+    return false;
+  }
+  return true;
+}
     
     const VOCAB_UPLOAD_HOLD_MS = 600;
 
