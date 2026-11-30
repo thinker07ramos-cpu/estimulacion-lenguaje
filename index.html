@@ -1621,6 +1621,9 @@ function configureVocabUploadButtonByRole(btnEl) {
     syncTopHeaderForView(modId);
   }
       
+      if (typeof renderSectionTitleHeader === 'function') {
+  renderSectionTitleHeader(modId);
+}
       const topBar = document.getElementById('topSentenceBar');
   if (modId === 'comunicador') {
     topBar.style.display = 'flex';
