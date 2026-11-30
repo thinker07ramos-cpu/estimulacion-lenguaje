@@ -4338,10 +4338,30 @@ function getSemanticaPromptValue(item) {
   return String(item.prompt || item.question || item.text || "").trim();
 }
 
+function semTextOf(val) {
+  if (typeof val === "string") return val.trim();
+  if (!val || typeof val !== "object") return "";
+  return String(
+    val.label || val.text || val.word || val.name || val.title || ""
+  ).trim();
+}
+
+function semPromptOf(item) {
+  if (!item || typeof item !== "object") return "";
+  return String(item.prompt || item.question || item.text || "").trim();
+}
+
+function semCorrectOf(item) {
+  if (!item || typeof item !== "object") return "";
+  return semTextOf(
+    item.targetCorrect || item.correct || item.answer || item.word || ""
+  );
+}
+
 function initSemanticaGame() {
-  if (semanticaNextRoundTimer) {
-    clearTimeout(semanticaNextRoundTimer);
-    semanticaNextRoundTimer = null;
+  if (window.semanticaNextRoundTimer) {
+    clearTimeout(window.semanticaNextRoundTimer);
+    window.semanticaNextRoundTimer = null;
   }
 
   const db =
@@ -4349,7 +4369,8 @@ function initSemanticaGame() {
       ? semanticaDatabase
       : {};
   const ageKey =
-    typeof currentSemanticaAgeGroup === "string" && Array.isArray(db[currentSemanticaAgeGroup])
+    typeof currentSemanticaAgeGroup === "string" &&
+    Array.isArray(db[currentSemanticaAgeGroup])
       ? currentSemanticaAgeGroup
       : Array.isArray(db["3-6"])
         ? "3-6"
@@ -4359,12 +4380,12 @@ function initSemanticaGame() {
   if (!listaEjercicios.length) return;
 
   const candidatos =
-    listaEjercicios.length > 1 && lastSemItem
-      ? listaEjercicios.filter((item) => item !== lastSemItem)
+    listaEjercicios.length > 1 && window.lastSemItem
+      ? listaEjercicios.filter((item) => item !== window.lastSemItem)
       : listaEjercicios;
 
   curSem = candidatos[Math.floor(Math.random() * candidatos.length)];
-  lastSemItem = curSem;
+  window.lastSemItem = curSem;
 
   renderSemanticaRound(listaEjercicios, curSem);
 }
@@ -4377,11 +4398,13 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
   const feedbackEl = document.getElementById("semanticaFeedback");
   const grid = document.getElementById("semanticaOptions");
 
-  const consigna = getSemanticaPromptValue(itemActual);
-  const correcta = getSemanticaCorrectValue(itemActual);
-  const emojiMatch = consigna.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF]/);
+  const consigna = semPromptOf(itemActual);
+  const correcta = semCorrectOf(itemActual);
+  const emojiMatch = consigna.match(
+    /[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF]/
+  );
   const visual = itemActual.emoji || (emojiMatch ? emojiMatch[0] : "🧠");
-  
+
   if (promptEl) promptEl.innerText = consigna;
   if (emojiEl) emojiEl.innerText = visual;
   if (feedbackEl) {
@@ -4395,13 +4418,13 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
     : Array.isArray(listaEjercicios)
       ? listaEjercicios
           .filter((it) => it !== itemActual)
-          .map((it) => getSemanticaCorrectValue(it))
+          .map((it) => semCorrectOf(it))
           .filter(Boolean)
       : [];
 
   const vistas = new Set();
   const opcionesUnicas = [correcta, ...distractorsRaw]
-    .map((op) => getSemanticaLabel(op))
+    .map((op) => semTextOf(op))
     .filter((texto) => {
       if (!texto) return false;
       const key = texto.toLowerCase();
@@ -4428,8 +4451,8 @@ function checkSem(opcionElegida) {
 
   const feedbackEl = document.getElementById("semanticaFeedback");
   const grid = document.getElementById("semanticaOptions");
-  const elegido = getSemanticaLabel(opcionElegida);
-  const correcta = getSemanticaCorrectValue(curSem);
+  const elegido = semTextOf(opcionElegida);
+  const correcta = semCorrectOf(curSem);
 
   const esAcierto =
     Boolean(elegido && correcta) &&
@@ -4461,12 +4484,12 @@ function checkSem(opcionElegida) {
       } catch (_) {}
     }
 
-    if (semanticaNextRoundTimer) {
-      clearTimeout(semanticaNextRoundTimer);
+    if (window.semanticaNextRoundTimer) {
+      clearTimeout(window.semanticaNextRoundTimer);
     }
 
-    semanticaNextRoundTimer = setTimeout(() => {
-      semanticaNextRoundTimer = null;
+    window.semanticaNextRoundTimer = setTimeout(() => {
+      window.semanticaNextRoundTimer = null;
       initSemanticaGame();
     }, 1000);
   } else {
