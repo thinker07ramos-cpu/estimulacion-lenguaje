@@ -1242,17 +1242,23 @@ function hydrateState() {
   }
 }
     document.addEventListener("DOMContentLoaded", () => {
-      hydrateState();
-applyTheme(currentTheme);
-syncTopHeaderForView('dashboard');
-      const authUserEl = document.getElementById("authUsername");
-const authEmailEl = document.getElementById("authEmail");
-const credStatusEl = document.getElementById("credStatusMsg");
-if (authUserEl) authUserEl.value = localAccountInfo.username || "";
-if (authEmailEl) authEmailEl.value = localAccountInfo.email || "";
-if (credStatusEl && localAccountInfo.username) {
-  credStatusEl.innerText = `Identificación local activa: ${localAccountInfo.username}${localAccountInfo.email ? ` (${localAccountInfo.email})` : ""}.`;
-}
+        hydrateState();
+        applyTheme(currentTheme);
+        syncTopHeaderForView('dashboard');
+        if (typeof renderSectionTitleHeader === "function") {
+          renderSectionTitleHeader("dashboard");
+        }
+        if (typeof syncDashboardByRole === "function") {
+          syncDashboardByRole();
+        }
+        const authUserEl = document.getElementById("authUsername");
+        const authEmailEl = document.getElementById("authEmail");
+        const credStatusEl = document.getElementById("credStatusMsg");
+        if (authUserEl) authUserEl.value = localAccountInfo.username || "";
+        if (authEmailEl) authEmailEl.value = localAccountInfo.email || "";
+        if (credStatusEl && localAccountInfo.username) {
+          credStatusEl.innerText = `Identificación local activa: ${localAccountInfo.username}${localAccountInfo.email ? ` (${localAccountInfo.email})` : ""}.`;
+        }
       if (typeof renderCustomExercisesList === "function") {
   renderCustomExercisesList();
 }
