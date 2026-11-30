@@ -4360,7 +4360,22 @@ function checkUnir(opt) {
   });
 }
 
-function initSemanticaGame() {
+let lastSemanticaPrompt = "";
+
+function resetSemanticaRoundUI() {
+  const feedbackEl = document.getElementById("semanticaFeedback");
+  if (feedbackEl) {
+    feedbackEl.textContent = "";
+  }
+  const optionsContainer = document.getElementById("semanticaOptions");
+  if (optionsContainer) {
+    optionsContainer.querySelectorAll("button").forEach((btn) => {
+      btn.disabled = false;
+    });
+  }
+}
+    
+    function initSemanticaGame() {
   const pairs = semanticaDatabase[currentSemanticaAgeGroup] || semanticaDatabase["3-6"] || [];
   if (!pairs.length) return;
   curSem = pairs[Math.floor(Math.random() * pairs.length)];
