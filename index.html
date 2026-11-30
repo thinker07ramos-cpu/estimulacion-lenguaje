@@ -4154,6 +4154,37 @@ function advanceInitialSoundExercise(delayMs = 1100) {
       });
     }
 
+    function renderUnirOptions(gameState) {
+  const grid = document.getElementById('unirOptionsGrid');
+  if (!grid || !gameState || !Array.isArray(gameState.options)) return;
+
+  grid.innerHTML = '';
+
+  gameState.options.forEach((opt) => {
+    const vis = getSafeOptionVisual(opt);
+    const isCorrect = opt === gameState.target;
+
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'fono-option';
+    card.setAttribute('aria-label', vis.label);
+
+    const visualContent = vis.isImage && vis.imgSrc
+      ? `<img src="${vis.imgSrc}" alt="${vis.label}" style="width: 64px; height: 64px; object-fit: contain;">`
+      : `<span style="font-size: 42px; line-height: 1;">${vis.emoji}</span>`;
+
+    card.innerHTML = `<div>${visualContent}</div>`;
+
+    card.addEventListener('click', () => {
+      if (typeof handleUnirChoice === 'function') {
+        handleUnirChoice(isCorrect, opt, card);
+      }
+    });
+
+    grid.appendChild(card);
+  });
+}
+    
     function playUnirTarget() { if(curUnir) speak(curUnir.word); }
     function checkUnir(opt) {
       const fb = document.getElementById('unirFeedback');
