@@ -1412,18 +1412,33 @@ if (importBackupInput) importBackupInput.addEventListener("change", importBackup
 
     const VOCAB_UPLOAD_HOLD_MS = 600;
 
+function openVocabUploadSelector() {
+  if (typeof openVocabArasaacModal === 'function') {
+    openVocabArasaacModal();
+  } else if (typeof openUploadVocabModal === 'function') {
+    openUploadVocabModal();
+  } else {
+    const modal = document.getElementById('vocabArasaacModal');
+    if (modal) modal.style.display = 'flex';
+  }
+}
+
 function configureVocabUploadButtonByRole(btnEl) {
   if (!btnEl) return;
 
-  // Limpia controladores previos si se vuelve a renderizar la cuadrícula
   if (btnEl._vocabHoldTimer) {
     clearTimeout(btnEl._vocabHoldTimer);
     btnEl._vocabHoldTimer = null;
   }
   btnEl.classList.remove('is-holding');
+  btnEl.onpointerdown = null;
+  btnEl.onpointerup = null;
+  btnEl.onpointerleave = null;
+  btnEl.onpointercancel = null;
+  btnEl.oncontextmenu = null;
   btnEl.onclick = null;
 
-  // 1. Ocultar si el rol es estudiante
+  // 1. Ocultar en rol estudiante
   if (currentRoleKey === 'estudiante') {
     btnEl.style.display = 'none';
     return;
@@ -1431,15 +1446,7 @@ function configureVocabUploadButtonByRole(btnEl) {
 
   btnEl.style.display = '';
 
-  const openModal = () => {
-    if (typeof openVocabArasaacModal === 'function') {
-      openVocabArasaacModal();
-    } else if (typeof openUploadVocabModal === 'function') {
-      openUploadVocabModal();
-    }
-  };
-
-  // 2. Pulsación prolongada (600 ms) si el rol es familia
+  // 2. Pulsación prolongada (600 ms) en rol familia
   if (currentRoleKey === 'familiar') {
     let triggeredByHold = false;
 
@@ -1452,6 +1459,7 @@ function configureVocabUploadButtonByRole(btnEl) {
     };
 
     btnEl.onpointerdown = (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       e.preventDefault();
       e.stopPropagation();
       triggeredByHold = false;
@@ -1462,7 +1470,7 @@ function configureVocabUploadButtonByRole(btnEl) {
         btnEl._vocabHoldTimer = null;
         triggeredByHold = true;
         btnEl.classList.remove('is-holding');
-        openModal();
+        openVocabUploadSelector();
       }, VOCAB_UPLOAD_HOLD_MS);
     };
 
@@ -1485,15 +1493,10 @@ function configureVocabUploadButtonByRole(btnEl) {
     return;
   }
 
-  // 3. Clic directo para psicólogo (u otros roles)
-  btnEl.onpointerdown = null;
-  btnEl.onpointerup = null;
-  btnEl.onpointerleave = null;
-  btnEl.onpointercancel = null;
-  btnEl.oncontextmenu = null;
+  // 3. Clic directo en rol psicólogo (y otros roles clínicos)
   btnEl.onclick = (e) => {
     e.stopPropagation();
-    openModal();
+    openVocabUploadSelector();
   };
 }
     
