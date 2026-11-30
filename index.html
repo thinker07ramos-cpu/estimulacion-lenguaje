@@ -4107,6 +4107,24 @@ function advanceInitialSoundExercise(delayMs = 1100) {
     advanceInitialSoundExercise(isCorrect ? 1100 : 1400);
   }
 }
+
+    function getSafeOptionVisual(item) {
+  if (!item || typeof item !== 'object') {
+    return { label: 'Opción', emoji: '🖼️', imgSrc: '', isImage: false };
+  }
+
+  const label = String(item.word || item.name || item.title || item.label || '').trim();
+  const imgSrc = String(item.imgSrc || item.src || item.image || '').trim();
+  const emoji = String(item.emoji || '').trim();
+  const isImage = Boolean(item.isImage && imgSrc) || Boolean(imgSrc && !emoji);
+
+  return {
+    label: label || 'Pictograma',
+    emoji: emoji || '🖼️',
+    imgSrc,
+    isImage
+  };
+}
     
     let curUnir = null;
     function initUnirGame() {
