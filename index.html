@@ -4322,9 +4322,12 @@ function checkUnir(opt) {
   const feedbackEl = document.getElementById("semanticaFeedback");
   const grid = document.getElementById("semanticaOptions");
 
-  const consigna = itemActual.prompt || "";
-  const correcta = itemActual.targetCorrect || itemActual.correct || "";
-  const visual = itemActual.emoji || (consigna.trim().split(/\s+/).pop()) || "🧠";
+  const consigna = String(itemActual.prompt || "").trim();
+  const correcta = String(itemActual.targetCorrect || itemActual.correct || "").trim();
+  const visual =
+    itemActual.emoji ||
+    consigna.split(/\s+/).find((tok) => /\p{Emoji}/u.test(tok)) ||
+    "🧠";
 
   if (promptEl) promptEl.innerText = consigna;
   if (emojiEl) emojiEl.innerText = visual;
@@ -4335,7 +4338,25 @@ function checkUnir(opt) {
     correct: correcta,
     targetCorrect: correcta
   });
-  const opts = obtenerOpcionesConRespaldoVV(listaEjercicios, itemConRespuesta, 3);
+
+  let opts =
+    typeof obtenerOpcionesConRespaldoVV === "function"
+      ? obtenerOpcionesConRespaldoVV(listaEjercicios, itemConRespuesta, 3)
+      : [];
+
+  if (!Array.isArray(opts) || opts.length === 0) {
+    const distractores = Array.isArray(itemActual.distractors)
+      ? itemActual.distractors
+      : Array.isArray(listaEjercicios)
+        ? listaEjercicios
+            .filter((item) => item !== itemActual)
+            .map((item) => item.targetCorrect || item.correct)
+            .filter(Boolean)
+        : [];
+    opts = Array.from(new Set([correcta, ...distractors].filter(Boolean))).sort(
+      () => Math.random() - 0.5
+    );
+  }
 
   grid.innerHTML = "";
   opts.forEach((opcionTexto) => {
@@ -4344,17 +4365,40 @@ function checkUnir(opt) {
     b.type = "button";
     b.innerText = opcionTexto;
     b.onclick = () => {
-      const esAcierto = esRespuestaCorrectaVV(itemConRespuesta, opcionTexto);
+      const esAcierto =
+        typeof esRespuestaCorrectaVV === "function"
+          ? esRespuestaCorrectaVV(itemConRespuesta, opcionTexto)
+          : String(opcionTexto).trim().toLowerCase() === correcta.toLowerCase();
+
       if (!feedbackEl) return;
+
       if (esAcierto) {
+        grid.querySelectorAll("button").forEach((btn) => {
+          btn.disabled = true;
+        });
         feedbackEl.innerText = `¡Muy bien! (${opcionTexto})`;
         feedbackEl.style.color = "var(--secondary)";
+        if (typeof speak === "function") {
+          try {
+            speak(`¡Muy bien! ${opcionTexto}`);
+          } catch (_) {}
+        }
+        if (typeof persistState === "function") persistState();
+        setTimeout(() => {
+          if (typeof initSemanticaGame === "function") {
+            initSemanticaGame();
+          }
+        }, 1000);
       } else {
         feedbackEl.innerText = "Ese no es. Piénsalo otra vez";
         feedbackEl.style.color = "var(--danger)";
-        if (typeof speak === "function") speak("Inténtalo de nuevo");
+        if (typeof speak === "function") {
+          try {
+            speak("Inténtalo de nuevo");
+          } catch (_) {}
+        }
+        if (typeof persistState === "function") persistState();
       }
-      if (typeof persistState === "function") persistState();
     };
     grid.appendChild(b);
   });
