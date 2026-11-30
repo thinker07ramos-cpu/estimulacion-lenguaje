@@ -4209,20 +4209,15 @@ function renderUnirOptions(gameState) {
   });
 }
     
-    function playUnirTarget() { if(curUnir) speak(curUnir.word); }
-    function checkUnir(opt) {
-      const fb = document.getElementById('unirFeedback');
-      if(opt.word === curUnir.word) {
-        fb.style.color = "#2ECC71";
-        fb.innerText = "¡Excelente! Encontraste el objeto correcto 🌟";
-        speak("¡Muy bien!");
-        setTimeout(initUnirGame, 1800);
-      } else {
-        fb.style.color = "#E74C3C";
-        fb.innerText = "Ese no es. Piénsalo otra vez 💡";
-        speak("Inténtalo de nuevo");
-      }
-    }
+    function playUnirTarget() {
+  if (!curUnir || !curUnir.target) return;
+  const targetVisual = getSafeOptionVisual(curUnir.target);
+  if (!targetVisual.label) return;
+
+  if (typeof speak === 'function') {
+    speak(targetVisual.label);
+  }
+}
 
     let curSem = null;
     function setSemanticaAge(age, btn) {
