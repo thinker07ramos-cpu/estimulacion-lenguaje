@@ -4379,11 +4379,9 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
 
   const consigna = getSemanticaPromptValue(itemActual);
   const correcta = getSemanticaCorrectValue(itemActual);
-  const visual =
-    itemActual.emoji ||
-    consigna.split(/\s+/).find((tok) => /\p{Emoji}/u.test(tok)) ||
-    "🧠";
-
+  const emojiMatch = consigna.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF]/);
+  const visual = itemActual.emoji || (emojiMatch ? emojiMatch[0] : "🧠");
+  
   if (promptEl) promptEl.innerText = consigna;
   if (emojiEl) emojiEl.innerText = visual;
   if (feedbackEl) {
