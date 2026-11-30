@@ -1399,9 +1399,16 @@ if (importBackupInput) importBackupInput.addEventListener("change", importBackup
     }
 
     function applyRolePermissions() {
-      const panelBtn = document.getElementById('navPanelBtn');
-      if(panelBtn) panelBtn.style.display = currentRoleKey === 'familiar' ? 'none' : 'block';
-    }
+  const panelBtn = document.getElementById('navPanelBtn');
+  if (panelBtn) {
+    panelBtn.style.display = currentRoleKey === 'familiar' ? 'none' : 'block';
+  }
+
+  const vocabUploadBtn = document.querySelector('#vocabGrid .vocab-upload-card, #vocabUploadCardBtn');
+  if (vocabUploadBtn && typeof configureVocabUploadButtonByRole === 'function') {
+    configureVocabUploadButtonByRole(vocabUploadBtn);
+  }
+}
 
     const VOCAB_UPLOAD_HOLD_MS = 600;
 
