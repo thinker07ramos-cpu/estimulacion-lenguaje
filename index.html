@@ -3234,6 +3234,18 @@ document.getElementById('agendaWebResults').innerHTML = '';
   });
 
   const uploadCard = document.createElement('div');
+    uploadCard.className = 'picto-card vocab-upload-card';
+    uploadCard.style.border = '3px dashed var(--secondary)';
+    uploadCard.style.background = 'var(--option-bg)';
+    uploadCard.innerHTML = `
+      <div style="font-size:45px; margin-bottom:5px;">+</div>
+      <div class="picto-word" style="font-size:14px; color:var(--secondary);">Subir Imagen</div>
+      <input type="file" id="vocabFileInput" accept="image/*" style="display:none;">
+    `;
+    configureVocabUploadButtonByRole(uploadCard);
+    grid.appendChild(uploadCard);
+      
+      const uploadCard = document.createElement('div');
   uploadCard.className = 'picto-card';
   uploadCard.style.border = '3px dashed var(--secondary)';
   uploadCard.style.background = 'var(--option-bg)';
