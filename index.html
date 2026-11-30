@@ -4184,8 +4184,6 @@ function renderUnirOptions(gameState) {
 
   gameState.options.forEach((opt) => {
     const vis = getSafeOptionVisual(opt);
-    const isCorrect = opt === gameState.target;
-
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'fono-option';
@@ -4198,15 +4196,55 @@ function renderUnirOptions(gameState) {
     card.innerHTML = `<div>${visualContent}</div>`;
 
     card.addEventListener('click', () => {
-      if (typeof handleUnirChoice === 'function') {
-        handleUnirChoice(isCorrect, opt, card);
-      } else if (typeof checkUnir === 'function') {
+      if (typeof checkUnir === 'function') {
         checkUnir(opt);
       }
     });
 
     grid.appendChild(card);
   });
+}
+
+function checkUnir(opt) {
+  if (!curUnir || !curUnir.target || !opt) return;
+
+  const feedbackEl = document.getElementById('unirFeedback');
+  const grid = document.getElementById('unirOptionsGrid');
+  const targetVisual = getSafeOptionVisual(curUnir.target);
+  const chosenVisual = getSafeOptionVisual(opt);
+
+  const isCorrect =
+    opt === curUnir.target ||
+    chosenVisual.label.trim().toLowerCase() === targetVisual.label.trim().toLowerCase();
+
+  if (isCorrect) {
+    if (grid) {
+      grid.querySelectorAll('button').forEach((btn) => {
+        btn.disabled = true;
+      });
+    }
+    if (feedbackEl) {
+      feedbackEl.style.color = 'var(--secondary)';
+      feedbackEl.textContent = `¡Excelente! "${targetVisual.label.toUpperCase()}" es correcto 🎉`;
+    }
+    if (typeof speak === 'function') {
+      speak(`¡Muy bien! ${targetVisual.label}`);
+    }
+    setTimeout(() => {
+      if (feedbackEl) {
+        feedbackEl.textContent = '';
+      }
+      initUnirGame();
+    }, 900);
+  } else {
+    if (feedbackEl) {
+      feedbackEl.style.color = 'var(--danger)';
+      feedbackEl.textContent = 'Ese no es. Piénsalo otra vez 💡';
+    }
+    if (typeof speak === 'function') {
+      speak('Ese no es. Piénsalo otra vez');
+    }
+  }
 }
     
     function playUnirTarget() {
