@@ -1427,6 +1427,56 @@ if (importBackupInput) importBackupInput.addEventListener("change", importBackup
   }
 }
 
+    function applyRolePermissions() {
+  const panelBtn = document.getElementById('navPanelBtn');
+  if (panelBtn) {
+    panelBtn.style.display = currentRoleKey === 'familiar' ? 'none' : 'block';
+  }
+  const vocabUploadBtn = document.querySelector('#vocabGrid .vocab-upload-card, #vocabUploadCardBtn');
+  if (vocabUploadBtn && typeof configureVocabUploadButtonByRole === 'function') {
+    configureVocabUploadButtonByRole(vocabUploadBtn);
+  }
+  syncDashboardByRole();
+}
+
+function syncDashboardByRole() {
+  const grid = document.querySelector('#view-dashboard .dashboard-grid');
+  const panelCard = grid ? grid.querySelector('.dashboard-card:last-child') : null;
+  const bannerSub = document.querySelector('#welcomeBannerCard p');
+  if (!grid || !panelCard) return;
+
+  if (currentRoleKey === 'estudiante') {
+    panelCard.style.display = 'none';
+    if (bannerSub) {
+      bannerSub.textContent = 'Modo Estudiante: practica comunicación, vocabulario, agenda visual y ejercicios de lenguaje.';
+    }
+  } else if (currentRoleKey === 'familiar') {
+    panelCard.style.display = '';
+    panelCard.innerHTML = `
+      <div>
+        <h4>⚙️ Configuración y Respaldo</h4>
+        <p style="font-size: 14px;">Ajusta el tema visual, el idioma de voz y realiza respaldos locales de los perfiles en casa.</p>
+      </div>
+      <button class="action-btn btn-speak" type="button" style="font-size: 14px; padding: 10px; margin-top: 15px;" onclick="switchModule('configuracion', null)">Ir a Configuración ➔</button>
+    `;
+    if (bannerSub) {
+      bannerSub.textContent = 'Modo Familia: acompaña la comunicación diaria, rutinas visuales y práctica en casa.';
+    }
+  } else {
+    panelCard.style.display = '';
+    panelCard.innerHTML = `
+      <div>
+        <h4>📊 Panel Clínico y Soporte</h4>
+        <p style="font-size: 14px;">Monitorea métricas en tiempo real, exporta reportes en PDF, gestiona credenciales y solicita soporte.</p>
+      </div>
+      <button class="action-btn btn-speak" type="button" style="font-size: 14px; padding: 10px; margin-top: 15px;" onclick="switchModule('terapeuta', null)">Ir a Panel ➔</button>
+    `;
+    if (bannerSub) {
+      bannerSub.textContent = 'Plataforma clínica y educativa especializada en Comunicación Aumentativa y Alternativa (CAA), estimulación del lenguaje y seguimiento de rutinas para niños y jóvenes.';
+    }
+  }
+}
+    
     const VOCAB_UPLOAD_HOLD_MS = 600;
 
 function openVocabUploadSelector() {
