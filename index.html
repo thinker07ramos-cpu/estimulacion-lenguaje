@@ -1535,6 +1535,51 @@ function canPerformAgendaAction(permissionKey, message = 'Esta acción no está 
   return true;
 }
     
+    function applyAgendaRoleUI() {
+  const perms = typeof getAgendaRolePermissions === 'function'
+    ? getAgendaRolePermissions()
+    : {
+        canToggleDone: true,
+        canLoadTemplate: true,
+        canEditSteps: true,
+        canReorderSteps: true,
+        canSaveRoutine: true,
+        canDeleteRoutine: true
+      };
+
+  const deleteRoutineBtn = document.getElementById('deleteRoutineBtn');
+  if (deleteRoutineBtn) {
+    deleteRoutineBtn.style.display = perms.canDeleteRoutine ? '' : 'none';
+  }
+
+  const saveRoutineBtn = document.getElementById('saveRoutineBtn');
+  if (saveRoutineBtn) {
+    saveRoutineBtn.style.display = perms.canSaveRoutine ? '' : 'none';
+  }
+
+  const loadRoutineBtn = document.getElementById('loadRoutineBtn');
+  const templateSelect = document.getElementById('savedRoutinesSelect');
+  if (loadRoutineBtn) {
+    loadRoutineBtn.style.display = perms.canLoadTemplate ? '' : 'none';
+  }
+  if (templateSelect) {
+    templateSelect.disabled = !perms.canLoadTemplate;
+  }
+
+  const newAgendaBtn = document.getElementById('newAgendaBtn');
+  const addAgendaStepBtn = document.getElementById('addAgendaStepBtn');
+  if (newAgendaBtn) {
+    newAgendaBtn.style.display = perms.canEditSteps ? '' : 'none';
+  }
+  if (addAgendaStepBtn) {
+    addAgendaStepBtn.style.display = perms.canEditSteps ? '' : 'none';
+  }
+
+  document.querySelectorAll('#agendaTimelineContainer .delete-badge, #agendaTimelineContainer [data-agenda-action="delete-step"], #agendaTimelineContainer [data-agenda-action="edit-step"], #agendaTimelineContainer [data-agenda-action="reorder-step"]').forEach((el) => {
+    el.style.display = perms.canEditSteps ? '' : 'none';
+  });
+}
+    
     const VOCAB_UPLOAD_HOLD_MS = 600;
 
 function openVocabUploadSelector() {
