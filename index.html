@@ -4376,12 +4376,29 @@ function resetSemanticaRoundUI() {
 }
     
     function initSemanticaGame() {
-  const pairs = semanticaDatabase[currentSemanticaAgeGroup] || semanticaDatabase["3-6"] || [];
+  if (typeof semanticaAdvanceTimer !== "undefined" && semanticaAdvanceTimer) {
+    clearTimeout(semanticaAdvanceTimer);
+    semanticaAdvanceTimer = null;
+  }
+
+  const pairs =
+    (typeof semanticaDatabase === "object" &&
+      semanticaDatabase &&
+      (semanticaDatabase[currentSemanticaAgeGroup] || semanticaDatabase["3-6"])) ||
+    [];
   if (!pairs.length) return;
 
   const fb = document.getElementById("semanticaFeedback");
   if (fb) {
     fb.innerText = "";
+    fb.textContent = "";
+  }
+
+  const optionsContainer = document.getElementById("semanticaOptions");
+  if (optionsContainer) {
+    optionsContainer.querySelectorAll("button").forEach((btn) => {
+      btn.disabled = false;
+    });
   }
 
   const candidates =
@@ -4392,7 +4409,9 @@ function resetSemanticaRoundUI() {
   curSem = candidates[Math.floor(Math.random() * candidates.length)];
   lastSemItem = curSem;
 
-  renderSemanticaRound(pairs, curSem);
+  if (typeof renderSemanticaRound === "function") {
+    renderSemanticaRound(pairs, curSem);
+  }
 }
     
     function playSemanticaPrompt() { if(curSem) speak(curSem.spoken); }
