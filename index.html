@@ -4125,12 +4125,19 @@ function advanceInitialSoundExercise(delayMs = 1100) {
     isImage
   };
 }
-    
-    let curUnir = null;
-    function initUnirGame() {
-  const poolSource = Array.isArray(window.unirPool) && window.unirPool.length
-    ? window.unirPool
-    : (Array.isArray(window.fonoDatabase) ? window.fonoDatabase : []);
+
+let curUnir = null;
+
+function initUnirGame() {
+  const fonoItems = (typeof fonoDatabase === 'object' && fonoDatabase)
+    ? Object.values(fonoDatabase).flat()
+    : [];
+  const vocabItems = Array.isArray(vocabDatabase) ? vocabDatabase : [];
+  const baseItems = Array.isArray(basePictograms) ? basePictograms : [];
+
+  const poolSource = vocabItems.length
+    ? vocabItems
+    : (baseItems.length ? baseItems : fonoItems);
 
   const validItems = poolSource.filter((item) => {
     if (!item || typeof item !== 'object') return false;
@@ -4169,7 +4176,7 @@ function advanceInitialSoundExercise(delayMs = 1100) {
   }
 }
 
-    function renderUnirOptions(gameState) {
+function renderUnirOptions(gameState) {
   const grid = document.getElementById('unirOptionsGrid');
   if (!grid || !gameState || !Array.isArray(gameState.options)) return;
 
@@ -4193,6 +4200,8 @@ function advanceInitialSoundExercise(delayMs = 1100) {
     card.addEventListener('click', () => {
       if (typeof handleUnirChoice === 'function') {
         handleUnirChoice(isCorrect, opt, card);
+      } else if (typeof checkUnir === 'function') {
+        checkUnir(opt);
       }
     });
 
