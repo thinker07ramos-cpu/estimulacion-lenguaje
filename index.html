@@ -4219,6 +4219,42 @@ function renderUnirOptions(gameState) {
   }
 }
 
+function checkUnir(opt) {
+  if (!curUnir || !curUnir.target || !opt) return;
+
+  const feedbackEl = document.getElementById('unirFeedback');
+  const targetVisual = getSafeOptionVisual(curUnir.target);
+  const chosenVisual = getSafeOptionVisual(opt);
+
+  const isCorrect =
+    opt === curUnir.target ||
+    chosenVisual.label.trim().toLowerCase() === targetVisual.label.trim().toLowerCase();
+
+  if (isCorrect) {
+    if (feedbackEl) {
+      feedbackEl.style.color = 'var(--secondary)';
+      feedbackEl.textContent = `¡Excelente! "${targetVisual.label.toUpperCase()}" es correcto 🎉`;
+    }
+    if (typeof speak === 'function') {
+      speak(`¡Muy bien! ${targetVisual.label}`);
+    }
+    setTimeout(() => {
+      if (feedbackEl) {
+        feedbackEl.textContent = '';
+      }
+      initUnirGame();
+    }, 900);
+  } else {
+    if (feedbackEl) {
+      feedbackEl.style.color = 'var(--danger)';
+      feedbackEl.textContent = 'Ese no es. Piénsalo otra vez 💡';
+    }
+    if (typeof speak === 'function') {
+      speak('Ese no es. Piénsalo otra vez');
+    }
+  }
+}
+
     let curSem = null;
     function setSemanticaAge(age, btn) {
       currentSemanticaAgeGroup = age;
