@@ -1403,6 +1403,93 @@ if (importBackupInput) importBackupInput.addEventListener("change", importBackup
       if(panelBtn) panelBtn.style.display = currentRoleKey === 'familiar' ? 'none' : 'block';
     }
 
+    const VOCAB_UPLOAD_HOLD_MS = 600;
+
+function configureVocabUploadButtonByRole(btnEl) {
+  if (!btnEl) return;
+
+  // Limpia controladores previos si se vuelve a renderizar la cuadrícula
+  if (btnEl._vocabHoldTimer) {
+    clearTimeout(btnEl._vocabHoldTimer);
+    btnEl._vocabHoldTimer = null;
+  }
+  btnEl.classList.remove('is-holding');
+  btnEl.onclick = null;
+
+  // 1. Ocultar si el rol es estudiante
+  if (currentRoleKey === 'estudiante') {
+    btnEl.style.display = 'none';
+    return;
+  }
+
+  btnEl.style.display = '';
+
+  const openModal = () => {
+    if (typeof openVocabArasaacModal === 'function') {
+      openVocabArasaacModal();
+    } else if (typeof openUploadVocabModal === 'function') {
+      openUploadVocabModal();
+    }
+  };
+
+  // 2. Pulsación prolongada (600 ms) si el rol es familia
+  if (currentRoleKey === 'familiar') {
+    let triggeredByHold = false;
+
+    const cancelHold = () => {
+      if (btnEl._vocabHoldTimer) {
+        clearTimeout(btnEl._vocabHoldTimer);
+        btnEl._vocabHoldTimer = null;
+      }
+      btnEl.classList.remove('is-holding');
+    };
+
+    btnEl.onpointerdown = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      triggeredByHold = false;
+      cancelHold();
+      btnEl.classList.add('is-holding');
+
+      btnEl._vocabHoldTimer = setTimeout(() => {
+        btnEl._vocabHoldTimer = null;
+        triggeredByHold = true;
+        btnEl.classList.remove('is-holding');
+        openModal();
+      }, VOCAB_UPLOAD_HOLD_MS);
+    };
+
+    btnEl.onpointerup = (e) => {
+      e.stopPropagation();
+      cancelHold();
+    };
+
+    btnEl.onpointerleave = () => cancelHold();
+    btnEl.onpointercancel = () => cancelHold();
+    btnEl.oncontextmenu = (e) => e.preventDefault();
+
+    btnEl.onclick = (e) => {
+      if (!triggeredByHold) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      triggeredByHold = false;
+    };
+    return;
+  }
+
+  // 3. Clic directo para psicólogo (u otros roles)
+  btnEl.onpointerdown = null;
+  btnEl.onpointerup = null;
+  btnEl.onpointerleave = null;
+  btnEl.onpointercancel = null;
+  btnEl.oncontextmenu = null;
+  btnEl.onclick = (e) => {
+    e.stopPropagation();
+    openModal();
+  };
+}
+    
     function logoutApp() {
       if(confirm("¿Estás seguro de que deseas cerrar la sesión actual y salir de la aplicación?")) {
         window.speechSynthesis.cancel();
