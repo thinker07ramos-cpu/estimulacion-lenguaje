@@ -4426,12 +4426,28 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
   const feedbackEl = document.getElementById("semanticaFeedback");
   const grid = document.getElementById("semanticaOptions");
 
-  const consigna = typeof getSemanticaPromptValue === "function"
-    ? getSemanticaPromptValue(itemActual)
-    : String(itemActual.prompt || "").trim();
-  const correcta = typeof getSemanticaCorrectValue === "function"
-    ? getSemanticaCorrectValue(itemActual)
-    : String(itemActual.targetCorrect || itemActual.correct || "").trim();
+  const leerTextoSeguro = (fnName, fallback) => {
+    try {
+      if (typeof window[fnName] === "function") {
+        const res = window[fnName](itemActual);
+        if (typeof res === "string" && res.trim()) return res.trim();
+      }
+    } catch (err) {
+      console.warn(`[renderSemanticaRound] Error en ${fnName}:`, err);
+    }
+    return fallback;
+  };
+
+  const consigna = leerTextoSeguro(
+    "getSemanticaPromptValue",
+    String(itemActual.prompt || itemActual.question || "¿Qué va con...?").trim()
+  );
+
+  const correcta = leerTextoSeguro(
+    "getSemanticaCorrectValue",
+    String(itemActual.targetCorrect || itemActual.correct || itemActual.answer || "").trim()
+  );
+
   const emojiMatch = consigna.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF]/);
   const visual = itemActual.emoji || (emojiMatch ? emojiMatch[0] : "🧠");
 
@@ -4443,33 +4459,37 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
   }
   if (!grid) return;
 
-  const distractoresRaw = Array.isArray(itemActual.distractors)
-    ? itemActual.distractors
-    : Array.isArray(listaEjercicios)
-      ? listaEjercicios
-          .filter((it) => it !== itemActual)
-          .map((it) =>
-            typeof getSemanticaCorrectValue === "function"
-              ? getSemanticaCorrectValue(it)
-              : it.targetCorrect || it.correct || ""
-          )
-          .filter(Boolean)
-      : [];
+  const desdeItem = Array.isArray(itemActual.distractors) ? itemActual.distractors : [];
+  const desdeLista = Array.isArray(listaEjercicios)
+    ? listaEjercicios
+        .filter((it) => it && it !== itemActual)
+        .map((it) => it.targetCorrect || it.correct || it.answer || "")
+    : [];
+
+  // Respaldo de distractores genéricos si el grupo solo tiene 1 ítem sin distractores
+  const respaldo = ["Pelota ⚽", "Libro 📚", "Zapato 👞", "Cuchara 🥄"];
+  const candidatosOpciones = [correcta, ...desdeItem, ...desdeLista, ...respaldo];
 
   const vistas = new Set();
-  const opcionesUnicas = [correcta, ...distractorsRaw]
-    .map((op) =>
-      typeof getSemanticaLabel === "function"
-        ? getSemanticaLabel(op)
-        : String(op || "").trim()
-    )
-    .filter((texto) => {
-      if (!texto) return false;
-      const key = texto.toLowerCase();
-      if (vistas.has(key)) return false;
-      vistas.add(key);
-      return true;
-    });
+  const opcionesUnicas = [];
+
+  for (const op of candidatosOpciones) {
+    let etiqueta = String(op || "").trim();
+    try {
+      if (typeof getSemanticaLabel === "function") {
+        const lbl = getSemanticaLabel(op);
+        if (typeof lbl === "string" && lbl.trim()) etiqueta = lbl.trim();
+      }
+    } catch (err) {
+      console.warn("[renderSemanticaRound] Error en getSemanticaLabel:", err);
+    }
+    if (!etiqueta) continue;
+    const clave = etiqueta.toLowerCase();
+    if (vistas.has(clave)) continue;
+    vistas.add(clave);
+    opcionesUnicas.push(etiqueta);
+    if (opcionesUnicas.length >= 4) break;
+  }
 
   const opcionesBarajadas = [...opcionesUnicas].sort(() => Math.random() - 0.5);
 
@@ -4479,7 +4499,11 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
     b.className = "fono-option";
     b.type = "button";
     b.innerText = opcionTexto;
-    b.addEventListener("click", () => checkSem(opcionTexto));
+    b.addEventListener("click", () => {
+      if (typeof checkSem === "function") {
+        checkSem(opcionTexto);
+      }
+    });
     grid.appendChild(b);
   });
 }
