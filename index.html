@@ -1849,14 +1849,53 @@ function configureVocabUploadButtonByRole(btnEl) {
     function openProfileModal() { renderPatientListModal(); document.getElementById('profileModal').style.display = 'flex'; }
     function getCurrentPatient() { return patients.find(p => p.id === activePatientId) || patients[0]; }
 
-    function speak(txt) {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(txt);
-      u.lang = appLang;
-      u.rate = 0.9;
-      window.speechSynthesis.speak(u);
+function speak(txt) {
+  const cleanText = String(txt || "").trim();
+  if (!cleanText) return;
+
+  try {
+    if (!("speechSynthesis" in window)) return;
+
+    const synth = window.speechSynthesis;
+    if (synth.paused) {
+      synth.resume();
+    }
+    if (synth.speaking || synth.pending) {
+      synth.cancel();
     }
 
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    const targetLang = typeof appLang === "string" && appLang ? appLang : "es-ES";
+    utterance.lang = targetLang;
+    utterance.rate = 0.9;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+
+    const voices = synth.getVoices ? synth.getVoices() : [];
+    if (voices && voices.length > 0) {
+      const langPrefix = targetLang.split("-")[0].toLowerCase();
+      const matchedVoice =
+        voices.find((v) => v.lang && v.lang.toLowerCase() === targetLang.toLowerCase()) ||
+        voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(langPrefix + "-")) ||
+        voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(langPrefix));
+      if (matchedVoice) {
+        utterance.voice = matchedVoice;
+      }
+    }
+
+    setTimeout(() => {
+      try {
+        if (synth.paused) synth.resume();
+        synth.speak(utterance);
+      } catch (err) {
+        console.warn("Error al reproducir síntesis de voz:", err);
+      }
+    }, 40);
+  } catch (e) {
+    console.warn("Síntesis de voz no disponible:", e);
+  }
+}
+    
     function safeCall(fnName) {
   if (typeof window[fnName] === 'function') {
     window[fnName]();
