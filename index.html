@@ -326,6 +326,39 @@ body.top-nav-collapsed .view-section {
   border-radius: 10px;
   align-self: flex-start;
 }
+  /* Ajuste visual equilibrado para el dashboard de inicio */
+#view-dashboard > div {
+  max-width: 920px;
+}
+
+#view-dashboard .dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+#view-dashboard .dashboard-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-radius: 16px;
+}
+
+#view-dashboard .dashboard-card h4 {
+  margin: 0 0 6px 0;
+  line-height: 1.25;
+}
+
+#view-dashboard .dashboard-card p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+#view-dashboard .dashboard-card > div:last-child {
+  margin-top: 12px !important;
+}
   </style>
   <!-- Librería jsPDF para exportar reportes clínicos en PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
