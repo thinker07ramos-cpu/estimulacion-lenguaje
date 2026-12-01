@@ -4513,8 +4513,22 @@ function checkSem(opcionElegida) {
 
   const feedbackEl = document.getElementById("semanticaFeedback");
   const grid = document.getElementById("semanticaOptions");
-  const elegido = semTextOf(opcionElegida);
-  const correcta = semCorrectOf(curSem);
+
+  let elegido = "";
+  let correcta = "";
+  try {
+    elegido = typeof semTextOf === "function" ? String(semTextOf(opcionElegida) || "") : String(opcionElegida || "");
+  } catch (_) {
+    elegido = String(opcionElegida || "");
+  }
+
+  try {
+    correcta = typeof semCorrectOf === "function"
+      ? String(semCorrectOf(curSem) || "")
+      : String(curSem.targetCorrect || curSem.correct || "");
+  } catch (_) {
+    correcta = String(curSem.targetCorrect || curSem.correct || "");
+  }
 
   const esAcierto =
     Boolean(elegido && correcta) &&
@@ -4552,7 +4566,9 @@ function checkSem(opcionElegida) {
 
     window.semanticaNextRoundTimer = setTimeout(() => {
       window.semanticaNextRoundTimer = null;
-      initSemanticaGame();
+      if (typeof initSemanticaGame === "function") {
+        initSemanticaGame();
+      }
     }, 1000);
   } else {
     if (feedbackEl) {
