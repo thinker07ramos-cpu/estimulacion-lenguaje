@@ -1903,61 +1903,60 @@ function speak(txt) {
 }
 
 function switchModule(modId, btn) {
-  if (!modId || typeof modId !== 'string') return;
+  if (!modId || typeof modId !== "string") return;
 
-  const normalizedId = modId.trim();
-  const targetSec = document.getElementById(`view-${normalizedId}`);
+  const rawId = modId.trim();
+  const targetMod = rawId === "inicio" ? "dashboard" : rawId;
+  const activeView = document.getElementById(`view-${targetMod}`);
 
-  // Evita dejar la app sin vista activa si el ID no existe
-  if (!targetSec) {
-    console.warn(`[switchModule] No se encontró la sección #view-${normalizedId}`);
+  if (!activeView) {
+    console.warn(`[switchModule] No se encontró la sección #view-${targetMod}`);
     return;
   }
 
-  document.querySelectorAll('.mod-btn').forEach((b) => {
-    const matchesButton = btn ? b === btn : b.dataset.module === normalizedId;
-    b.classList.toggle('active', matchesButton);
+  // 1. Activar solo la vista seleccionada dejando que .view-section.active aplique display: flex
+  document.querySelectorAll(".view-section").forEach((sec) => {
+    sec.classList.toggle("active", sec === activeView);
   });
 
-  document.querySelectorAll('.view-section').forEach((v) => {
-    v.classList.toggle('active', v === targetSec);
+  // 2. Actualizar estado visual de los botones de módulo (.mod-btn)
+  document.querySelectorAll(".mod-btn[data-module]").forEach((el) => {
+    const isMatch = btn ? el === btn : el.dataset.module === targetMod;
+    el.classList.toggle("active", isMatch);
   });
 
-  if (typeof syncTopHeaderForView === 'function') {
-    syncTopHeaderForView(normalizedId);
+  // 3. Sincronizar cabecera, título de sección y barra superior del comunicador
+  if (typeof syncTopHeaderForView === "function") {
+    syncTopHeaderForView(targetMod);
+  }
+  if (typeof renderSectionTitleHeader === "function") {
+    renderSectionTitleHeader(targetMod);
   }
 
-  if (typeof renderSectionTitleHeader === 'function') {
-    renderSectionTitleHeader(normalizedId);
-  }
-
-  const topBar = document.getElementById('topSentenceBar');
+  const topBar = document.getElementById("topSentenceBar");
   if (topBar) {
-    topBar.style.display = normalizedId === 'comunicador' ? 'flex' : 'none';
+    topBar.style.display = targetMod === "comunicador" ? "flex" : "none";
   }
 
-  if (normalizedId !== 'comunicador') {
-    switch (normalizedId) {
-      case 'vocabulario':
-        safeCall('renderVocabGrid');
-        break;
-      case 'agenda':
-        safeCall('renderAgendaTimeline');
-        safeCall('updateSavedRoutinesDropdown');
-        break;
-      case 'fonologia':
-        safeCall('initFonoGame');
-        safeCall('initUnirGame');
-        break;
-      case 'semantica':
-        safeCall('initSemanticaGame');
-        safeCall('initAgruparGame');
-        break;
-      case 'terapeuta':
-        safeCall('updateStatsUI');
-        safeCall('renderClinicalUploadedImagesPanel');
-        break;
-    }
+  // 4. Refrescar contenido específico de cada módulo
+  if (targetMod === "comunicador") {
+    safeCall("renderGrid");
+    safeCall("updateSentenceStrip");
+  } else if (targetMod === "vocabulario") {
+    safeCall("renderVocabGrid");
+  } else if (targetMod === "agenda") {
+    safeCall("renderAgendaTimeline");
+    safeCall("updateSavedRoutinesDropdown");
+    safeCall("applyAgendaRoleUI");
+  } else if (targetMod === "fono" || targetMod === "fonologia") {
+    safeCall("initFonoGame");
+    safeCall("initUnirGame");
+  } else if (targetMod === "semantica") {
+    safeCall("initSemanticaGame");
+    safeCall("initAgruparGame");
+  } else if (targetMod === "terapeuta") {
+    safeCall("updateStatsUI");
+    safeCall("renderClinicalUploadedImagesPanel");
   }
 }
 
