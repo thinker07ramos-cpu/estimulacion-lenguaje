@@ -1780,43 +1780,67 @@ function configureVocabUploadButtonByRole(btnEl) {
       window.speechSynthesis.speak(u);
     }
 
-    function switchModule(modId, btn) {
-  document.querySelectorAll('.mod-btn').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  const targetSec = document.getElementById(`view-${modId}`);
-  if (targetSec) targetSec.classList.add('active');
+    function safeCall(fnName) {
+  if (typeof window[fnName] === 'function') {
+    window[fnName]();
+  }
+}
+
+function switchModule(modId, btn) {
+  if (!modId || typeof modId !== 'string') return;
+
+  const normalizedId = modId.trim();
+  const targetSec = document.getElementById(`view-${normalizedId}`);
+
+  // Evita dejar la app sin vista activa si el ID no existe
+  if (!targetSec) {
+    console.warn(`[switchModule] No se encontró la sección #view-${normalizedId}`);
+    return;
+  }
+
+  document.querySelectorAll('.mod-btn').forEach((b) => {
+    const matchesButton = btn ? b === btn : b.dataset.module === normalizedId;
+    b.classList.toggle('active', matchesButton);
+  });
+
+  document.querySelectorAll('.view-section').forEach((v) => {
+    v.classList.toggle('active', v === targetSec);
+  });
 
   if (typeof syncTopHeaderForView === 'function') {
-    syncTopHeaderForView(modId);
+    syncTopHeaderForView(normalizedId);
   }
-      
-      if (typeof renderSectionTitleHeader === 'function') {
-  renderSectionTitleHeader(modId);
-}
-      const topBar = document.getElementById('topSentenceBar');
-  if (modId === 'comunicador') {
-    topBar.style.display = 'flex';
-  } else {
-    topBar.style.display = 'none';
-    if (modId === 'vocabulario') renderVocabGrid();
-    if (modId === 'agenda') {
-      renderAgendaTimeline();
-      updateSavedRoutinesDropdown();
-    }
-    if (modId === 'fonologia') {
-      initFonoGame();
-      initUnirGame();
-    }
-    if (modId === 'semantica') {
-      initSemanticaGame();
-      initAgruparGame();
-    }
-    if (modId === 'terapeuta') {
-      updateStatsUI();
-      if (typeof renderClinicalUploadedImagesPanel === "function") {
-        renderClinicalUploadedImagesPanel();
-      }
+
+  if (typeof renderSectionTitleHeader === 'function') {
+    renderSectionTitleHeader(normalizedId);
+  }
+
+  const topBar = document.getElementById('topSentenceBar');
+  if (topBar) {
+    topBar.style.display = normalizedId === 'comunicador' ? 'flex' : 'none';
+  }
+
+  if (normalizedId !== 'comunicador') {
+    switch (normalizedId) {
+      case 'vocabulario':
+        safeCall('renderVocabGrid');
+        break;
+      case 'agenda':
+        safeCall('renderAgendaTimeline');
+        safeCall('updateSavedRoutinesDropdown');
+        break;
+      case 'fonologia':
+        safeCall('initFonoGame');
+        safeCall('initUnirGame');
+        break;
+      case 'semantica':
+        safeCall('initSemanticaGame');
+        safeCall('initAgruparGame');
+        break;
+      case 'terapeuta':
+        safeCall('updateStatsUI');
+        safeCall('renderClinicalUploadedImagesPanel');
+        break;
     }
   }
 }
