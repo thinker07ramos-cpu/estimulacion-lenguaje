@@ -3488,7 +3488,11 @@ document.getElementById('agendaWebResults').innerHTML = '';
       ? `<img src="${item.imgSrc}" class="picto-img"><div class="picto-word">${item.word}</div>`
       : `<div class="picto-emoji">${item.emoji}</div><div class="picto-word">${item.word}</div>`;
     c.insertAdjacentHTML('afterbegin', contentHTML);
-    c.addEventListener("click", () => handleCardClick(item));
+    c.addEventListener("click", () => {
+      if (typeof speak === "function" && item && item.word) {
+        speak(item.word);
+      }
+    });
     grid.appendChild(c);
   });
 
