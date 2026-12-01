@@ -326,38 +326,72 @@ body.top-nav-collapsed .view-section {
   border-radius: 10px;
   align-self: flex-start;
 }
-  /* Ajuste visual equilibrado para el dashboard de inicio */
+ /* Compactar verticalmente el dashboard de inicio para reducir scroll */
 #view-dashboard > div {
-  max-width: 920px;
+  max-width: 980px !important;
+  padding-top: 8px !important;
+  padding-bottom: 12px !important;
+}
+
+/* Si hay un banner o bloque inicial encima de .dashboard-grid, reduce su altura */
+#view-dashboard > div > div:first-child:not(.dashboard-grid) {
+  padding: 14px 18px !important;
+  margin-bottom: 12px !important;
+  border-radius: 16px !important;
+}
+
+#view-dashboard > div > div:first-child:not(.dashboard-grid) h2,
+#view-dashboard > div > div:first-child:not(.dashboard-grid) h3 {
+  margin: 0 0 4px 0 !important;
+  font-size: 1.25rem !important;
+}
+
+#view-dashboard > div > div:first-child:not(.dashboard-grid) p {
+  margin: 0 !important;
+  font-size: 0.9rem !important;
+  line-height: 1.35 !important;
 }
 
 #view-dashboard .dashboard-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 16px;
-  align-items: stretch;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) !important;
+  gap: 12px !important;
+  align-items: stretch !important;
 }
 
 #view-dashboard .dashboard-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 18px 20px;
-  border-radius: 16px;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  padding: 13px 15px !important;
+  border-radius: 14px !important;
+  margin: 0 !important;
 }
 
 #view-dashboard .dashboard-card h4 {
-  margin: 0 0 6px 0;
-  line-height: 1.25;
+  margin: 0 0 4px 0 !important;
+  font-size: 1rem !important;
+  line-height: 1.2 !important;
 }
 
 #view-dashboard .dashboard-card p {
-  margin: 0;
-  line-height: 1.45;
+  margin: 0 !important;
+  font-size: 0.85rem !important;
+  line-height: 1.32 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
 }
 
 #view-dashboard .dashboard-card > div:last-child {
-  margin-top: 12px !important;
+  margin-top: 10px !important;
+  gap: 6px !important;
+}
+
+#view-dashboard .dashboard-card button {
+  padding: 8px 10px !important;
+  font-size: 0.82rem !important;
 }
   </style>
   <!-- Librería jsPDF para exportar reportes clínicos en PDF -->
