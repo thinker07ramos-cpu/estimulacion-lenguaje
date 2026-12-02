@@ -1215,6 +1215,262 @@ body.top-nav-collapsed .view-section {
   <script>
     const STORAGE_KEY = 'vozvisual_complete_state_v1';
 
+    const ATTEMPT_DURATION_SEC = 180; // 3 minutos por intento
+
+const exerciseSessionState = {
+  fonologia: {
+    secondsLeft: ATTEMPT_DURATION_SEC,
+    intervalId: null,
+    active: false,
+    expired: false,
+    correct: 0,
+    errors: 0
+  },
+  semantica: {
+    secondsLeft: ATTEMPT_DURATION_SEC,
+    intervalId: null,
+    active: false,
+    expired: false,
+    correct: 0,
+    errors: 0
+  }
+};
+
+function formatSecondsMMSS(totalSec) {
+  const safe = Math.max(0, Number(totalSec) || 0);
+  const mins = String(Math.floor(safe / 60)).padStart(2, '0');
+  const secs = String(safe % 60).padStart(2, '0');
+  return `${mins}:${secs}`;
+}
+
+function getPatientModuleHistory(moduleKey) {
+  const pat = typeof getCurrentPatient === 'function' ? getCurrentPatient() : null;
+  if (!pat) return [];
+  if (!pat.exerciseHistory || typeof pat.exerciseHistory !== 'object') {
+    pat.exerciseHistory = { fonologia: [], semantica: [] };
+  }
+  if (!Array.isArray(pat.exerciseHistory[moduleKey])) {
+    pat.exerciseHistory[moduleKey] = [];
+  }
+  return pat.exerciseHistory[moduleKey];
+}
+
+function setModuleOptionsDisabled(moduleKey, disabled) {
+  const viewId = moduleKey === 'fonologia' ? '#view-fonologia' : '#view-semantica';
+  document.querySelectorAll(`${viewId} .fono-option`).forEach((btn) => {
+    btn.disabled = disabled;
+    btn.style.opacity = disabled ? '0.55' : '1';
+    btn.style.pointerEvents = disabled ? 'none' : 'auto';
+  });
+}
+
+function updateTimerUI(moduleKey) {
+  const st = exerciseSessionState[moduleKey];
+  const displayEl = document.getElementById(
+    moduleKey === 'fonologia' ? 'fonoTimerDisplay' : 'semanticaTimerDisplay'
+  );
+  if (!displayEl || !st) return;
+
+  displayEl.textContent = st.expired
+    ? '⏰ Tiempo agotado (00:00)'
+    : `⏱️ Tiempo restante: ${formatSecondsMMSS(st.secondsLeft)}`;
+
+  displayEl.classList.toggle('warning', st.secondsLeft <= 30 && !st.expired);
+}
+
+function startOrResetAttempt(moduleKey) {
+  const st = exerciseSessionState[moduleKey];
+  if (!st) return;
+
+  if (st.intervalId) {
+    clearInterval(st.intervalId);
+    st.intervalId = null;
+  }
+
+  st.secondsLeft = ATTEMPT_DURATION_SEC;
+  st.active = true;
+  st.expired = false;
+  st.correct = 0;
+  st.errors = 0;
+
+  setModuleOptionsDisabled(moduleKey, false);
+  updateTimerUI(moduleKey);
+  renderAttemptSummary(moduleKey);
+
+  st.intervalId = setInterval(() => {
+    if (!st.active) return;
+    st.secondsLeft -= 1;
+    updateTimerUI(moduleKey);
+
+    if (st.secondsLeft <= 0) {
+      finishExerciseAttempt(moduleKey, true);
+    }
+  }, 1000);
+}
+
+function recordExerciseAnswer(moduleKey, isCorrect) {
+  const st = exerciseSessionState[moduleKey];
+  if (!st) return;
+
+  if (!st.active && !st.expired) {
+    startOrResetAttempt(moduleKey);
+  }
+  if (st.expired) return;
+
+  if (isCorrect) {
+    st.correct += 1;
+  } else {
+    st.errors += 1;
+  }
+
+  renderAttemptSummary(moduleKey);
+}
+
+function finishExerciseAttempt(moduleKey, byTimeout = false) {
+  const st = exerciseSessionState[moduleKey];
+  if (!st) return;
+
+  if (st.intervalId) {
+    clearInterval(st.intervalId);
+    st.intervalId = null;
+  }
+
+  st.active = false;
+  st.expired = true;
+  if (byTimeout) st.secondsLeft = 0;
+
+  setModuleOptionsDisabled(moduleKey, true);
+  updateTimerUI(moduleKey);
+
+  const total = st.correct + st.errors;
+  const accuracy = total > 0 ? Math.round((st.correct / total) * 100) : 0;
+  const elapsedSec = ATTEMPT_DURATION_SEC - st.secondsLeft;
+
+  const history = getPatientModuleHistory(moduleKey);
+  history.unshift({
+    id: Date.now(),
+    date: new Date().toLocaleString('es-DO', {
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    }),
+    correct: st.correct,
+    errors: st.errors,
+    total,
+    accuracy,
+    elapsedSec,
+    byTimeout
+  });
+
+  if (history.length > 15) history.length = 15;
+
+  if (typeof persistState === 'function') persistState();
+  renderAttemptSummary(moduleKey);
+
+  if (byTimeout && typeof speak === 'function') {
+    speak('El tiempo de tres minutos ha terminado. Revisa tu resumen.');
+  }
+}
+
+function renderAttemptSummary(moduleKey) {
+  const container = document.getElementById(
+    moduleKey === 'fonologia' ? 'fonoSummaryContainer' : 'semanticaSummaryContainer'
+  );
+  if (!container) return;
+
+  const st = exerciseSessionState[moduleKey];
+  const history = getPatientModuleHistory(moduleKey);
+
+  const currentCorrect = st.correct;
+  const currentErrors = st.errors;
+  const currentTotal = currentCorrect + currentErrors;
+  const currentAcc = currentTotal > 0 ? Math.round((currentCorrect / currentTotal) * 100) : 0;
+
+  const previousAttempt = st.active ? history[0] : history[1];
+  let comparisonHTML = '';
+
+  if (!previousAttempt) {
+    comparisonHTML = `
+      <div class="vv-comparison-box">
+        📌 <strong>Primer intento registrado:</strong> Completa este bloque de 3 minutos para establecer tu línea base de comparación.
+      </div>
+    `;
+  } else {
+    const diffCorrect = currentCorrect - previousAttempt.correct;
+    const diffErrors = currentErrors - previousAttempt.errors;
+    const diffAcc = currentAcc - previousAttempt.accuracy;
+
+    const signCorrect = diffCorrect > 0 ? `+${diffCorrect}` : `${diffCorrect}`;
+    const signErrors = diffErrors > 0 ? `+${diffErrors}` : `${diffErrors}`;
+    const signAcc = diffAcc > 0 ? `+${diffAcc}%` : `${diffAcc}%`;
+
+    const trendLabel =
+      diffAcc > 0
+        ? '📈 Mejoría respecto al intento previo'
+        : diffAcc < 0
+        ? '📉 Menor precisión que el intento previo'
+        : '➖ Mismo porcentaje de precisión que el intento previo';
+
+    comparisonHTML = `
+      <div class="vv-comparison-box">
+        <strong>${trendLabel}</strong> (${previousAttempt.date})<br>
+        • <strong>Aciertos:</strong> ${currentCorrect} vs ${previousAttempt.correct} previos (<b>${signCorrect}</b>)<br>
+        • <strong>Errores:</strong> ${currentErrors} vs ${previousAttempt.errors} previos (<b>${signErrors}</b>)<br>
+        • <strong>Precisión:</strong> ${currentAcc}% vs ${previousAttempt.accuracy}% previa (<b>${signAcc}</b>)
+      </div>
+    `;
+  }
+
+  const historyRowsHTML =
+    history.length > 0
+      ? history
+          .slice(0, 5)
+          .map(
+            (item, idx) => `
+            <div class="vv-history-row">
+              <span><strong>#${history.length - idx}</strong> · ${item.date} ${item.byTimeout ? '⏰' : '✅'}</span>
+              <span>✅ ${item.correct} | ❌ ${item.errors} (<strong>${item.accuracy}%</strong>)</span>
+            </div>
+          `
+          )
+          .join('')
+      : `<div style="color: var(--text-muted); font-size: 13px;">Aún no hay intentos finalizados en este perfil.</div>`;
+
+  const patName = typeof getCurrentPatient === 'function' ? getCurrentPatient()?.name : '-';
+
+  container.innerHTML = `
+    <h4 style="margin: 0 0 4px 0; color: var(--primary);">
+      📋 Resumen del Intento ${st.active ? '(En curso)' : '(Finalizado)'}
+    </h4>
+    <p style="margin: 0; font-size: 13px; color: var(--text-muted);">
+      Límite por sesión: 3 minutos · Paciente: <strong>${patName || '-'}</strong>
+    </p>
+
+    <div class="vv-summary-grid">
+      <div class="vv-summary-stat">
+        <span style="font-size: 12px; color: var(--secondary); font-weight: 700;">✅ ACIERTOS</span>
+        <strong style="color: var(--secondary);">${currentCorrect}</strong>
+      </div>
+      <div class="vv-summary-stat">
+        <span style="font-size: 12px; color: var(--danger); font-weight: 700;">❌ ERRORES</span>
+        <strong style="color: var(--danger);">${currentErrors}</strong>
+      </div>
+      <div class="vv-summary-stat">
+        <span style="font-size: 12px; color: var(--primary); font-weight: 700;">🎯 PRECISIÓN</span>
+        <strong style="color: var(--primary);">${currentAcc}%</strong>
+      </div>
+    </div>
+
+    ${comparisonHTML}
+
+    <div style="margin-top: 14px;">
+      <div style="font-size: 13px; font-weight: 700; margin-bottom: 6px;">🕒 Historial reciente (últimos 5 intentos):</div>
+      <div class="vv-history-list">${historyRowsHTML}</div>
+    </div>
+  `;
+}
+    
     let currentRoleKey = "familiar", currentRoleName = "Padre / Madre", appLang = "es-ES";
     let currentTheme = "light";
 
