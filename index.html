@@ -5103,6 +5103,10 @@ function checkSem(opcionElegida) {
       correcta.toLowerCase().includes(elegido.toLowerCase()));
 
   if (esAcierto) {
+    if (typeof recordExerciseAnswer === "function") {
+      recordExerciseAnswer("semantica", true);
+    }
+
     if (grid) {
       grid.querySelectorAll("button").forEach((btn) => {
         btn.disabled = true;
@@ -5137,6 +5141,10 @@ function checkSem(opcionElegida) {
       }
     }, 1000);
   } else {
+    if (typeof recordExerciseAnswer === "function") {
+      recordExerciseAnswer("semantica", false);
+    }
+
     if (feedbackEl) {
       feedbackEl.innerText = "Ese no es. Piénsalo otra vez";
       feedbackEl.style.color = "var(--danger)";
