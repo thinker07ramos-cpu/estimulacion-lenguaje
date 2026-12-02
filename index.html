@@ -4751,6 +4751,12 @@ function initUnirGame() {
     targetEl.textContent = targetVisual.label.toUpperCase();
   }
 
+  const fbEl = document.getElementById('unirFeedback');
+  if (fbEl) {
+    fbEl.textContent = '';
+    fbEl.style.color = '';
+  }
+
   const others = validItems.filter(
     (item) => item !== target && getSafeOptionVisual(item).label.toUpperCase() !== targetVisual.label.toUpperCase()
   );
@@ -4769,7 +4775,7 @@ function initUnirGame() {
     renderUnirOptions(curUnir);
   }
 }
-
+    
 function renderUnirOptions(gameState) {
   const grid = document.getElementById('unirOptionsGrid');
   if (!grid || !gameState || !Array.isArray(gameState.options)) return;
