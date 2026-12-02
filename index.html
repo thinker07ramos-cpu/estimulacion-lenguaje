@@ -393,7 +393,103 @@ body.top-nav-collapsed .view-section {
   padding: 8px 10px !important;
   font-size: 0.82rem !important;
 }
+
+    /* Paso 1: Temporizador y Resumen de Intentos (Fonología y Semántica) */
+.vv-session-timer-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: var(--strip-bg);
+  border: 2px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+
+.vv-timer-badge {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vv-timer-badge.warning {
+  color: var(--danger);
+  animation: vvPulse 1s infinite;
+}
+
+@keyframes vvPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.vv-attempt-summary-card {
+  background: var(--card-bg);
+  color: var(--text-main);
+  border: 2px solid var(--border-soft);
+  border-radius: 18px;
+  padding: 18px;
+  margin-top: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  text-align: left;
+}
+
+.vv-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.vv-summary-stat {
+  background: var(--option-bg);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+}
+
+.vv-summary-stat strong {
+  display: block;
+  font-size: 20px;
+  margin-top: 4px;
+}
+
+.vv-comparison-box {
+  background: var(--strip-bg);
+  border-left: 4px solid var(--primary);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  margin-top: 10px;
+}
+
+.vv-history-list {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 150px;
+  overflow-y: auto;
+  font-size: 13px;
+}
+
+.vv-history-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  background: var(--option-bg);
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+}
   </style>
+  
   <!-- Librería jsPDF para exportar reportes clínicos en PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
