@@ -764,6 +764,29 @@ body.top-nav-collapsed .view-section {
         <button class="age-tab" type="button" data-fmode="unir">🔗 Unir Palabra con Objeto</button>
       </div>
 
+      <!-- Barra superior: Temporizador de 3:00 min y controles de intento (Fonología) -->
+<div class="vv-session-timer-bar" id="fonoTimerBar" role="region" aria-label="Temporizador de intento de Fonología">
+  <span class="vv-timer-badge" id="fonoTimerDisplay" aria-live="polite">⏱️ Tiempo restante: 03:00</span>
+  <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+    <button
+      type="button"
+      class="action-btn btn-speak"
+      style="font-size: 13px; padding: 8px 14px; min-height: 40px;"
+      onclick="startOrResetAttempt('fonologia')"
+    >
+      🔄 Nuevo Intento
+    </button>
+    <button
+      type="button"
+      class="action-btn"
+      style="font-size: 13px; padding: 8px 14px; min-height: 40px; background: var(--primary);"
+      onclick="finishExerciseAttempt('fonologia', false)"
+    >
+      ✅ Finalizar Intento
+    </button>
+  </div>
+</div>
+
       <div class="fono-card" id="fonoModeSonido">
         <div style="display: flex; justify-content: center; gap: 10px; margin-bottom: 15px;">
           <button class="age-tab active" type="button" data-fage="3-6">3 a 6 años</button>
@@ -790,6 +813,12 @@ body.top-nav-collapsed .view-section {
         <p id="unirFeedback" style="font-weight: bold; margin-top: 15px; font-size: 17px;"></p>
       </div>
     </div>
+  <!-- Contenedor inferior: Resumen de aciertos, errores y comparativa (Fonología) -->
+<section
+  class="vv-attempt-summary-card"
+  id="fonoSummaryContainer"
+  aria-label="Resumen del intento de Fonología"
+></section>
   </div>
 
   <!-- MÓDULO 5: SEMÁNTICA -->
