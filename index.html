@@ -829,6 +829,29 @@ body.top-nav-collapsed .view-section {
         <button class="age-tab" type="button" data-smode="agrupar">📦 Agrupar (Forma, Color, Tamaño)</button>
       </div>
 
+      <!-- Barra superior: Temporizador de 3:00 min y controles de intento (Semántica) -->
+<div class="vv-session-timer-bar" id="semanticaTimerBar" role="region" aria-label="Temporizador de intento de Semántica">
+  <span class="vv-timer-badge" id="semanticaTimerDisplay" aria-live="polite">⏱️ Tiempo restante: 03:00</span>
+  <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+    <button
+      type="button"
+      class="action-btn btn-speak"
+      style="font-size: 13px; padding: 8px 14px; min-height: 40px;"
+      onclick="startOrResetAttempt('semantica')"
+    >
+      🔄 Nuevo Intento
+    </button>
+    <button
+      type="button"
+      class="action-btn"
+      style="font-size: 13px; padding: 8px 14px; min-height: 40px; background: var(--primary);"
+      onclick="finishExerciseAttempt('semantica', false)"
+    >
+      ✅ Finalizar Intento
+    </button>
+  </div>
+</div>
+      
       <div class="fono-card" id="semModeAsociacion">
         <div style="display: flex; justify-content: center; gap: 10px; margin-bottom: 15px;">
           <button class="age-tab active" type="button" data-sage="3-6">3 a 6 años</button>
@@ -855,6 +878,12 @@ body.top-nav-collapsed .view-section {
         <div class="options-grid" id="agruparOptionsGrid"></div>
         <p id="agruparFeedback" style="font-weight: bold; margin-top: 15px; font-size: 17px;"></p>
       </div>
+    <!-- Contenedor inferior: Resumen de aciertos, errores y comparativa (Semántica) -->
+<section
+  class="vv-attempt-summary-card"
+  id="semanticaSummaryContainer"
+  aria-label="Resumen del intento de Semántica"
+></section>
     </div>
   </div>
 
