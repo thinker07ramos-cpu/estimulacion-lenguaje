@@ -5190,18 +5190,24 @@ function checkSem(opcionElegida) {
     }
 
     function checkAgrupar(opt) {
-      const fb = document.getElementById('agruparFeedback');
-      if(opt.name === curAgrupar.target.name) {
-        fb.style.color = "#2ECC71";
-        fb.innerText = "¡Correcto! Agrupación exitosa 🎯";
-        speak("¡Muy bien!");
-        setTimeout(initAgruparGame, 1800);
-      } else {
-        fb.style.color = "#E74C3C";
-        fb.innerText = "Ese no corresponde a la regla. Inténtalo de nuevo 💪";
-        speak("Inténtalo de nuevo");
-      }
+  const fb = document.getElementById('agruparFeedback');
+  if (opt.name === curAgrupar.target.name) {
+    if (typeof recordExerciseAnswer === 'function') {
+      recordExerciseAnswer('semantica', true);
     }
+    fb.style.color = "#2ECC71";
+    fb.innerText = "¡Correcto! Agrupación exitosa 🎯";
+    speak("¡Muy bien!");
+    setTimeout(initAgruparGame, 1800);
+  } else {
+    if (typeof recordExerciseAnswer === 'function') {
+      recordExerciseAnswer('semantica', false);
+    }
+    fb.style.color = "#E74C3C";
+    fb.innerText = "Ese no corresponde a la regla. Inténtalo de nuevo 💪";
+    speak("Inténtalo de nuevo");
+  }
+}
 
     function updateStatsUI() {
   const pat = getCurrentPatient();
