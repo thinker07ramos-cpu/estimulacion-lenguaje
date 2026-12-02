@@ -4649,6 +4649,9 @@ function advanceInitialSoundExercise(delayMs = 1100) {
     if (typeof speak === "function") {
       speak("¡Muy bien!");
     }
+    if (typeof recordExerciseAnswer === "function") {
+      recordExerciseAnswer("fonologia", true);
+    }
     if (typeof onSelectInitialSoundOption === "function") {
       onSelectInitialSoundOption(w, curFono, isCustomItem);
     }
@@ -4656,6 +4659,9 @@ function advanceInitialSoundExercise(delayMs = 1100) {
     if (fb) {
       fb.style.color = "#E74C3C";
       fb.innerText = "Inténtalo de nuevo 💪";
+    }
+    if (typeof recordExerciseAnswer === "function") {
+      recordExerciseAnswer("fonologia", false);
     }
     if (typeof onSelectInitialSoundOption === "function") {
       onSelectInitialSoundOption(w, curFono, isCustomItem);
