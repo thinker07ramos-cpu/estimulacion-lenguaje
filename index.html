@@ -4818,6 +4818,9 @@ function checkUnir(opt) {
     chosenVisual.label.trim().toLowerCase() === targetVisual.label.trim().toLowerCase();
 
   if (isCorrect) {
+    if (typeof recordExerciseAnswer === 'function') {
+      recordExerciseAnswer('fonologia', true);
+    }
     if (grid) {
       grid.querySelectorAll('button').forEach((btn) => {
         btn.disabled = true;
@@ -4837,6 +4840,9 @@ function checkUnir(opt) {
       initUnirGame();
     }, 900);
   } else {
+    if (typeof recordExerciseAnswer === 'function') {
+      recordExerciseAnswer('fonologia', false);
+    }
     if (feedbackEl) {
       feedbackEl.style.color = 'var(--danger)';
       feedbackEl.textContent = 'Ese no es. Piénsalo otra vez 💡';
