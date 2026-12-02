@@ -2317,6 +2317,29 @@ function switchModule(modId, btn) {
 
   const rawId = modId.trim();
   const targetMod = rawId === "inicio" ? "dashboard" : rawId;
+
+  // Pausar temporizadores al salir de Fonología o Semántica hacia otro módulo
+  if (
+    targetMod !== "fono" &&
+    targetMod !== "fonologia" &&
+    typeof exerciseSessionState !== "undefined" &&
+    exerciseSessionState.fonologia?.intervalId
+  ) {
+    clearInterval(exerciseSessionState.fonologia.intervalId);
+    exerciseSessionState.fonologia.intervalId = null;
+    exerciseSessionState.fonologia.active = false;
+  }
+
+  if (
+    targetMod !== "semantica" &&
+    typeof exerciseSessionState !== "undefined" &&
+    exerciseSessionState.semantica?.intervalId
+  ) {
+    clearInterval(exerciseSessionState.semantica.intervalId);
+    exerciseSessionState.semantica.intervalId = null;
+    exerciseSessionState.semantica.active = false;
+  }
+
   const activeView = document.getElementById(`view-${targetMod}`);
 
   if (!activeView) {
