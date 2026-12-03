@@ -1830,21 +1830,30 @@ if (importBackupInput) importBackupInput.addEventListener("change", importBackup
       });
 
       document.querySelectorAll("#view-fonologia .age-bar .age-tab[data-fmode]").forEach(btn => {
-        btn.addEventListener("click", (e) => {
-          document.querySelectorAll("#view-fonologia .age-bar .age-tab[data-fmode]").forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          const mode = btn.getAttribute("data-fmode");
-          if(mode === 'sonido') {
-            document.getElementById('fonoModeSonido').style.display = 'block';
-            document.getElementById('fonoModeUnir').style.display = 'none';
-            initFonoGame();
-          } else {
-            document.getElementById('fonoModeSonido').style.display = 'none';
-            document.getElementById('fonoModeUnir').style.display = 'block';
-            initUnirGame();
-          }
-        });
-      });
+  btn.addEventListener("click", (e) => {
+    document.querySelectorAll("#view-fonologia .age-bar .age-tab[data-fmode]").forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const mode = btn.getAttribute("data-fmode");
+    if (mode === 'sonido') {
+      document.getElementById('fonoModeSonido').style.display = 'block';
+      document.getElementById('fonoModeUnir').style.display = 'none';
+      if (typeof initFonoGame === 'function') initFonoGame();
+    } else {
+      document.getElementById('fonoModeSonido').style.display = 'none';
+      document.getElementById('fonoModeUnir').style.display = 'block';
+      if (typeof initUnirGame === 'function') initUnirGame();
+    }
+    const isExpired = Boolean(
+      typeof exerciseSessionState !== 'undefined' && exerciseSessionState.fonologia?.expired
+    );
+    if (typeof setModuleOptionsDisabled === 'function') {
+      setModuleOptionsDisabled('fonologia', isExpired);
+    }
+    if (typeof renderAttemptSummary === 'function') {
+      renderAttemptSummary('fonologia');
+    }
+  });
+});
 
       document.querySelectorAll("#view-semantica .age-bar .age-tab[data-smode]").forEach(btn => {
         btn.addEventListener("click", (e) => {
