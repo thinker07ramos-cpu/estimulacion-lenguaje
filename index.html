@@ -4839,6 +4839,9 @@ function renderUnirOptions(gameState) {
 function checkUnir(opt) {
   if (!curUnir || !curUnir.target || !opt) return;
 
+  const stFono = typeof exerciseSessionState !== 'undefined' ? exerciseSessionState.fonologia : null;
+  if (stFono && stFono.expired) return;
+
   const feedbackEl = document.getElementById('unirFeedback');
   const grid = document.getElementById('unirOptionsGrid');
   const targetVisual = getSafeOptionVisual(curUnir.target);
