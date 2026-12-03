@@ -1257,7 +1257,11 @@ function getPatientModuleHistory(moduleKey) {
 
 function setModuleOptionsDisabled(moduleKey, disabled) {
   const viewId = moduleKey === 'fonologia' ? '#view-fonologia' : '#view-semantica';
-  document.querySelectorAll(`${viewId} .fono-option`).forEach((btn) => {
+  const selector = moduleKey === 'fonologia'
+    ? `${viewId} .fono-option, #unirOptionsGrid .fono-option`
+    : `${viewId} .fono-option`;
+
+  document.querySelectorAll(selector).forEach((btn) => {
     btn.disabled = disabled;
     btn.style.opacity = disabled ? '0.55' : '1';
     btn.style.pointerEvents = disabled ? 'none' : 'auto';
