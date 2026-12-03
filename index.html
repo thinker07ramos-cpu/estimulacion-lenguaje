@@ -1745,7 +1745,31 @@ let semanticaDatabase = {
   }
 }
 
-function hydrateState() {
+function mergeExerciseBanks(defaultBank, savedBank) {
+  const merged = { ...(defaultBank || {}) };
+  if (!savedBank || typeof savedBank !== 'object') return merged;
+
+  Object.keys(savedBank).forEach((ageKey) => {
+    const baseList = Array.isArray(defaultBank?.[ageKey]) ? defaultBank[ageKey] : [];
+    const savedList = Array.isArray(savedBank[ageKey]) ? savedBank[ageKey] : [];
+    const seen = new Set();
+    const combined = [];
+
+    [...baseList, ...savedList].forEach((item) => {
+      if (!item || typeof item !== 'object') return;
+      const key = String(item.word || item.prompt || item.targetCorrect || '').trim().toLowerCase();
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      combined.push(item);
+    });
+
+    merged[ageKey] = combined;
+  });
+
+  return merged;
+}
+    
+    function hydrateState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
@@ -1767,8 +1791,8 @@ function hydrateState() {
     if (d.currentFonoAgeGroup) currentFonoAgeGroup = d.currentFonoAgeGroup;
     if (d.currentSemanticaAgeGroup) currentSemanticaAgeGroup = d.currentSemanticaAgeGroup;
     if (Array.isArray(d.vocabDatabase)) vocabDatabase = d.vocabDatabase;
-    if (d.fonoDatabase) fonoDatabase = d.fonoDatabase;
-    if (d.semanticaDatabase) semanticaDatabase = d.semanticaDatabase;
+    if (d.fonoDatabase) fonoDatabase = mergeExerciseBanks(fonoDatabase, d.fonoDatabase);
+if (d.semanticaDatabase) semanticaDatabase = mergeExerciseBanks(semanticaDatabase, d.semanticaDatabase);
     if (Array.isArray(d.sentence)) sentence = d.sentence;
   } catch (e) {
     console.warn('No se pudo cargar desde localStorage:', e);
