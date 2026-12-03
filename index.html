@@ -4801,8 +4801,6 @@ function renderUnirOptions(gameState) {
 
   grid.innerHTML = '';
 
-  const targetVis = getSafeOptionVisual(gameState.target);
-
   gameState.options.forEach((opt) => {
     const vis = getSafeOptionVisual(opt);
     const card = document.createElement('button');
@@ -4819,13 +4817,6 @@ function renderUnirOptions(gameState) {
     card.addEventListener('click', () => {
       const stFono = typeof exerciseSessionState !== 'undefined' ? exerciseSessionState.fonologia : null;
       if (stFono && stFono.expired) return;
-
-      const isCorrect = (opt === gameState.target) ||
-        (vis.label.toUpperCase() === targetVis.label.toUpperCase());
-
-      if (typeof recordExerciseAnswer === 'function') {
-        recordExerciseAnswer('fonologia', isCorrect);
-      }
 
       if (typeof checkUnir === 'function') {
         checkUnir(opt);
