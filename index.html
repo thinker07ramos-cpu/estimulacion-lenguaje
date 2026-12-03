@@ -3468,10 +3468,6 @@ function getMatchingEmojis(query, fallbackEmojis) {
   return combined.length > 0 ? combined : fallbackEmojis;
 }
 
-function normalizeSearchText(txt) {
-  return (txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-}
-
 function getMatchingEmojis(query, fallbackEmojis) {
   const clean = normalizeSearchText(query);
   if (!clean) return fallbackEmojis;
