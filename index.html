@@ -1927,17 +1927,23 @@ if (importBackupInput) importBackupInput.addEventListener("change", importBackup
       });
 
       document.querySelectorAll(".fono-card .age-tab[data-fage]").forEach(btn => {
-        btn.addEventListener("click", (e) => setFonoAge(btn.getAttribute("data-fage"), btn));
-      });
+  btn.addEventListener("click", (e) => {
+    document.querySelectorAll(".fono-card .age-tab[data-fage]").forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFonoAgeGroup = btn.getAttribute("data-fage") || currentFonoAgeGroup || "3-6";
+    if (typeof initFonoGame === 'function') initFonoGame();
+    if (typeof initUnirGame === 'function') initUnirGame();
+  });
+});
 
-      document.querySelectorAll("#semModeAsociacion .age-tab[data-sage]").forEach(btn => {
-        btn.addEventListener("click", (e) => setSemanticaAge(btn.getAttribute("data-sage"), btn));
-      });
-
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./pwabuilder-sw.js').catch(() => {});
-      }
-    });
+document.querySelectorAll("#semModeAsociacion .age-tab[data-sage]").forEach(btn => {
+  btn.addEventListener("click", (e) => {
+    document.querySelectorAll("#semModeAsociacion .age-tab[data-sage]").forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentSemanticaAgeGroup = btn.getAttribute("data-sage") || currentSemanticaAgeGroup || "3-6";
+    if (typeof initSemanticaGame === 'function') initSemanticaGame();
+  });
+});
 
     /* Gestión de Temas Visuales (Claro, Oscuro, Alto Contraste) */
     function cycleTheme() {
