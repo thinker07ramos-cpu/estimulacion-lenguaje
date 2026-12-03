@@ -1663,26 +1663,56 @@ function filterItemsByCategory(items, selectedCategory) {
     ];
 
     let fonoDatabase = {
-      "3-6": [{ word: "Avión", emoji: "✈️" }, { word: "Oso", emoji: "🐻" }, { word: "Uva", emoji: "🍇" }],
-      "7-9": [{ word: "Plátano", emoji: "🍌" }, { word: "Jirafa", emoji: "🦒" }],
-      "10-12": [{ word: "Astronauta", emoji: "👨‍🚀" }, { word: "Microscopio", emoji: "🔬" }]
-    };
+  "3-6": [
+    { word: "Avión", emoji: "✈️" },
+    { word: "Oso", emoji: "🐻" },
+    { word: "Uva", emoji: "🍇" },
+    { word: "Perro", emoji: "🐶" },
+    { word: "Sol", emoji: "☀️" },
+    { word: "Manzana", emoji: "🍎" }
+  ],
+  "7-9": [
+    { word: "Plátano", emoji: "🍌" },
+    { word: "Jirafa", emoji: "🦒" },
+    { word: "Mariposa", emoji: "🦋" },
+    { word: "Tortuga", emoji: "🐢" },
+    { word: "Castillo", emoji: "🏰" },
+    { word: "Guitarra", emoji: "🎸" }
+  ],
+  "10-12": [
+    { word: "Astronauta", emoji: "👨‍🚀" },
+    { word: "Microscopio", emoji: "🔬" },
+    { word: "Biblioteca", emoji: "📚" },
+    { word: "Termómetro", emoji: "🌡️" },
+    { word: "Brújula", emoji: "🧭" },
+    { word: "Volcán", emoji: "🌋" }
+  ]
+};
 
-    let semanticaDatabase = {
+let semanticaDatabase = {
   "3-6": [
     { prompt: "Si llueve, usamos...", targetCorrect: "Paraguas ☂️", distractors: ["Zapato 👞"], spoken: "Si llueve, ¿qué usamos?" },
     { prompt: "Para dormir usamos...", targetCorrect: "Almohada 🛏️", distractors: ["Cuchara 🥄"], spoken: "¿Qué usamos para dormir?" },
-    { prompt: "Para comer sopa usamos...", targetCorrect: "Cuchara 🥄", distractors: ["Pelota ⚽"], spoken: "¿Con qué comemos sopa?" }
+    { prompt: "Para comer sopa usamos...", targetCorrect: "Cuchara 🥄", distractors: ["Pelota ⚽"], spoken: "¿Con qué comemos sopa?" },
+    { prompt: "Para beber agua usamos...", targetCorrect: "Vaso 🥛", distractors: ["Libro 📚"], spoken: "¿Para beber agua qué usamos?" },
+    { prompt: "Para peinarnos usamos...", targetCorrect: "Peine 🪮", distractors: ["Martillo 🔨"], spoken: "¿Qué usamos para peinarnos?" },
+    { prompt: "Para abrigarnos en el frío usamos...", targetCorrect: "Chaqueta 🧥", distractors: ["Helado 🍨"], spoken: "¿Qué usamos para abrigarnos?" }
   ],
   "7-9": [
     { prompt: "En la escuela usamos...", targetCorrect: "Libro 📚", distractors: ["Sartén 🍳"], spoken: "Para aprender usamos..." },
     { prompt: "Para cortar papel usamos...", targetCorrect: "Tijeras ✂️", distractors: ["Cepillo 🪥"], spoken: "¿Qué usamos para cortar papel?" },
-    { prompt: "Para cepillarnos los dientes usamos...", targetCorrect: "Cepillo 🪥", distractors: ["Martillo 🔨"], spoken: "¿Qué usamos para los dientes?" }
+    { prompt: "Para cepillarnos los dientes usamos...", targetCorrect: "Cepillo 🪥", distractors: ["Martillo 🔨"], spoken: "¿Qué usamos para los dientes?" },
+    { prompt: "Para escribir en el cuaderno usamos...", targetCorrect: "Lápiz ✏️", distractors: ["Cuchara 🥄"], spoken: "¿Qué usamos para escribir?" },
+    { prompt: "Para iluminar en la oscuridad usamos...", targetCorrect: "Linterna 🔦", distractors: ["Zapatos 👟"], spoken: "¿Qué usamos en la oscuridad?" },
+    { prompt: "Para medir el tiempo usamos...", targetCorrect: "Reloj ⏰", distractors: ["Manzana 🍎"], spoken: "¿Qué usamos para ver la hora?" }
   ],
   "10-12": [
     { prompt: "Para experimentos requerimos...", targetCorrect: "Laboratorio 🧪", distractors: ["Cancha 🏀"], spoken: "Para un experimento requerimos..." },
     { prompt: "Para observar células usamos...", targetCorrect: "Microscopio 🔬", distractors: ["Termómetro 🌡️"], spoken: "¿Qué instrumento usamos para ver células?" },
-    { prompt: "Para investigar en biblioteca consultamos...", targetCorrect: "Enciclopedia 📖", distractors: ["Raqueta 🎾"], spoken: "¿Dónde consultamos información para investigar?" }
+    { prompt: "Para investigar en biblioteca consultamos...", targetCorrect: "Enciclopedia 📖", distractors: ["Raqueta 🎾"], spoken: "¿Dónde consultamos información para investigar?" },
+    { prompt: "Para orientarnos en un mapa usamos...", targetCorrect: "Brújula 🧭", distractors: ["Licuadora 🫙"], spoken: "¿Qué ayuda a orientarnos?" },
+    { prompt: "Para registrar ideas o tareas usamos...", targetCorrect: "Agenda 📓", distractors: ["Martillo 🔨"], spoken: "¿Dónde anotamos tareas y citas?" },
+    { prompt: "Para medir la temperatura corporal usamos...", targetCorrect: "Termómetro 🌡️", distractors: ["Regla 📏"], spoken: "¿Qué mide la temperatura?" }
   ]
 };
 
