@@ -4787,6 +4787,12 @@ function initUnirGame() {
   if (typeof renderUnirOptions === 'function') {
     renderUnirOptions(curUnir);
   }
+
+  if (typeof exerciseSessionState !== 'undefined' && exerciseSessionState.fonologia?.expired) {
+    if (typeof setModuleOptionsDisabled === 'function') {
+      setModuleOptionsDisabled('fonologia', true);
+    }
+  }
 }
     
 function renderUnirOptions(gameState) {
