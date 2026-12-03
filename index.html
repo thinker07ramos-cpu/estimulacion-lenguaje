@@ -4163,7 +4163,7 @@ function updateSentenceStrip() {
   renderGrid(currentCommunicatorFilter);
 }
 
-    function addNewExercise() {
+ function addNewExercise() {
   const modEl = document.getElementById("newExModule");
   const ageEl = document.getElementById("newExAge");
   const promptEl = document.getElementById("newExPrompt");
@@ -4192,11 +4192,13 @@ function updateSentenceStrip() {
   }
 
   const normPrompt = prompt.toLowerCase().replace(/\s+/g, " ");
+  const emojiMatch = prompt.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF]/);
+  const detectedEmoji = emojiMatch ? emojiMatch[0] : (modulo === "fono" ? "🧩" : "🧠");
 
   if (modulo === "fono") {
     if (!fonoDatabase[edad]) fonoDatabase[edad] = [];
     const exists = fonoDatabase[edad].some(
-      item => (item.word || item.prompt || "").toLowerCase().replace(/\s+/g, " ") === normPrompt
+      item => (item.prompt || item.word || "").toLowerCase().replace(/\s+/g, " ") === normPrompt
     );
     if (exists) {
       setNewExerciseStatus("Ya existe un ejercicio similar en Fonología para esa edad.", true);
@@ -4204,8 +4206,9 @@ function updateSentenceStrip() {
     }
     fonoDatabase[edad].push({
       id: "ex_" + Date.now(),
-      word: prompt,
+      word: correct,
       prompt,
+      emoji: detectedEmoji,
       correct,
       variants,
       custom: true
@@ -4222,7 +4225,9 @@ function updateSentenceStrip() {
     semanticaDatabase[edad].push({
       id: "ex_" + Date.now(),
       prompt,
+      emoji: detectedEmoji,
       targetCorrect: correct,
+      correct,
       distractors: [],
       variants,
       spoken: prompt,
@@ -4232,62 +4237,25 @@ function updateSentenceStrip() {
 
   if (typeof persistState === "function") persistState();
 
-      if (typeof renderCustomExercisesList === "function") {
-  renderCustomExercisesList();
-}
-      
+  if (typeof renderCustomExercisesList === "function") {
+    renderCustomExercisesList();
+  }
+
+  if (modulo === "fono" && typeof initFonoGame === "function") {
+    initFonoGame();
+  } else if (modulo === "semantica" && typeof initSemanticaGame === "function") {
+    initSemanticaGame();
+  }
+
   promptEl.value = "";
   correctEl.value = "";
-  if (variantsEl) variantesEl.value = "";
+  if (variantsEl) variantsEl.value = "";
   promptEl.focus();
 
   const modLabel = modulo === "fono" ? "Fonología" : "Semántica";
   const ageLabel = ageEl.options[ageEl.selectedIndex]?.text || edad;
   setNewExerciseStatus(`Ejercicio guardado en ${modLabel} (${ageLabel}).`);
-}
-
-const NEW_EX_CONFIG = {
-  fono: {
-    "3-6": {
-      guia: "Conciencia fonológica inicial (3–6 años): sonido inicial claro o discriminación auditiva simple.",
-      prompt: "Ej: Empieza con L: ¿cuál es? 🦁",
-      correct: "Ej: León",
-      variants: "Ej: león, sonido l"
-    },
-    "7-9": {
-      guia: "Segmentación silábica y rimas (7–9 años): conteo de sílabas, sonido inicial/final o rimas.",
-      prompt: "Ej: ¿Cuántas sílabas tiene MARIPOSA? 🦋",
-      correct: "Ej: 4",
-      variants: "Ej: cuatro, ma-ri-po-sa"
-    },
-    "10-12": {
-        guia: "Manipulación fonémica y acentuación (10–12 años): omisión/sustitución de sonidos o sílaba tónica.",
-        prompt: "Ej: Si quitas el primer sonido a TREN 🚂, ¿qué queda?",
-        correct: "Ej: Ren",
-        variants: "Ej: ren"
-      }
-    },
-    semantica: {
-      "3-6": {
-        guia: "Categoría básica y uso cotidiano (3–6 años): objetos, alimentos o acciones familiares.",
-        prompt: "Ej: ¿Qué comemos que es amarillo y pelamos? 🍌",
-        correct: "Ej: Banana",
-        variants: "Ej: plátano, guineo"
-      },
-      "7-9": {
-        guia: "Inclusión categorial y atributos (7–9 años): familia semántica, función o características.",
-        prompt: "Ej: ¿A qué grupo pertenece el LEÓN 🦁?",
-        correct: "Ej: Animales salvajes",
-        variants: "Ej: mamíferos, animales"
-      },
-      "10-12": {
-        guia: "Relaciones léxicas y abstracción (10–12 años): sinónimos, antónimos, definiciones o analogías.",
-        prompt: "Ej: ¿Cuál es una palabra opuesta a FRÁGIL?",
-        correct: "Ej: Resistente",
-        variants: "Ej: fuerte, duro"
-      }
-    }
-  };
+}   
     
 function syncNewExercisePresets() {
   const modEl = document.getElementById("newExModule");
