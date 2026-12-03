@@ -4701,7 +4701,7 @@ function pickNonRepeatingItem(items, lastItem, getKey) {
   return source[Math.floor(Math.random() * source.length)];
 }
       
-      function initFonoGame() {
+    function initFonoGame() {
   const items =
     typeof fonoDatabase !== "undefined" && fonoDatabase
       ? fonoDatabase[currentFonoAgeGroup] || fonoDatabase["3-6"] || []
@@ -4709,16 +4709,21 @@ function pickNonRepeatingItem(items, lastItem, getKey) {
 
   if (!Array.isArray(items) || items.length === 0) return;
 
-  initialSoundIndex = ((initialSoundIndex % items.length) + items.length) % items.length;
-  curFono = items[initialSoundIndex];
-  initialSoundIndex++;
+  const chosen = pickNonRepeatingItem(
+    items,
+    lastFonoItem,
+    (entry) => String(entry?.word || '').trim().toLowerCase()
+  );
+
+  curFono = chosen || items[0];
+  lastFonoItem = curFono;
 
   const fb = document.getElementById("fonoFeedback");
   if (fb) {
     fb.innerText = "";
     fb.style.color = "";
   }
-
+      
   if (typeof renderFonoRound === "function") {
     renderFonoRound(items, curFono);
   }
