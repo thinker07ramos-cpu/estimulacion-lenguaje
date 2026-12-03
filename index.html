@@ -2823,34 +2823,6 @@ function getAllCustomExercises() {
   return list;
 }
     
-    function deleteCustomExercise(moduleKey, ageGroup, exId, fallbackIndex, labelTitle) {
-  const targetDb = moduleKey === "semantica" ? semanticaDatabase : fonoDatabase;
-  if (!targetDb || !Array.isArray(targetDb[ageGroup])) return;
-
-  if (!confirm(`¿Deseas eliminar el ejercicio personalizado "${labelTitle}"?`)) {
-    return;
-  }
-
-  const idxById = exId !== undefined ? targetDb[ageGroup].findIndex((item) => item && item.id === exId) : -1;
-  const finalIdx = idxById !== -1 ? idxById : fallbackIndex;
-
-  if (finalIdx >= 0 && finalIdx < targetDb[ageGroup].length) {
-    targetDb[ageGroup].splice(finalIdx, 1);
-  }
-
-  if (typeof persistState === "function") {
-    persistState();
-  }
-
-  renderCustomExercisesList();
-
-  if (moduleKey === "fono" && typeof initFonoGame === "function") {
-    initFonoGame();
-  } else if (moduleKey === "semantica" && typeof initSemanticaGame === "function") {
-    initSemanticaGame();
-  }
-}
-    
     function importBackupJSON(event) {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
