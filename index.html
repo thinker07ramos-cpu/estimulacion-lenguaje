@@ -3420,7 +3420,7 @@ function normalizeSearchText(txt) {
   return (txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 }
 
-function getMatchingEmojis(query, fallbackEmojis) {
+  function getMatchingEmojis(query, fallbackEmojis) {
   const clean = normalizeSearchText(query);
   if (!clean) return fallbackEmojis;
 
@@ -3455,11 +3455,13 @@ function getMatchingEmojis(query, fallbackEmojis) {
   sources.forEach(item => {
     if (!item || !item.emoji) return;
     const cleanWord = normalizeSearchText(item.word);
+    const cleanCat = item.category ? normalizeSearchText(item.category) : '';
+
     if (cleanWord === clean) {
       pushUnique(item.emoji, exactMatches);
     } else if (cleanWord.startsWith(clean)) {
       pushUnique(item.emoji, prefixMatches);
-    } else if (clean.length >= 3 && cleanWord.includes(clean)) {
+    } else if (clean.length >= 3 && (cleanWord.includes(clean) || (cleanCat && cleanCat.includes(clean)))) {
       pushUnique(item.emoji, partialMatches);
     }
   });
@@ -3468,42 +3470,7 @@ function getMatchingEmojis(query, fallbackEmojis) {
   return combined.length > 0 ? combined : fallbackEmojis;
 }
 
-function getMatchingEmojis(query, fallbackEmojis) {
-  const clean = normalizeSearchText(query);
-  if (!clean) return fallbackEmojis;
-
-  const matched = new Set();
-
-  Object.keys(QUICK_EMOJI_MAP).forEach(key => {
-    const cleanKey = normalizeSearchText(key);
-    if (cleanKey.includes(clean) || clean.includes(cleanKey)) {
-      QUICK_EMOJI_MAP[key].forEach(e => matched.add(e));
-    }
-  });
-
-  if (typeof vocabDatabase !== 'undefined') {
-    vocabDatabase.forEach(item => {
-      const cleanWord = normalizeSearchText(item.word);
-      const cleanCat = normalizeSearchText(item.category);
-      if (cleanWord.includes(clean) || cleanCat.includes(clean) || clean.includes(cleanWord)) {
-        if (item.emoji) matched.add(item.emoji);
-      }
-    });
-  }
-
-  if (typeof basePictograms !== 'undefined') {
-    basePictograms.forEach(item => {
-      const cleanWord = normalizeSearchText(item.word);
-      if (cleanWord.includes(clean) || clean.includes(cleanWord)) {
-        if (item.emoji) matched.add(item.emoji);
-      }
-    });
-  }
-
-  const results = Array.from(matched);
-  return results.length > 0 ? results.slice(0, 8) : fallbackEmojis;
-}
-  async function performGoogleSearchForAgenda() {
+async function performGoogleSearchForAgenda() {
   const query = document.getElementById('agendaWebSearchQuery').value.trim();
   const wrapper = document.getElementById('agendaSearchWrapper');
   const emojiContainer = document.getElementById('agendaEmojiResults');
@@ -3536,6 +3503,7 @@ function getMatchingEmojis(query, fallbackEmojis) {
 
   try {
     const res = await fetch(`https://api.arasaac.org/v1/pictograms/es/search/${encodeURIComponent(query)}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     webContainer.innerHTML = '';
 
@@ -3614,7 +3582,7 @@ async function performGoogleSearchForCustom() {
   } catch (err) {
     webContainer.innerHTML = '<span style="font-size:13px; color:var(--danger); padding:5px; grid-column: 1 / -1;">No se pudo consultar la búsqueda web.</span>';
   }
-}  
+}
     function toggleAgendaInputType() {
       const type = document.getElementById('agendaTypeSelect').value;
       if(type === 'emoji') {
