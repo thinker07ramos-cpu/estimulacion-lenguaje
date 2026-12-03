@@ -4685,7 +4685,23 @@ function advanceInitialSoundExercise(delayMs = 1100) {
   }, delayMs);
 }
     
-    function initFonoGame() {
+    let lastFonoItem = null;
+let lastSemanticaItem = null;
+
+function pickNonRepeatingItem(items, lastItem, getKey) {
+  if (!Array.isArray(items) || items.length === 0) return null;
+  if (items.length === 1) return items[0];
+
+  const lastKey = lastItem ? getKey(lastItem) : null;
+  const candidates = lastKey
+    ? items.filter((item) => getKey(item) !== lastKey)
+    : items;
+
+  const source = candidates.length > 0 ? candidates : items;
+  return source[Math.floor(Math.random() * source.length)];
+}
+      
+      function initFonoGame() {
   const items =
     typeof fonoDatabase !== "undefined" && fonoDatabase
       ? fonoDatabase[currentFonoAgeGroup] || fonoDatabase["3-6"] || []
