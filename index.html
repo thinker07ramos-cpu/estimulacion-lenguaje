@@ -1937,13 +1937,14 @@ if (importBackupInput) importBackupInput.addEventListener("change", importBackup
 });
 
 document.querySelectorAll("#semModeAsociacion .age-tab[data-sage]").forEach(btn => {
-  btn.addEventListener("click", (e) => {
-    document.querySelectorAll("#semModeAsociacion .age-tab[data-sage]").forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    currentSemanticaAgeGroup = btn.getAttribute("data-sage") || currentSemanticaAgeGroup || "3-6";
-    if (typeof initSemanticaGame === 'function') initSemanticaGame();
-  });
-});
+        btn.addEventListener("click", (e) => {
+          document.querySelectorAll("#semModeAsociacion .age-tab[data-sage]").forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentSemanticaAgeGroup = btn.getAttribute("data-sage") || currentSemanticaAgeGroup || "3-6";
+          if (typeof initSemanticaGame === 'function') initSemanticaGame();
+        });
+      });
+    });
 
     /* Gestión de Temas Visuales (Claro, Oscuro, Alto Contraste) */
     function cycleTheme() {
