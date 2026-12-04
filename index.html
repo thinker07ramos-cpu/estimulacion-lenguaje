@@ -4727,12 +4727,19 @@ function obtenerOpcionesConRespaldoVV(lista, itemActual, cantidadOpciones = 3) {
     curFono.icon ||
     (matchedEmoji ? matchedEmoji[0] : "🔊");
 
-  // 2. Actualizar el emoji / estímulo objetivo
+  // 2. Actualizar imagen personalizada o emoji / estímulo objetivo
   const targetEl =
     document.getElementById("fonoTargetEmoji") ||
     document.getElementById("fonoEmoji");
+  const customImgSrc = curFono.image || curFono.img || curFono.pic || "";
+
   if (targetEl) {
-    targetEl.textContent = resolvedVisual;
+    if (typeof customImgSrc === "string" && customImgSrc.trim()) {
+      const safeAlt = String(curFono.word || curFono.prompt || "Pictograma").replace(/"/g, "&quot;");
+      targetEl.innerHTML = `<img src="${customImgSrc.trim()}" alt="${safeAlt}" style="width: 96px; height: 96px; object-fit: contain; border-radius: 12px; display: inline-block;">`;
+    } else {
+      targetEl.textContent = resolvedVisual;
+    }
   }
 
   // Actualizar enunciado / consigna si existe ejercicio personalizado
