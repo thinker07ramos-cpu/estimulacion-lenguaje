@@ -2018,25 +2018,31 @@ if (importBackupInput) importBackupInput.addEventListener("change", importBackup
   });
 });
 
-      document.querySelectorAll("#view-semantica .age-bar .age-tab[data-smode]").forEach(btn => {
-        btn.addEventListener("click", (e) => {
-          document.querySelectorAll("#view-semantica .age-bar .age-tab[data-smode]").forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          const mode = btn.getAttribute("data-smode");
-          if(mode === 'asociacion') {
-            document.getElementById('semModeAsociacion').style.display = 'block';
-            document.getElementById('semModeAgrupar').style.display = 'none';
-            initSemanticaGame();
-          } else {
-            document.getElementById('semModeAsociacion').style.display = 'none';
-            document.getElementById('semModeAgrupar').style.display = 'block';
-            initAgruparGame();
-          }
-        });
-      });
-
-      document.querySelectorAll(".fono-card .age-tab[data-fage]").forEach(btn => {
+ document.querySelectorAll("#view-semantica .age-bar .age-tab[data-smode]").forEach(btn => {
   btn.addEventListener("click", (e) => {
+    if (typeof clearModeFeedback === 'function') {
+      clearModeFeedback('semantica');
+    }
+    document.querySelectorAll("#view-semantica .age-bar .age-tab[data-smode]").forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const mode = btn.getAttribute("data-smode");
+    if(mode === 'asociacion') {
+      document.getElementById('semModeAsociacion').style.display = 'block';
+      document.getElementById('semModeAgrupar').style.display = 'none';
+      initSemanticaGame();
+    } else {
+      document.getElementById('semModeAsociacion').style.display = 'none';
+      document.getElementById('semModeAgrupar').style.display = 'block';
+      initAgruparGame();
+    }
+  });
+});
+
+document.querySelectorAll(".fono-card .age-tab[data-fage]").forEach(btn => {
+  btn.addEventListener("click", (e) => {
+    if (typeof clearModeFeedback === 'function') {
+      clearModeFeedback('unir');
+    }
     document.querySelectorAll(".fono-card .age-tab[data-fage]").forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     currentFonoAgeGroup = btn.getAttribute("data-fage") || currentFonoAgeGroup || "3-6";
@@ -2044,7 +2050,7 @@ if (importBackupInput) importBackupInput.addEventListener("change", importBackup
     if (typeof initUnirGame === 'function') initUnirGame();
   });
 });
-
+      
 document.querySelectorAll("#semModeAsociacion .age-tab[data-sage]").forEach(btn => {
         btn.addEventListener("click", (e) => {
           document.querySelectorAll("#semModeAsociacion .age-tab[data-sage]").forEach(b => b.classList.remove('active'));
