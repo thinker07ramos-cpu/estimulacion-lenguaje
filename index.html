@@ -4486,8 +4486,6 @@ function renderCustomExercisesList() {
     return;
   }
 
-  const emojiRegex = /[\p{Extended_Pictographic}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
-
   creados.forEach((entry) => {
     const { modulo, labelModulo, edad, index, item } = entry;
     const card = document.createElement("div");
@@ -4501,20 +4499,19 @@ function renderCustomExercisesList() {
         ? item.acceptedAnswers.join(", ")
         : "Ninguna";
 
-    const fuenteTexto = `${item.prompt || ""} ${item.customPrompt || ""} ${respuesta}`.trim();
-    const matchEmoji = fuenteTexto.match(emojiRegex);
-    const simboloVisual =
-      item.emoji ||
-      item.icon ||
-      (matchEmoji ? matchEmoji[0] : (modulo === "semantica" ? "🧠" : "🎯"));
-
+    const visualHtml = renderVisualElementoVV(
+      item,
+      modulo === "semantica" ? "🧠" : "🎯",
+      "vv-list-thumb",
+      34
+    );
     const tituloEjercicio = item.word || respuesta || "Ejercicio";
     const consignaTexto = item.prompt || item.customPrompt || "";
 
     const info = document.createElement("div");
     info.style.cssText = "font-size: 0.9rem; line-height: 1.4;";
     info.innerHTML = `
-      <div><strong>${simboloVisual} ${tituloEjercicio}</strong> · <span>${labelModulo} (${edad} años)</span></div>
+      <div>${visualHtml} <strong>${tituloEjercicio}</strong> · <span>${labelModulo} (${edad} años)</span></div>
       ${consignaTexto ? `<div style="opacity: 0.85;">Consigna: ${consignaTexto}</div>` : ""}
       <div><strong>Respuesta:</strong> ${respuesta || "—"} · <strong>Variantes:</strong> ${variantes}</div>
     `;
