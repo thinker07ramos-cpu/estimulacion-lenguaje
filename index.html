@@ -1514,12 +1514,18 @@ function renderAttemptSummary(moduleKey) {
   unir: null
 };
 
-function clearModeFeedback(modeKey) {
-  if (feedbackTimers[modeKey]) {
-    clearTimeout(feedbackTimers[modeKey]);
-    feedbackTimers[modeKey] = null;
-  }
+const feedbackClearTimers = { semantica: null, unir: null };
+const nextItemTimers = { semantica: null, unir: null };
 
+function clearModeFeedback(modeKey) {
+  if (feedbackClearTimers[modeKey]) {
+    clearTimeout(feedbackClearTimers[modeKey]);
+    feedbackClearTimers[modeKey] = null;
+  }
+  if (nextItemTimers[modeKey]) {
+    clearTimeout(nextItemTimers[modeKey]);
+    nextItemTimers[modeKey] = null;
+  }
   if (modeKey === "semantica" && window.semanticaNextRoundTimer) {
     clearTimeout(window.semanticaNextRoundTimer);
     window.semanticaNextRoundTimer = null;
@@ -1534,8 +1540,11 @@ function clearModeFeedback(modeKey) {
   }
 }
 
-function showModeFeedback(modeKey, message, isSuccess = true, autoClearMs = 1400) {
-  clearModeFeedback(modeKey);
+function showModeFeedback(modeKey, message, isSuccess = true, autoClearMs = 950) {
+  if (feedbackClearTimers[modeKey]) {
+    clearTimeout(feedbackClearTimers[modeKey]);
+    feedbackClearTimers[modeKey] = null;
+  }
 
   const feedbackEl = document.getElementById(
     modeKey === "semantica" ? "semanticaFeedback" : "unirFeedback"
@@ -1546,39 +1555,50 @@ function showModeFeedback(modeKey, message, isSuccess = true, autoClearMs = 1400
   feedbackEl.style.color = isSuccess ? "var(--secondary)" : "var(--danger)";
 
   if (autoClearMs > 0) {
-    feedbackTimers[modeKey] = setTimeout(() => {
+    feedbackClearTimers[modeKey] = setTimeout(() => {
       if (feedbackEl) {
         feedbackEl.textContent = "";
         feedbackEl.style.color = "";
       }
-      feedbackTimers[modeKey] = null;
+      feedbackClearTimers[modeKey] = null;
     }, autoClearMs);
   }
 }
 
-function scheduleNextItem(modeKey, nextItemFn, delayMs = 1100) {
-  if (feedbackTimers[modeKey]) {
-    clearTimeout(feedbackTimers[modeKey]);
-    feedbackTimers[modeKey] = null;
+function scheduleNextItem(modeKey, nextItemFn, delayMs = 950) {
+  if (nextItemTimers[modeKey]) {
+    clearTimeout(nextItemTimers[modeKey]);
+    nextItemTimers[modeKey] = null;
   }
-
   if (modeKey === "semantica" && window.semanticaNextRoundTimer) {
     clearTimeout(window.semanticaNextRoundTimer);
     window.semanticaNextRoundTimer = null;
   }
 
   const timerId = setTimeout(() => {
-    feedbackTimers[modeKey] = null;
+    nextItemTimers[modeKey] = null;
     if (modeKey === "semantica") {
       window.semanticaNextRoundTimer = null;
     }
-    clearModeFeedback(modeKey);
+
+    if (feedbackClearTimers[modeKey]) {
+      clearTimeout(feedbackClearTimers[modeKey]);
+      feedbackClearTimers[modeKey] = null;
+    }
+    const feedbackEl = document.getElementById(
+      modeKey === "semantica" ? "semanticaFeedback" : "unirFeedback"
+    );
+    if (feedbackEl) {
+      feedbackEl.textContent = "";
+      feedbackEl.style.color = "";
+    }
+
     if (typeof nextItemFn === "function") {
       nextItemFn();
     }
   }, delayMs);
 
-  feedbackTimers[modeKey] = timerId;
+  nextItemTimers[modeKey] = timerId;
   if (modeKey === "semantica") {
     window.semanticaNextRoundTimer = timerId;
   }
