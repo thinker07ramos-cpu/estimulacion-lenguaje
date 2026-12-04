@@ -5613,8 +5613,27 @@ function checkSem(opcionElegida) {
   }
 }
     
-    function playSemanticaPrompt() { if(curSem) speak(curSem.spoken); }
+    function playSemanticaPrompt() {
+  const item = typeof curSemantica !== "undefined" ? curSemantica : null;
+  if (!item) return;
 
+  const rawText =
+    item.customPrompt ||
+    item.prompt ||
+    item.spoken ||
+    item.question ||
+    item.targetCorrect ||
+    "";
+
+  const cleanText = typeof stripEmojiFromText === "function"
+    ? (stripEmojiFromText(rawText) || rawText)
+    : rawText;
+
+  if (cleanText && typeof speak === "function") {
+    speak(cleanText.trim());
+  }
+}
+    
     let curAgrupar = null;
     function initAgruparGame() {
       curAgrupar = agruparDatabase[Math.floor(Math.random() * agruparDatabase.length)];
