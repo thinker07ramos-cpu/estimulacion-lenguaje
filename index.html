@@ -4976,13 +4976,24 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
     String(itemActual.prompt || itemActual.question || "¿Qué va con...?").trim()
   );
 
-  const correcta = leerTextoSeguro(
+  const correctaRaw = leerTextoSeguro(
     "getSemanticaCorrectValue",
     String(itemActual.targetCorrect || itemActual.correct || itemActual.answer || "").trim()
   );
 
-  const emojiMatch = consigna.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF]/);
-  const visual = itemActual.emoji || (emojiMatch ? emojiMatch[0] : "🧠");
+  const emojiRegex = /[\p{Extended_Pictographic}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+  const emojiDeConsigna = consigna.match(emojiRegex);
+  const emojiDeCorrecta = correctaRaw.match(emojiRegex);
+
+  const visual =
+    itemActual.emoji ||
+    (emojiDeConsigna ? emojiDeConsigna[0] : null) ||
+    (emojiDeCorrecta ? emojiDeCorrecta[0] : "🧠");
+
+  const correcta =
+    correctaRaw && !emojiRegex.test(correctaRaw) && visual && visual !== "🧠"
+      ? `${correctaRaw} ${visual}`.trim()
+      : correctaRaw;
 
   if (promptEl) promptEl.innerText = consigna;
   if (emojiEl) emojiEl.innerText = visual;
@@ -5040,7 +5051,7 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
     grid.appendChild(b);
   });
 }
-
+    
 function checkSem(opcionElegida) {
   if (!curSem) return;
 
