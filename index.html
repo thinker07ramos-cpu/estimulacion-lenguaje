@@ -937,7 +937,29 @@ body.top-nav-collapsed .view-section {
     <input type="text" id="newExVariants" placeholder="Ej: león, sonido l">
   </div>
 
-  <button class="btn-submit" type="button" id="addExerciseBtn">Registrar Ejercicio</button>
+  <div class="form-group">
+  <label for="newExVisualType">Imagen o Símbolo del Ejercicio (opcional):</label>
+  <select id="newExVisualType" onchange="toggleNewExerciseVisualInput()">
+    <option value="auto">Automático (desde consigna/respuesta o emoji)</option>
+    <option value="emoji">Emoji / Símbolo rápido</option>
+    <option value="image">Subir o Buscar Imagen / Pictograma</option>
+  </select>
+</div>
+
+<div class="form-group" id="newExEmojiGroup" style="display: none;">
+  <label for="newExEmojiInput">Emoji o Símbolo:</label>
+  <input type="text" id="newExEmojiInput" placeholder="Ej: 👕, 🦁, ☂️" maxlength="6">
+</div>
+
+<div class="form-group" id="newExImageGroup" style="display: none;">
+  <label for="newExImageFile">Subir Imagen o Pictograma desde el dispositivo:</label>
+  <input type="file" id="newExImageFile" accept="image/*" onchange="handleNewExerciseImageFile(event)">
+  <input type="hidden" id="newExImageData" value="">
+  <div id="newExImagePreview" style="margin-top: 8px; font-size: 13px; color: var(--text-muted);">
+    Sin imagen seleccionada.
+  </div>
+</div>
+        <button class="btn-submit" type="button" id="addExerciseBtn">Registrar Ejercicio</button>
 
   <p id="newExStatusMsg" role="status" aria-live="polite" style="font-size: 13px; font-weight: 600; margin: 10px 0 0 0;"></p>
 </div>
