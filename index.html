@@ -4467,18 +4467,33 @@ document.addEventListener("DOMContentLoaded", () => {
     fb.style.color = "";
   }
 
+  // Extraer emoji si el ejercicio personalizado lo incluye en el texto
+  const emojiRegex = /[\p{Extended_Pictographic}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+  const textSource = curFono.customPrompt || curFono.prompt || curFono.word || "";
+  const matchedEmoji = String(textSource).match(emojiRegex);
+  const resolvedVisual =
+    curFono.emoji ||
+    curFono.icon ||
+    (matchedEmoji ? matchedEmoji[0] : "🔊");
+
   // 2. Actualizar el emoji / estímulo objetivo
   const targetEl =
     document.getElementById("fonoTargetEmoji") ||
     document.getElementById("fonoEmoji");
   if (targetEl) {
-    targetEl.textContent = curFono.emoji || curFono.icon || "🔊";
+    targetEl.textContent = resolvedVisual;
   }
 
-  // Si también tienes un texto de apoyo o etiqueta oculta/visible, actualízalo aquí:
+  // Actualizar enunciado / consigna si existe ejercicio personalizado
+  const customText = curFono.customPrompt || curFono.prompt || "";
+  const titleEl = document.getElementById("fonoTitle");
+  if (titleEl) {
+    titleEl.textContent = customText || "1. Sonido Inicial";
+  }
+
   const promptEl = document.getElementById("fonoPrompt");
-  if (promptEl && curFono.prompt) {
-    promptEl.textContent = curFono.prompt;
+  if (promptEl && customText) {
+    promptEl.textContent = customText;
   }
 
   // 3. Reconstruir las opciones desde cero
@@ -4498,11 +4513,19 @@ document.addEventListener("DOMContentLoaded", () => {
   // Mezclar suavemente el orden de las opciones en pantalla
   optionWords.sort(() => Math.random() - 0.5);
 
+  const isExpired = Boolean(
+    typeof exerciseSessionState !== "undefined" &&
+      exerciseSessionState.fonologia?.expired
+  );
+
   optionWords.forEach((wordOption) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "fono-option-btn";
     btn.textContent = wordOption;
+    btn.disabled = isExpired;
+    btn.style.opacity = isExpired ? "0.55" : "1";
+    btn.style.pointerEvents = isExpired ? "none" : "auto";
     btn.addEventListener("click", () => {
       if (typeof checkFono === "function") {
         checkFono(wordOption);
