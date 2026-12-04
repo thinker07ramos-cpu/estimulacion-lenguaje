@@ -5384,7 +5384,9 @@ function semCorrectOf(item) {
 }
 
 function initSemanticaGame() {
-  if (window.semanticaNextRoundTimer) {
+  if (typeof clearModeFeedback === "function") {
+    clearModeFeedback("semantica");
+  } else if (window.semanticaNextRoundTimer) {
     clearTimeout(window.semanticaNextRoundTimer);
     window.semanticaNextRoundTimer = null;
   }
@@ -5439,7 +5441,7 @@ function initSemanticaGame() {
 
   renderSemanticaRound(listaEjercicios, curSem);
 }
-
+    
 function renderSemanticaRound(listaEjercicios, itemActual) {
   if (!itemActual) return;
 
