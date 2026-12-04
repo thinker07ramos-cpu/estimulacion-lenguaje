@@ -4183,93 +4183,81 @@ function stripEmojiFromText(text) {
   const promptEl = document.getElementById("newExPrompt");
   const correctEl = document.getElementById("newExCorrect");
   const variantsEl = document.getElementById("newExVariants");
-  if (!modEl || !ageEl || !promptEl || !correctEl) return;
+  const statusEl = document.getElementById("newExStatusMsg");
 
-  const modulo = modEl.value;
-  const edad = ageEl.value;
-  const prompt = promptEl.value.trim();
-  const correct = correctEl.value.trim();
-  const variants = variantsEl
-    ? variantsEl.value.split(",").map(v => v.trim()).filter(Boolean)
+  const mod = modEl ? modEl.value : "fono";
+  const age = ageEl ? ageEl.value : "3-6";
+  const rawPrompt = (promptEl?.value || "").trim();
+  const rawCorrect = (correctEl?.value || "").trim();
+  const rawVariants = (variantsEl?.value || "").trim();
+
+  if (!rawPrompt || !rawCorrect) {
+    if (statusEl) {
+      statusEl.style.color = "var(--danger)";
+      statusEl.textContent = "⚠️ Completa la pregunta/palabra y la respuesta correcta.";
+    }
+    return;
+  }
+
+  // Extrae el emoji de la respuesta o de la pregunta para garantizar coincidencia visual
+  const detectedEmoji = extractEmojiFromText(
+    rawCorrect,
+    extractEmojiFromText(rawPrompt, mod === "fono" ? "🎯" : "🧠")
+  );
+
+  const cleanWord = stripEmojiFromText(rawCorrect) || rawCorrect;
+  const acceptedList = rawVariants
+    ? rawVariants.split(",").map(v => v.trim()).filter(Boolean)
     : [];
 
-  if (prompt.length < 2) {
-    setNewExerciseStatus("Escribe una pregunta o palabra válida (mínimo 2 caracteres).", true);
-    promptEl.focus();
-    return;
-  }
-
-  if (correct.length < 1) {
-    setNewExerciseStatus("Indica la respuesta correcta antes de registrar el ejercicio.", true);
-    correctEl.focus();
-    return;
-  }
-
-  const normPrompt = prompt.toLowerCase().replace(/\s+/g, " ");
-  const emojiMatch = prompt.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF]/);
-  const detectedEmoji = emojiMatch ? emojiMatch[0] : (modulo === "fono" ? "🧩" : "🧠");
-
-  if (modulo === "fono") {
-    if (!fonoDatabase[edad]) fonoDatabase[edad] = [];
-    const exists = fonoDatabase[edad].some(
-      item => (item.prompt || item.word || "").toLowerCase().replace(/\s+/g, " ") === normPrompt
-    );
-    if (exists) {
-      setNewExerciseStatus("Ya existe un ejercicio similar en Fonología para esa edad.", true);
-      return;
-    }
-    fonoDatabase[edad].push({
-      id: "ex_" + Date.now(),
-      word: correct,
-      prompt,
+  if (mod === "fono") {
+    if (!Array.isArray(fonoDatabase[age])) fonoDatabase[age] = [];
+    fonoDatabase[age].push({
+      id: Date.now(),
+      word: cleanWord,
       emoji: detectedEmoji,
-      correct,
-      variants,
-      custom: true
+      customPrompt: rawPrompt,
+      acceptedAnswers: acceptedList,
+      isCustom: true
     });
   } else {
-    if (!semanticaDatabase[edad]) semanticaDatabase[edad] = [];
-    const exists = semanticaDatabase[edad].some(
-      item => (item.prompt || "").toLowerCase().replace(/\s+/g, " ") === normPrompt
-    );
-    if (exists) {
-      setNewExerciseStatus("Ya existe un ejercicio similar en Semántica para esa edad.", true);
-      return;
-    }
-    semanticaDatabase[edad].push({
-      id: "ex_" + Date.now(),
-      prompt,
+    if (!Array.isArray(semanticaDatabase[age])) semanticaDatabase[age] = [];
+    // Asegura que la opción correcta conserve el emoji visual
+    const formattedCorrect = rawCorrect.includes(detectedEmoji)
+      ? rawCorrect
+      : `${cleanWord} ${detectedEmoji}`;
+
+    semanticaDatabase[age].push({
+      id: Date.now(),
+      prompt: stripEmojiFromText(rawPrompt) || rawPrompt,
       emoji: detectedEmoji,
-      targetCorrect: correct,
-      correct,
-      distractors: [],
-      variants,
-      spoken: prompt,
-      custom: true
+      targetCorrect: formattedCorrect,
+      distractors: ["Zapato 👞", "Pelota ⚽", "Libro 📚"].filter(d => !d.includes(cleanWord)).slice(0, 2),
+      spoken: stripEmojiFromText(rawPrompt) || rawPrompt,
+      acceptedAnswers: acceptedList,
+      isCustom: true
     });
   }
 
-  if (typeof persistState === "function") persistState();
+  persistState();
+  if (typeof renderCustomExercisesList === "function") renderCustomExercisesList();
 
-  if (typeof renderCustomExercisesList === "function") {
-    renderCustomExercisesList();
-  }
-
-  if (modulo === "fono" && typeof initFonoGame === "function") {
+  // Refresca el juego activo si corresponde a la edad seleccionada
+  if (mod === "fono" && age === currentFonoAgeGroup && typeof initFonoGame === "function") {
     initFonoGame();
-  } else if (modulo === "semantica" && typeof initSemanticaGame === "function") {
+  }
+  if (mod === "semantica" && age === currentSemanticaAgeGroup && typeof initSemanticaGame === "function") {
     initSemanticaGame();
   }
 
-  promptEl.value = "";
-  correctEl.value = "";
+  if (promptEl) promptEl.value = "";
+  if (correctEl) correctEl.value = "";
   if (variantsEl) variantsEl.value = "";
-  promptEl.focus();
-
-  const modLabel = modulo === "fono" ? "Fonología" : "Semántica";
-  const ageLabel = ageEl.options[ageEl.selectedIndex]?.text || edad;
-  setNewExerciseStatus(`Ejercicio guardado en ${modLabel} (${ageLabel}).`);
-}   
+  if (statusEl) {
+    statusEl.style.color = "var(--secondary)";
+    statusEl.textContent = `✅ Ejercicio registrado con el símbolo ${detectedEmoji}.`;
+  }
+}  
     
 function syncNewExercisePresets() {
   const modEl = document.getElementById("newExModule");
