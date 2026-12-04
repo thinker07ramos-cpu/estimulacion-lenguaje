@@ -4239,7 +4239,108 @@ function handleNewExerciseImageFile(event) {
   reader.readAsDataURL(file);
 }
 
-function addNewExercise() {
+function selectNewExerciseVisualUrl(urlOrEmoji, esEmoji = false) {
+  const hiddenInput = document.getElementById("newExImageData");
+  const emojiInput = document.getElementById("newExEmojiInput");
+  const previewEl = document.getElementById("newExImagePreview");
+
+  if (esEmoji) {
+    if (hiddenInput) hiddenInput.value = "";
+    if (emojiInput) emojiInput.value = urlOrEmoji;
+    if (previewEl) {
+      previewEl.innerHTML = `<span style="font-size: 28px; vertical-align: middle; margin-right: 8px;">${urlOrEmoji}</span><span>Símbolo seleccionado desde búsqueda</span>`;
+    }
+    return;
+  }
+
+  if (hiddenInput) hiddenInput.value = urlOrEmoji;
+  if (previewEl) {
+    previewEl.innerHTML = `<img src="${urlOrEmoji}" alt="Vista previa web" style="width: 56px; height: 56px; object-fit: contain; border-radius: 8px; border: 1px solid var(--border-soft); vertical-align: middle; margin-right: 8px;"><span>Imagen web seleccionada</span>`;
+  }
+}
+
+function performGoogleSearchForNewExercise() {
+  const queryInput = document.getElementById("newExWebSearchQuery");
+  const promptInput = document.getElementById("newExPrompt");
+  const correctInput = document.getElementById("newExCorrect");
+  const wrapper = document.getElementById("newExSearchWrapper");
+  const emojiBox = document.getElementById("newExEmojiResults");
+  const webBox = document.getElementById("newExWebResults");
+
+  const rawQuery = (
+    queryInput?.value ||
+    correctInput?.value ||
+    promptInput?.value ||
+    ""
+  ).trim();
+
+  if (!rawQuery) {
+    if (wrapper) wrapper.style.display = "block";
+    if (webBox) {
+      webBox.innerHTML = `<div style="grid-column: 1 / -1; font-size: 13px; color: var(--text-muted);">Escribe un término para buscar (ej: pelota, camisa, perro).</div>`;
+    }
+    return;
+  }
+
+  if (wrapper) wrapper.style.display = "block";
+
+  // Si ya existe un buscador web/emoji similar en tu archivo, puedes reutilizar sus resultados o usar Wikimedia Commons / ARASAAC
+  const qLower = rawQuery.toLowerCase();
+  const quickEmojis = ["👕", "🦁", "☂️", "⚽", "📚", "🍎", "🐶", "🐱", "🎨", "🔴"];
+  if (emojiBox) {
+    emojiBox.innerHTML = "";
+    quickEmojis.forEach((emo) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "search-result-item";
+      btn.textContent = emo;
+      btn.addEventListener("click", () => selectNewExerciseVisualUrl(emo, true));
+      emojiBox.appendChild(btn);
+    });
+  }
+
+  if (webBox) {
+    webBox.innerHTML = `<div style="grid-column: 1 / -1; font-size: 12px; color: var(--text-muted);">Buscando "${rawQuery}"...</div>`;
+  }
+
+  const endpoint = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|thumb&iiurlwidth=120&gsrsearch=${encodeURIComponent(qLower)}&format=json&origin=*`;
+
+  fetch(endpoint)
+    .then((res) => res.json())
+    .then((data) => {
+      const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+      if (!webBox) return;
+
+      if (!pages.length) {
+        webBox.innerHTML = `<div style="grid-column: 1 / -1; font-size: 12px; color: var(--text-muted);">No se encontraron imágenes web para "${rawQuery}". Prueba con otra palabra o sube un archivo.</div>`;
+        return;
+      }
+
+      webBox.innerHTML = "";
+      pages.forEach((p) => {
+        const info = p?.imageinfo?.[0];
+        const thumbUrl = info?.thumburl || info?.url;
+        const fullUrl = info?.url || info?.thumburl;
+        if (!thumbUrl || !fullUrl) return;
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "search-result-item";
+        card.title = p.title || rawQuery;
+        card.style.padding = "4px";
+        card.innerHTML = `<img src="${thumbUrl}" alt="${rawQuery}" style="width: 100%; height: 48px; object-fit: contain; border-radius: 6px;">`;
+        card.addEventListener("click", () => selectNewExerciseVisualUrl(fullUrl, false));
+        webBox.appendChild(card);
+      });
+    })
+    .catch(() => {
+      if (webBox) {
+        webBox.innerHTML = `<div style="grid-column: 1 / -1; font-size: 12px; color: var(--danger);">No se pudo consultar la búsqueda web ahora. Puedes subir una imagen desde el dispositivo.</div>`;
+      }
+    });
+}
+    
+    function addNewExercise() {
   // ... tu función addNewExercise()
 }
     
