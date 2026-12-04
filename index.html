@@ -4294,26 +4294,20 @@ function syncNewExercisePresets() {
   const promptEl = document.getElementById("newExPrompt");
   const correctEl = document.getElementById("newExCorrect");
   const variantsEl = document.getElementById("newExVariants");
-  if (!modEl || !ageEl || !promptEl || !correctEl) return;
-
-  const preset = NEW_EX_CONFIG[modEl.value]?.[ageEl.value];
-  if (!preset) return;
-
-  if (guideEl) guideEl.textContent = preset.guia;
-  promptEl.placeholder = preset.prompt;
-  correctEl.placeholder = preset.correct;
-  if (variantsEl) variantsEl.placeholder = preset.variants;
-}
-
-function syncNewExercisePresets() {
-  const modEl = document.getElementById("newExModule");
-  const ageEl = document.getElementById("newExAge");
-  const guideEl = document.getElementById("newExGuide");
-  const promptEl = document.getElementById("newExPrompt");
-  const correctEl = document.getElementById("newExCorrect");
 
   const mod = modEl ? modEl.value : "fono";
   const age = ageEl ? ageEl.value : "3-6";
+
+  const configObj = typeof NEW_EX_CONFIG === "object" && NEW_EX_CONFIG ? NEW_EX_CONFIG : null;
+  const preset = configObj?.[mod]?.[age];
+
+  if (preset) {
+    if (guideEl && preset.guia) guideEl.textContent = preset.guia;
+    if (promptEl && preset.prompt) promptEl.placeholder = preset.prompt;
+    if (correctEl && preset.correct) correctEl.placeholder = preset.correct;
+    if (variantsEl && preset.variants) variantsEl.placeholder = preset.variants;
+    return;
+  }
 
   if (mod === "fono") {
     if (guideEl) {
@@ -4325,6 +4319,9 @@ function syncNewExercisePresets() {
     if (correctEl) {
       correctEl.placeholder = "Ej: León";
     }
+    if (variantsEl) {
+      variantsEl.placeholder = "Ej: leon, sonido l";
+    }
   } else {
     if (guideEl) {
       guideEl.textContent = `Semántica (${age} años): escribe la pregunta o pista y la respuesta asociada con su símbolo visual.`;
@@ -4334,6 +4331,9 @@ function syncNewExercisePresets() {
     }
     if (correctEl) {
       correctEl.placeholder = "Ej: Paraguas ☂️";
+    }
+    if (variantsEl) {
+      variantsEl.placeholder = "Ej: paraguas, sombrilla";
     }
   }
 }
