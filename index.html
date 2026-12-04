@@ -4163,7 +4163,21 @@ function updateSentenceStrip() {
   renderGrid(currentCommunicatorFilter);
 }
 
- function addNewExercise() {
+    function extractEmojiFromText(text, fallback = "🧩") {
+  if (!text) return fallback;
+  // Detecta emojis Unicode estándar (incluyendo compuestos y símbolos pictográficos)
+  const emojiRegex = /[\p{Extended_Pictographic}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu;
+  const matches = String(text).match(emojiRegex);
+  return matches && matches.length > 0 ? matches[0] : fallback;
+}
+
+function stripEmojiFromText(text) {
+  if (!text) return "";
+  const emojiRegex = /[\p{Extended_Pictographic}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu;
+  return String(text).replace(emojiRegex, "").replace(/\s+/g, " ").trim();
+}
+ 
+    function addNewExercise() {
   const modEl = document.getElementById("newExModule");
   const ageEl = document.getElementById("newExAge");
   const promptEl = document.getElementById("newExPrompt");
