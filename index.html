@@ -952,8 +952,21 @@ body.top-nav-collapsed .view-section {
 </div>
 
 <div class="form-group" id="newExImageGroup" style="display: none;">
-  <label for="newExImageFile">Subir Imagen o Pictograma desde el dispositivo:</label>
-  <input type="file" id="newExImageFile" accept="image/*" onchange="handleNewExerciseImageFile(event)">
+  <label for="newExImageFile">Subir Imagen o Buscar en la Web:</label>
+  <input type="file" id="newExImageFile" accept="image/*" onchange="handleNewExerciseImageFile(event)" style="margin-bottom: 8px;">
+
+  <div style="display: flex; gap: 8px;">
+    <input type="text" id="newExWebSearchQuery" placeholder="🔍 Buscar en web (ej: camisa, perro, manzana)...">
+    <button class="action-btn btn-speak" type="button" onclick="performGoogleSearchForNewExercise()" style="padding: 10px 14px; font-size: 14px;">Buscar</button>
+  </div>
+
+  <div id="newExSearchWrapper" style="display: none;">
+    <div class="search-section-label">⚡ Emojis rápidos:</div>
+    <div class="quick-emojis-grid" id="newExEmojiResults"></div>
+    <div class="search-section-label">🌐 Resultados Web:</div>
+    <div class="web-search-results" id="newExWebResults"></div>
+  </div>
+
   <input type="hidden" id="newExImageData" value="">
   <div id="newExImagePreview" style="margin-top: 8px; font-size: 13px; color: var(--text-muted);">
     Sin imagen seleccionada.
