@@ -1510,6 +1510,81 @@ function renderAttemptSummary(moduleKey) {
   `;
 }
     
+    const feedbackTimers = {
+  semantica: null,
+  unir: null
+};
+
+function clearModeFeedback(modeKey) {
+  if (feedbackTimers[modeKey]) {
+    clearTimeout(feedbackTimers[modeKey]);
+    feedbackTimers[modeKey] = null;
+  }
+
+  if (modeKey === "semantica" && window.semanticaNextRoundTimer) {
+    clearTimeout(window.semanticaNextRoundTimer);
+    window.semanticaNextRoundTimer = null;
+  }
+
+  const feedbackEl = document.getElementById(
+    modeKey === "semantica" ? "semanticaFeedback" : "unirFeedback"
+  );
+  if (feedbackEl) {
+    feedbackEl.textContent = "";
+    feedbackEl.style.color = "";
+  }
+}
+
+function showModeFeedback(modeKey, message, isSuccess = true, autoClearMs = 1400) {
+  clearModeFeedback(modeKey);
+
+  const feedbackEl = document.getElementById(
+    modeKey === "semantica" ? "semanticaFeedback" : "unirFeedback"
+  );
+  if (!feedbackEl) return;
+
+  feedbackEl.textContent = message;
+  feedbackEl.style.color = isSuccess ? "var(--secondary)" : "var(--danger)";
+
+  if (autoClearMs > 0) {
+    feedbackTimers[modeKey] = setTimeout(() => {
+      if (feedbackEl) {
+        feedbackEl.textContent = "";
+        feedbackEl.style.color = "";
+      }
+      feedbackTimers[modeKey] = null;
+    }, autoClearMs);
+  }
+}
+
+function scheduleNextItem(modeKey, nextItemFn, delayMs = 1100) {
+  if (feedbackTimers[modeKey]) {
+    clearTimeout(feedbackTimers[modeKey]);
+    feedbackTimers[modeKey] = null;
+  }
+
+  if (modeKey === "semantica" && window.semanticaNextRoundTimer) {
+    clearTimeout(window.semanticaNextRoundTimer);
+    window.semanticaNextRoundTimer = null;
+  }
+
+  const timerId = setTimeout(() => {
+    feedbackTimers[modeKey] = null;
+    if (modeKey === "semantica") {
+      window.semanticaNextRoundTimer = null;
+    }
+    clearModeFeedback(modeKey);
+    if (typeof nextItemFn === "function") {
+      nextItemFn();
+    }
+  }, delayMs);
+
+  feedbackTimers[modeKey] = timerId;
+  if (modeKey === "semantica") {
+    window.semanticaNextRoundTimer = timerId;
+  }
+}
+    
     let currentRoleKey = "familiar", currentRoleName = "Padre / Madre", appLang = "es-ES";
     let currentTheme = "light";
 
