@@ -5717,13 +5717,14 @@ function checkSem(opcionElegida) {
     }
 
     if (typeof showModeFeedback === "function") {
-      showModeFeedback("semantica", `¡Muy bien! (${elegido || correcta})`, true, 1000);
+      showModeFeedback("semantica", "¡Muy bien! 🎉", true, 650);
     }
 
     if (typeof speak === "function") {
       try {
-        speak(`¡Muy bien! ${elegido || correcta}`);
+        if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
       } catch (_) {}
+      speak("¡Muy bien!");
     }
 
     if (typeof persistState === "function") {
@@ -5737,7 +5738,7 @@ function checkSem(opcionElegida) {
         if (typeof initSemanticaGame === "function") {
           initSemanticaGame();
         }
-      }, 1050);
+      }, 950);
     } else {
       if (window.semanticaNextRoundTimer) {
         clearTimeout(window.semanticaNextRoundTimer);
@@ -5747,7 +5748,7 @@ function checkSem(opcionElegida) {
         if (typeof initSemanticaGame === "function") {
           initSemanticaGame();
         }
-      }, 1050);
+      }, 950);
     }
   } else {
     if (typeof recordExerciseAnswer === "function") {
@@ -5760,8 +5761,9 @@ function checkSem(opcionElegida) {
 
     if (typeof speak === "function") {
       try {
-        speak("Ese no es. Piénsalo otra vez");
+        if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
       } catch (_) {}
+      speak("Ese no es. Piénsalo otra vez");
     }
   }
 }
