@@ -5458,8 +5458,8 @@ function semCorrectOf(item) {
 }
 
 function initSemanticaGame() {
-  if (typeof clearModeFeedback === "function") {
-    clearModeFeedback("semantica");
+  if (typeof clearModeFeedback === 'function') {
+    clearModeFeedback('semantica');
   } else if (window.semanticaNextRoundTimer) {
     clearTimeout(window.semanticaNextRoundTimer);
     window.semanticaNextRoundTimer = null;
