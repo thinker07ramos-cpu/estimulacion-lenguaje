@@ -4177,7 +4177,7 @@ function stripEmojiFromText(text) {
   return String(text).replace(emojiRegex, "").replace(/\s+/g, " ").trim();
 }
  
-    function addNewExercise() {
+ function addNewExercise() {
   const modEl = document.getElementById("newExModule");
   const ageEl = document.getElementById("newExAge");
   const promptEl = document.getElementById("newExPrompt");
@@ -4199,15 +4199,25 @@ function stripEmojiFromText(text) {
     return;
   }
 
-  // Extrae el emoji de la respuesta o de la pregunta para garantizar coincidencia visual
-  const detectedEmoji = extractEmojiFromText(
-    rawCorrect,
-    extractEmojiFromText(rawPrompt, mod === "fono" ? "🎯" : "🧠")
-  );
+  const fallbackSymbol = mod === "fono" ? "🎯" : "🧠";
+  const fromCorrect = typeof extractEmojiFromText === "function"
+    ? extractEmojiFromText(rawCorrect, "")
+    : "";
+  const fromPrompt = typeof extractEmojiFromText === "function"
+    ? extractEmojiFromText(rawPrompt, "")
+    : "";
+  const detectedEmoji = fromCorrect || fromPrompt || fallbackSymbol;
 
-  const cleanWord = stripEmojiFromText(rawCorrect) || rawCorrect;
+  const cleanWord = typeof stripEmojiFromText === "function"
+    ? (stripEmojiFromText(rawCorrect) || rawCorrect)
+    : rawCorrect;
+
+  const cleanPrompt = typeof stripEmojiFromText === "function"
+    ? (stripEmojiFromText(rawPrompt) || rawPrompt)
+    : rawPrompt;
+
   const acceptedList = rawVariants
-    ? rawVariants.split(",").map(v => v.trim()).filter(Boolean)
+    ? rawVariants.split(",").map((v) => v.trim()).filter(Boolean)
     : [];
 
   if (mod === "fono") {
@@ -4216,37 +4226,55 @@ function stripEmojiFromText(text) {
       id: Date.now(),
       word: cleanWord,
       emoji: detectedEmoji,
+      prompt: cleanPrompt,
       customPrompt: rawPrompt,
       acceptedAnswers: acceptedList,
+      variants: acceptedList,
+      custom: true,
       isCustom: true
     });
   } else {
     if (!Array.isArray(semanticaDatabase[age])) semanticaDatabase[age] = [];
-    // Asegura que la opción correcta conserve el emoji visual
     const formattedCorrect = rawCorrect.includes(detectedEmoji)
       ? rawCorrect
-      : `${cleanWord} ${detectedEmoji}`;
+      : `${cleanWord} ${detectedEmoji}`.trim();
+
+    const defaultDistractors = ["Zapato 👞", "Pelota ⚽", "Libro 📚"]
+      .filter((d) => !d.toLowerCase().includes(cleanWord.toLowerCase()))
+      .slice(0, 2);
 
     semanticaDatabase[age].push({
       id: Date.now(),
-      prompt: stripEmojiFromText(rawPrompt) || rawPrompt,
+      prompt: cleanPrompt,
       emoji: detectedEmoji,
       targetCorrect: formattedCorrect,
-      distractors: ["Zapato 👞", "Pelota ⚽", "Libro 📚"].filter(d => !d.includes(cleanWord)).slice(0, 2),
-      spoken: stripEmojiFromText(rawPrompt) || rawPrompt,
+      distractors: defaultDistractors,
+      spoken: cleanPrompt,
       acceptedAnswers: acceptedList,
+      variants: acceptedList,
+      custom: true,
       isCustom: true
     });
   }
 
-  persistState();
+  if (typeof persistState === "function") persistState();
   if (typeof renderCustomExercisesList === "function") renderCustomExercisesList();
 
-  // Refresca el juego activo si corresponde a la edad seleccionada
-  if (mod === "fono" && age === currentFonoAgeGroup && typeof initFonoGame === "function") {
+  if (
+    mod === "fono" &&
+    typeof currentFonoAgeGroup !== "undefined" &&
+    age === currentFonoAgeGroup &&
+    typeof initFonoGame === "function"
+  ) {
     initFonoGame();
   }
-  if (mod === "semantica" && age === currentSemanticaAgeGroup && typeof initSemanticaGame === "function") {
+
+  if (
+    mod === "semantica" &&
+    typeof currentSemanticaAgeGroup !== "undefined" &&
+    age === currentSemanticaAgeGroup &&
+    typeof initSemanticaGame === "function"
+  ) {
     initSemanticaGame();
   }
 
@@ -4257,7 +4285,7 @@ function stripEmojiFromText(text) {
     statusEl.style.color = "var(--secondary)";
     statusEl.textContent = `✅ Ejercicio registrado con el símbolo ${detectedEmoji}.`;
   }
-}  
+}    
     
 function syncNewExercisePresets() {
   const modEl = document.getElementById("newExModule");
