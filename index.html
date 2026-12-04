@@ -5183,6 +5183,10 @@ function pickNonRepeatingItem(items, lastItem, getKey) {
 let curUnir = null;
 
 function initUnirGame() {
+  if (typeof clearModeFeedback === 'function') {
+    clearModeFeedback('unir');
+  }
+
   const fonoItems = (typeof fonoDatabase === 'object' && fonoDatabase)
     ? Object.values(fonoDatabase).flat()
     : [];
