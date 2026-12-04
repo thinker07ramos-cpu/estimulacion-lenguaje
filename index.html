@@ -5421,13 +5421,13 @@ function checkUnir(opt) {
       });
     }
     if (typeof showModeFeedback === 'function') {
-      showModeFeedback('unir', `¡Excelente! "${targetVisual.label.toUpperCase()}" es correcto 🎉`, true, 650);
+      showModeFeedback('unir', '¡Muy bien! 🎉', true, 650);
     }
     if (typeof speak === 'function') {
       try {
         if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
       } catch (_) {}
-      speak(`¡Muy bien! ${targetVisual.label}`);
+      speak('¡Muy bien!');
     }
     if (typeof scheduleNextItem === 'function') {
       scheduleNextItem('unir', () => {
