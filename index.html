@@ -1992,8 +1992,11 @@ if (importBackupInput) importBackupInput.addEventListener("change", importBackup
         btn.addEventListener("click", (e) => filterVocab(btn.getAttribute("data-vcat"), btn));
       });
 
-      document.querySelectorAll("#view-fonologia .age-bar .age-tab[data-fmode]").forEach(btn => {
+    document.querySelectorAll("#view-fonologia .age-bar .age-tab[data-fmode]").forEach(btn => {
   btn.addEventListener("click", (e) => {
+    if (typeof clearModeFeedback === 'function') {
+      clearModeFeedback('unir');
+    }
     document.querySelectorAll("#view-fonologia .age-bar .age-tab[data-fmode]").forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     const mode = btn.getAttribute("data-fmode");
@@ -2018,7 +2021,7 @@ if (importBackupInput) importBackupInput.addEventListener("change", importBackup
   });
 });
 
- document.querySelectorAll("#view-semantica .age-bar .age-tab[data-smode]").forEach(btn => {
+document.querySelectorAll("#view-semantica .age-bar .age-tab[data-smode]").forEach(btn => {
   btn.addEventListener("click", (e) => {
     if (typeof clearModeFeedback === 'function') {
       clearModeFeedback('semantica');
@@ -2036,7 +2039,7 @@ if (importBackupInput) importBackupInput.addEventListener("change", importBackup
       initAgruparGame();
     }
   });
-});
+});  
 
 document.querySelectorAll(".fono-card .age-tab[data-fage]").forEach(btn => {
   btn.addEventListener("click", (e) => {
