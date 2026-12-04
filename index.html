@@ -4471,12 +4471,13 @@ function getCustomExercisesList() {
 }
 
 function renderVisualElementoVV(item, fallbackEmoji = "🎯", imgClass = "vv-custom-img", imgSize = 44) {
-  const src = item?.image || item?.img || item?.pic || "";
-  if (typeof src === "string" && src.trim()) {
-    const altText = item?.word || item?.targetCorrect || item?.prompt || "Pictograma";
-    return `<img src="${src}" alt="${altText.replace(/"/g, "&quot;")}" class="${imgClass}" style="width:${imgSize}px;height:${imgSize}px;object-fit:contain;border-radius:8px;vertical-align:middle;display:inline-block;">`;
+  const src = item && (item.image || item.img || item.pic) ? String(item.image || item.img || item.pic).trim() : "";
+  if (src) {
+    const rawAlt = String(item.word || item.targetCorrect || item.prompt || "Pictograma");
+    const safeAlt = rawAlt.split('"').join("&quot;");
+    return `<img src="${src}" alt="${safeAlt}" class="${imgClass}" style="width:${imgSize}px;height:${imgSize}px;object-fit:contain;border-radius:8px;vertical-align:middle;display:inline-block;">`;
   }
-  return item?.emoji || fallbackEmoji;
+  return (item && item.emoji) || fallbackEmoji;
 }
 
 function renderCustomExercisesList() {
