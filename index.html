@@ -4277,19 +4277,51 @@ function performGoogleSearchForNewExercise() {
   if (!rawQuery) {
     if (wrapper) wrapper.style.display = "block";
     if (webBox) {
-      webBox.innerHTML = `<div style="grid-column: 1 / -1; font-size: 13px; color: var(--text-muted);">Escribe un término para buscar (ej: pelota, camisa, perro).</div>`;
+      webBox.innerHTML = `<div style="grid-column: 1 / -1; font-size: 13px; color: var(--text-muted);">Escribe un término para buscar (ej: barco, verde, perro).</div>`;
     }
     return;
   }
 
   if (wrapper) wrapper.style.display = "block";
 
-  // Si ya existe un buscador web/emoji similar en tu archivo, puedes reutilizar sus resultados o usar Wikimedia Commons / ARASAAC
-  const qLower = rawQuery.toLowerCase();
-  const quickEmojis = ["👕", "🦁", "☂️", "⚽", "📚", "🍎", "🐶", "🐱", "🎨", "🔴"];
+  const qLower = rawQuery
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  const emojiDictionary = {
+    verde: ["🟢", "🟩", "🍀", "🌿", "🍏", "🥦", "🐸", "🐢"],
+    rojo: ["🔴", "🟥", "🍎", "🍓", "🍒", "❤️", "🌹"],
+    azul: ["🔵", "🟦", "💧", "🌊", "🐳", "🫐", "🚙"],
+    amarillo: ["🟡", "🟨", "⭐", "🌞", "🍌", "🍋", "🐥"],
+    barco: ["⛵", "🚢", "🚤", "⚓", "🌊", "🏝️"],
+    perro: ["🐶", "🐕", "🐩", "🦴", "🐾"],
+    gato: ["🐱", "🐈", "🐈‍⬛", "🐾"],
+    manzana: ["🍎", "🍏", "🥧", "🌳"],
+    pelota: ["⚽", "🏀", "🎾", "🏈", "🏐"],
+    libro: ["📚", "📖", "📕", "✏️", "🎒"],
+    camisa: ["👕", "👔", "🧥", "👚", "🧦"],
+    agua: ["💧", "🚰", "🥛", "🌊", "🛁"],
+    sol: ["☀️", "🌞", "🌻", "😎", "🏖️"],
+    casa: ["🏠", "🏡", "🚪", "🛋️", "🛏️"]
+  };
+
+  let matchedEmojis = [];
+  Object.keys(emojiDictionary).forEach((key) => {
+    if (qLower.includes(key) || key.includes(qLower)) {
+      matchedEmojis.push(...emojiDictionary[key]);
+    }
+  });
+
+  if (!matchedEmojis.length) {
+    matchedEmojis = ["🔍", "⭐", "🎯", "🧠", "💬", "📌", "✨", "👍"];
+  }
+
+  const uniqueEmojis = [...new Set(matchedEmojis)].slice(0, 8);
+
   if (emojiBox) {
     emojiBox.innerHTML = "";
-    quickEmojis.forEach((emo) => {
+    uniqueEmojis.forEach((emo) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "search-result-item";
@@ -4300,42 +4332,64 @@ function performGoogleSearchForNewExercise() {
   }
 
   if (webBox) {
-    webBox.innerHTML = `<div style="grid-column: 1 / -1; font-size: 12px; color: var(--text-muted);">Buscando "${rawQuery}"...</div>`;
+    webBox.innerHTML = `<div style="grid-column: 1 / -1; font-size: 12px; color: var(--text-muted);">Buscando pictogramas e imágenes para "${rawQuery}"...</div>`;
   }
 
-  const endpoint = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|thumb&iiurlwidth=120&gsrsearch=${encodeURIComponent(qLower)}&format=json&origin=*`;
+  const arasaacUrl = `https://api.arasaac.org/v1/pictograms/es/search/${encodeURIComponent(qLower)}`;
 
-  fetch(endpoint)
-    .then((res) => res.json())
-    .then((data) => {
-      const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+  fetch(arasaacUrl)
+    .then((res) => (res.ok ? res.json() : []))
+    .then((items) => {
+      const list = Array.isArray(items) ? items.slice(0, 8) : [];
       if (!webBox) return;
 
-      if (!pages.length) {
-        webBox.innerHTML = `<div style="grid-column: 1 / -1; font-size: 12px; color: var(--text-muted);">No se encontraron imágenes web para "${rawQuery}". Prueba con otra palabra o sube un archivo.</div>`;
+      if (list.length > 0) {
+        webBox.innerHTML = "";
+        list.forEach((pic) => {
+          const id = pic?._id || pic?.id;
+          if (!id) return;
+          const imgUrl = `https://static.arasaac.org/pictograms/${id}/${id}_500.png`;
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "search-result-item";
+          card.title = rawQuery;
+          card.style.padding = "4px";
+          card.innerHTML = `<img src="${imgUrl}" alt="${rawQuery}" style="width: 100%; height: 48px; object-fit: contain; border-radius: 6px;">`;
+          card.addEventListener("click", () => selectNewExerciseVisualUrl(imgUrl, false));
+          webBox.appendChild(card);
+        });
         return;
       }
 
-      webBox.innerHTML = "";
-      pages.forEach((p) => {
-        const info = p?.imageinfo?.[0];
-        const thumbUrl = info?.thumburl || info?.url;
-        const fullUrl = info?.url || info?.thumburl;
-        if (!thumbUrl || !fullUrl) return;
-
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "search-result-item";
-        card.title = p.title || rawQuery;
-        card.style.padding = "4px";
-        card.innerHTML = `<img src="${thumbUrl}" alt="${rawQuery}" style="width: 100%; height: 48px; object-fit: contain; border-radius: 6px;">`;
-        card.addEventListener("click", () => selectNewExerciseVisualUrl(fullUrl, false));
-        webBox.appendChild(card);
-      });
+      const commonsEndpoint = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|thumb&iiurlwidth=120&gsrsearch=${encodeURIComponent(qLower)}&format=json&origin=*`;
+      return fetch(commonsEndpoint)
+        .then((r) => r.json())
+        .then((data) => {
+          const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+          if (!pages.length) {
+            webBox.innerHTML = `<div style="grid-column: 1 / -1; font-size: 12px; color: var(--text-muted);">No se encontraron imágenes para "${rawQuery}". Prueba con otra palabra o sube un archivo.</div>`;
+            return;
+          }
+          webBox.innerHTML = "";
+          pages.forEach((p) => {
+            const info = p?.imageinfo?.[0];
+            const thumbUrl = info?.thumburl || info?.url;
+            const fullUrl = info?.url || info?.thumburl;
+            if (!thumbUrl || !fullUrl) return;
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "search-result-item";
+            card.title = p.title || rawQuery;
+            card.style.padding = "4px";
+            card.innerHTML = `<img src="${thumbUrl}" alt="${rawQuery}" style="width: 100%; height: 48px; object-fit: contain; border-radius: 6px;">`;
+            card.addEventListener("click", () => selectNewExerciseVisualUrl(fullUrl, false));
+            webBox.appendChild(card);
+          });
+        });
     })
     .catch(() => {
       if (webBox) {
-        webBox.innerHTML = `<div style="grid-column: 1 / -1; font-size: 12px; color: var(--danger);">No se pudo consultar la búsqueda web ahora. Puedes subir una imagen desde el dispositivo.</div>`;
+        webBox.innerHTML = `<div style="grid-column: 1 / -1; font-size: 12px; color: var(--danger);">No se pudo consultar la búsqueda ahora. Puedes subir una imagen desde el dispositivo.</div>`;
       }
     });
 }
