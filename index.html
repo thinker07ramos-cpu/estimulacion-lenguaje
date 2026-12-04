@@ -4566,7 +4566,7 @@ function pickNonRepeatingItem(items, lastItem, getKey) {
   return source[Math.floor(Math.random() * source.length)];
 }
       
-    function initFonoGame() {
+   function initFonoGame() {
   const items =
     typeof fonoDatabase !== "undefined" && fonoDatabase
       ? fonoDatabase[currentFonoAgeGroup] || fonoDatabase["3-6"] || []
@@ -4577,10 +4577,26 @@ function pickNonRepeatingItem(items, lastItem, getKey) {
   const chosen = pickNonRepeatingItem(
     items,
     lastFonoItem,
-    (entry) => String(entry?.word || '').trim().toLowerCase()
+    (entry) => String(entry?.word || "").trim().toLowerCase()
   );
 
-  curFono = chosen || items[0];
+  const rawItem = chosen || items[0];
+  const resolvedEmoji =
+    rawItem.emoji ||
+    (typeof extractEmojiFromText === "function"
+      ? extractEmojiFromText(rawItem.customPrompt || rawItem.word, "🎯")
+      : "🎯");
+
+  const resolvedWord =
+    typeof stripEmojiFromText === "function"
+      ? stripEmojiFromText(rawItem.word) || rawItem.word
+      : rawItem.word;
+
+  curFono = {
+    ...rawItem,
+    word: resolvedWord,
+    emoji: resolvedEmoji
+  };
   lastFonoItem = curFono;
 
   const fb = document.getElementById("fonoFeedback");
@@ -4588,11 +4604,11 @@ function pickNonRepeatingItem(items, lastItem, getKey) {
     fb.innerText = "";
     fb.style.color = "";
   }
-      
+
   if (typeof renderFonoRound === "function") {
     renderFonoRound(items, curFono);
   }
-}
+} 
     
     function playFonoTarget() { if(curFono) speak(curFono.word); }
     
