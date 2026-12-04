@@ -4387,7 +4387,7 @@ function deleteCustomExercise(modulo, edad, index) {
   if (!db || !Array.isArray(db[edad])) return;
 
   const objetivo = db[edad][index];
-  if (!objetivo || !objetivo.custom) return;
+  if (!objetivo || !(objetivo.custom || objetivo.isCustom)) return;
 
   db[edad].splice(index, 1);
 
@@ -4395,11 +4395,23 @@ function deleteCustomExercise(modulo, edad, index) {
     persistState();
   }
 
-  renderCustomExercisesList();
+  if (typeof renderCustomExercisesList === "function") {
+    renderCustomExercisesList();
+  }
 
-  if (modulo === "fono" && typeof initFonoGame === "function") {
+  if (
+    modulo === "fono" &&
+    typeof currentFonoAgeGroup !== "undefined" &&
+    edad === currentFonoAgeGroup &&
+    typeof initFonoGame === "function"
+  ) {
     initFonoGame();
-  } else if (modulo === "semantica" && typeof initSemanticaGame === "function") {
+  } else if (
+    modulo === "semantica" &&
+    typeof currentSemanticaAgeGroup !== "undefined" &&
+    edad === currentSemanticaAgeGroup &&
+    typeof initSemanticaGame === "function"
+  ) {
     initSemanticaGame();
   }
 
