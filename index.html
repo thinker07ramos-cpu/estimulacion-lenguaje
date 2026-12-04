@@ -5077,7 +5077,25 @@ function pickNonRepeatingItem(items, lastItem, getKey) {
   }
 } 
     
-    function playFonoTarget() { if(curFono) speak(curFono.word); }
+    function playFonoTarget() {
+  const item = typeof curFono !== "undefined" ? curFono : null;
+  if (!item) return;
+
+  const rawText =
+    item.customPrompt ||
+    item.prompt ||
+    item.question ||
+    item.word ||
+    "";
+
+  const cleanText = typeof stripEmojiFromText === "function"
+    ? (stripEmojiFromText(rawText) || rawText)
+    : rawText;
+
+  if (cleanText && typeof speak === "function") {
+    speak(cleanText.trim());
+  }
+}
     
     function checkFono(w) {
   const fb = document.getElementById('fonoFeedback');
