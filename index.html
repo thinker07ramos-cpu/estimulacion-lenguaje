@@ -4920,7 +4920,32 @@ function initSemanticaGame() {
       ? listaEjercicios.filter((item) => item !== window.lastSemItem)
       : listaEjercicios;
 
-  curSem = candidatos[Math.floor(Math.random() * candidatos.length)];
+  const chosen = candidatos[Math.floor(Math.random() * candidatos.length)] || listaEjercicios[0];
+
+  const fallbackEmoji = typeof extractEmojiFromText === "function"
+    ? extractEmojiFromText(chosen.targetCorrect || chosen.prompt, "🧠")
+    : "🧠";
+  const resolvedEmoji = chosen.emoji || fallbackEmoji;
+
+  const cleanPrompt = typeof stripEmojiFromText === "function"
+    ? (stripEmojiFromText(chosen.prompt) || chosen.prompt)
+    : chosen.prompt;
+
+  const rawTarget = String(chosen.targetCorrect || "").trim();
+  const hasEmojiInTarget = typeof extractEmojiFromText === "function"
+    ? Boolean(rawTarget.match(/[\p{Extended_Pictographic}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u))
+    : false;
+
+  const resolvedTargetCorrect = rawTarget
+    ? (hasEmojiInTarget ? rawTarget : `${rawTarget} ${resolvedEmoji}`.trim())
+    : resolvedEmoji;
+
+  curSem = {
+    ...chosen,
+    prompt: cleanPrompt,
+    emoji: resolvedEmoji,
+    targetCorrect: resolvedTargetCorrect
+  };
   window.lastSemItem = curSem;
 
   renderSemanticaRound(listaEjercicios, curSem);
