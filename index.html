@@ -4448,15 +4448,27 @@ function deleteCustomExercise(modulo, edad, index) {
   }
 }
     
-    function normalizarRespuestaVV(texto) {
-  return (texto || "")
+function normalizarRespuestaVV(texto, opciones = {}) {
+  const { quitarEmojis = false, quitarPuntuacion = false } = opciones || {};
+  let limpio = (texto || "")
     .toString()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
-}
+    .toLowerCase();
+
+  if (quitarEmojis) {
+    limpio = limpio.replace(
+      /[\p{Extended_Pictographic}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu,
+      " "
+    );
+  }
+
+  if (quitarPuntuacion) {
+    limpio = limpio.replace(/[¿?¡!.,;:/\\()[\]{}"'“”‘’\-–—]+/g, " ");
+  }
+
+  return limpio.replace(/\s+/g, " ").trim();
+}    
 
 function esRespuestaCorrectaVV(item, respuestaUsuario) {
   if (!item) return false;
