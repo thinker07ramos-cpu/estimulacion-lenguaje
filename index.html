@@ -4230,12 +4230,17 @@ function addNewExercise() {
   // ... tu función addNewExercise()
 }
     
-    function addNewExercise() {
+ function addNewExercise() {
   const modEl = document.getElementById("newExModule");
   const ageEl = document.getElementById("newExAge");
   const promptEl = document.getElementById("newExPrompt");
   const correctEl = document.getElementById("newExCorrect");
   const variantsEl = document.getElementById("newExVariants");
+  const visualTypeEl = document.getElementById("newExVisualType");
+  const emojiInputEl = document.getElementById("newExEmojiInput");
+  const imageDataEl = document.getElementById("newExImageData");
+  const imageFileEl = document.getElementById("newExImageFile");
+  const imagePreviewEl = document.getElementById("newExImagePreview");
   const statusEl = document.getElementById("newExStatusMsg");
 
   const mod = modEl ? modEl.value : "fono";
@@ -4243,6 +4248,9 @@ function addNewExercise() {
   const rawPrompt = (promptEl?.value || "").trim();
   const rawCorrect = (correctEl?.value || "").trim();
   const rawVariants = (variantsEl?.value || "").trim();
+  const visualType = visualTypeEl ? visualTypeEl.value : "auto";
+  const customEmojiRaw = (emojiInputEl?.value || "").trim();
+  const customImageData = (imageDataEl?.value || "").trim();
 
   if (!rawPrompt || !rawCorrect) {
     if (statusEl) {
@@ -4253,13 +4261,25 @@ function addNewExercise() {
   }
 
   const fallbackSymbol = mod === "fono" ? "🎯" : "🧠";
-  const fromCorrect = typeof extractEmojiFromText === "function"
-    ? extractEmojiFromText(rawCorrect, "")
-    : "";
   const fromPrompt = typeof extractEmojiFromText === "function"
     ? extractEmojiFromText(rawPrompt, "")
     : "";
-  const detectedEmoji = fromCorrect || fromPrompt || fallbackSymbol;
+  const fromCorrect = typeof extractEmojiFromText === "function"
+    ? extractEmojiFromText(rawCorrect, "")
+    : "";
+  const fromCustomEmoji = typeof extractEmojiFromText === "function"
+    ? (extractEmojiFromText(customEmojiRaw, "") || customEmojiRaw)
+    : customEmojiRaw;
+
+  let detectedEmoji = fromPrompt || fromCorrect || fallbackSymbol;
+  let savedImage = "";
+
+  if (visualType === "emoji" && fromCustomEmoji) {
+    detectedEmoji = fromCustomEmoji;
+  } else if (visualType === "image" && customImageData) {
+    savedImage = customImageData;
+    if (fromCustomEmoji) detectedEmoji = fromCustomEmoji;
+  }
 
   const cleanWord = typeof stripEmojiFromText === "function"
     ? (stripEmojiFromText(rawCorrect) || rawCorrect)
@@ -4279,6 +4299,8 @@ function addNewExercise() {
       id: Date.now(),
       word: cleanWord,
       emoji: detectedEmoji,
+      image: savedImage || null,
+      isImage: Boolean(savedImage),
       prompt: cleanPrompt,
       customPrompt: rawPrompt,
       acceptedAnswers: acceptedList,
@@ -4288,7 +4310,7 @@ function addNewExercise() {
     });
   } else {
     if (!Array.isArray(semanticaDatabase[age])) semanticaDatabase[age] = [];
-    const formattedCorrect = rawCorrect.includes(detectedEmoji)
+    const formattedCorrect = !savedImage && rawCorrect.includes(detectedEmoji)
       ? rawCorrect
       : `${cleanWord} ${detectedEmoji}`.trim();
 
@@ -4300,6 +4322,8 @@ function addNewExercise() {
       id: Date.now(),
       prompt: cleanPrompt,
       emoji: detectedEmoji,
+      image: savedImage || null,
+      isImage: Boolean(savedImage),
       targetCorrect: formattedCorrect,
       distractors: defaultDistractors,
       spoken: cleanPrompt,
@@ -4334,11 +4358,24 @@ function addNewExercise() {
   if (promptEl) promptEl.value = "";
   if (correctEl) correctEl.value = "";
   if (variantsEl) variantsEl.value = "";
+  if (emojiInputEl) emojiInputEl.value = "";
+  if (imageDataEl) imageDataEl.value = "";
+  if (imageFileEl) imageFileEl.value = "";
+  if (visualTypeEl) {
+    visualTypeEl.value = "auto";
+    if (typeof toggleNewExerciseVisualInput === "function") toggleNewExerciseVisualInput();
+  }
+  if (imagePreviewEl) {
+    imagePreviewEl.textContent = "Sin imagen seleccionada.";
+  }
+
   if (statusEl) {
     statusEl.style.color = "var(--secondary)";
-    statusEl.textContent = `✅ Ejercicio registrado con el símbolo ${detectedEmoji}.`;
+    statusEl.textContent = savedImage
+      ? "✅ Ejercicio registrado con imagen personalizada."
+      : `✅ Ejercicio registrado con el símbolo ${detectedEmoji}.`;
   }
-}    
+}       
     
 function syncNewExercisePresets() {
   const modEl = document.getElementById("newExModule");
