@@ -4522,18 +4522,64 @@ function esRespuestaCorrectaVV(item, respuestaUsuario) {
 }
 
 function obtenerOpcionesConRespaldoVV(lista, itemActual, cantidadOpciones = 3) {
-  const correcta = itemActual.targetCorrect || itemActual.correct || "";
+  if (!itemActual) return [];
+
+  const normFn =
+    typeof normalizarRespuestaVV === "function"
+      ? normalizarRespuestaVV
+      : (txt) =>
+          String(txt || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .replace(/\s+/g, " ")
+            .trim();
+
+  const rawCorrecta = String(
+    itemActual.targetCorrect || itemActual.correct || itemActual.word || ""
+  ).trim();
+
+  const emojiRegex = /[\p{Extended_Pictographic}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+  const visual = itemActual.emoji || itemActual.icon || "";
+  const correcta =
+    rawCorrecta && visual && !emojiRegex.test(rawCorrecta)
+      ? `${rawCorrecta} ${visual}`.trim()
+      : rawCorrecta;
+
+  const correctaCleanKey = normFn(correcta, {
+    quitarEmojis: true,
+    quitarPuntuacion: true
+  });
+
   const baseDistractores = Array.isArray(itemActual.distractors)
     ? itemActual.distractors.filter(Boolean)
     : [];
 
   const distractoresExtra = (lista || [])
-    .filter((ex) => ex !== itemActual && (ex.targetCorrect || ex.correct || ex.word))
-    .map((ex) => ex.targetCorrect || ex.correct || ex.word)
-    .filter((val) => normalizarRespuestaVV(val) !== normalizarRespuestaVV(correcta));
+    .filter((ex) => ex && ex !== itemActual && (ex.targetCorrect || ex.correct || ex.word))
+    .map((ex) => {
+      const val = String(ex.targetCorrect || ex.correct || ex.word || "").trim();
+      const exEmoji = ex.emoji || ex.icon || "";
+      return val && exEmoji && !emojiRegex.test(val) ? `${val} ${exEmoji}`.trim() : val;
+    });
 
-  const combinados = Array.from(new Set([...baseDistractores, ...distractoresExtra]));
-  const elegidos = combinados.slice(0, Math.max(0, cantidadOpciones - 1));
+  const vistas = new Set();
+  if (correctaCleanKey) vistas.add(correctaCleanKey);
+
+  const elegidos = [];
+  for (const cand of [...baseDistractores, ...distractoresExtra]) {
+    const etiqueta = String(cand || "").trim();
+    if (!etiqueta) continue;
+    const key = normFn(etiqueta, {
+      quitarEmojis: true,
+      quitarPuntuacion: true
+    });
+    if (!key || vistas.has(key)) continue;
+    vistas.add(key);
+    elegidos.push(etiqueta);
+    if (elegidos.length >= Math.max(0, cantidadOpciones - 1)) break;
+  }
+
   const opciones = [correcta, ...elegidos].filter(Boolean);
 
   for (let i = opciones.length - 1; i > 0; i--) {
@@ -4542,23 +4588,6 @@ function obtenerOpcionesConRespaldoVV(lista, itemActual, cantidadOpciones = 3) {
   }
   return opciones;
 }
-    
-document.addEventListener("DOMContentLoaded", () => {
-  const modEl = document.getElementById("newExModule");
-  const ageEl = document.getElementById("newExAge");
-  if (modEl) modEl.addEventListener("change", syncNewExercisePresets);
-  if (ageEl) ageEl.addEventListener("change", syncNewExercisePresets);
-  syncNewExercisePresets();
-});
-
-    let curFono = null;
-    function setFonoAge(age, btn) {
-      currentFonoAgeGroup = age;
-      document.querySelectorAll('#view-fonologia .fono-card .age-tab').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      persistState();
-      initFonoGame();
-    }
 
     function renderFonoRound(items, curFono) {
   if (!curFono || !Array.isArray(items) || items.length === 0) return;
