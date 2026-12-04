@@ -4199,7 +4199,38 @@ function stripEmojiFromText(text) {
   return String(text).replace(emojiRegex, "").replace(/\s+/g, " ").trim();
 }
  
- function addNewExercise() {
+ function toggleNewExerciseVisualInput() {
+  const typeEl = document.getElementById("newExVisualType");
+  const emojiGroup = document.getElementById("newExEmojiGroup");
+  const imageGroup = document.getElementById("newExImageGroup");
+  const mode = typeEl ? typeEl.value : "auto";
+
+  if (emojiGroup) emojiGroup.style.display = mode === "emoji" ? "block" : "none";
+  if (imageGroup) imageGroup.style.display = mode === "image" ? "block" : "none";
+}
+
+function handleNewExerciseImageFile(event) {
+  const file = event?.target?.files?.[0];
+  const hiddenInput = document.getElementById("newExImageData");
+  const previewEl = document.getElementById("newExImagePreview");
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    const dataUrl = typeof reader.result === "string" ? reader.result : "";
+    if (hiddenInput) hiddenInput.value = dataUrl;
+    if (previewEl) {
+      previewEl.innerHTML = `<img src="${dataUrl}" alt="Vista previa" style="width: 56px; height: 56px; object-fit: contain; border-radius: 8px; border: 1px solid var(--border-soft); vertical-align: middle; margin-right: 8px;"><span>Imagen lista para el ejercicio</span>`;
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function addNewExercise() {
+  // ... tu función addNewExercise()
+}
+    
+    function addNewExercise() {
   const modEl = document.getElementById("newExModule");
   const ageEl = document.getElementById("newExAge");
   const promptEl = document.getElementById("newExPrompt");
