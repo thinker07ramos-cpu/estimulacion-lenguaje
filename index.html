@@ -4325,7 +4325,7 @@ function renderCustomExercisesList() {
   const countEl = document.getElementById("customExercisesCount");
   if (!listEl) return;
 
-  const creados = getCustomExercisesList();
+  const creados = typeof getCustomExercisesList === "function" ? getCustomExercisesList() : [];
   if (countEl) {
     countEl.textContent = `${creados.length} ${creados.length === 1 ? "ejercicio" : "ejercicios"}`;
   }
@@ -4336,6 +4336,8 @@ function renderCustomExercisesList() {
     return;
   }
 
+  const emojiRegex = /[\p{Extended_Pictographic}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+
   creados.forEach((entry) => {
     const { modulo, labelModulo, edad, index, item } = entry;
     const card = document.createElement("div");
@@ -4345,13 +4347,25 @@ function renderCustomExercisesList() {
     const respuesta = item.correct || item.targetCorrect || item.word || "";
     const variantes = Array.isArray(item.variants) && item.variants.length
       ? item.variants.join(", ")
-      : "Ninguna";
+      : Array.isArray(item.acceptedAnswers) && item.acceptedAnswers.length
+        ? item.acceptedAnswers.join(", ")
+        : "Ninguna";
+
+    const fuenteTexto = `${item.prompt || ""} ${item.customPrompt || ""} ${respuesta}`.trim();
+    const matchEmoji = fuenteTexto.match(emojiRegex);
+    const simboloVisual =
+      item.emoji ||
+      item.icon ||
+      (matchEmoji ? matchEmoji[0] : (modulo === "semantica" ? "🧠" : "🎯"));
+
+    const tituloEjercicio = item.word || respuesta || "Ejercicio";
+    const consignaTexto = item.prompt || item.customPrompt || "";
 
     const info = document.createElement("div");
     info.style.cssText = "font-size: 0.9rem; line-height: 1.4;";
     info.innerHTML = `
-      <div><strong>${item.emoji || "📝"} ${item.word || respuesta || "Ejercicio"}</strong> · <span>${labelModulo} (${edad} años)</span></div>
-      ${item.prompt ? `<div style="opacity: 0.85;">Consigna: ${item.prompt}</div>` : ""}
+      <div><strong>${simboloVisual} ${tituloEjercicio}</strong> · <span>${labelModulo} (${edad} años)</span></div>
+      ${consignaTexto ? `<div style="opacity: 0.85;">Consigna: ${consignaTexto}</div>` : ""}
       <div><strong>Respuesta:</strong> ${respuesta || "—"} · <strong>Variantes:</strong> ${variantes}</div>
     `;
 
