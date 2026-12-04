@@ -5277,7 +5277,17 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
       : correctaRaw;
 
   if (promptEl) promptEl.innerText = consigna;
-  if (emojiEl) emojiEl.innerText = visual;
+
+  if (emojiEl) {
+    const customImgSrc = itemActual.image || itemActual.img || itemActual.pic || "";
+    if (typeof customImgSrc === "string" && customImgSrc.trim()) {
+      const safeAlt = String(correctaRaw || consigna || "Pictograma").replace(/"/g, "&quot;");
+      emojiEl.innerHTML = `<img src="${customImgSrc.trim()}" alt="${safeAlt}" style="width: 96px; height: 96px; object-fit: contain; border-radius: 12px; display: inline-block;">`;
+    } else {
+      emojiEl.innerText = visual;
+    }
+  }
+
   if (feedbackEl) {
     feedbackEl.innerText = "";
     feedbackEl.style.color = "";
