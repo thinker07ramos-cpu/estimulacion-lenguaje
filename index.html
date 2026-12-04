@@ -4351,6 +4351,10 @@ function performGoogleSearchForNewExercise() {
   const imageDataEl = document.getElementById("newExImageData");
   const imageFileEl = document.getElementById("newExImageFile");
   const imagePreviewEl = document.getElementById("newExImagePreview");
+  const webSearchQueryEl = document.getElementById("newExWebSearchQuery");
+  const searchWrapperEl = document.getElementById("newExSearchWrapper");
+  const emojiResultsEl = document.getElementById("newExEmojiResults");
+  const webResultsEl = document.getElementById("newExWebResults");
   const statusEl = document.getElementById("newExStatusMsg");
 
   const mod = modEl ? modEl.value : "fono";
@@ -4478,6 +4482,10 @@ function performGoogleSearchForNewExercise() {
   if (imagePreviewEl) {
     imagePreviewEl.textContent = "Sin imagen seleccionada.";
   }
+  if (webSearchQueryEl) webSearchQueryEl.value = "";
+  if (emojiResultsEl) emojiResultsEl.innerHTML = "";
+  if (webResultsEl) webResultsEl.innerHTML = "";
+  if (searchWrapperEl) searchWrapperEl.style.display = "none";
 
   if (statusEl) {
     statusEl.style.color = "var(--secondary)";
