@@ -2532,6 +2532,16 @@ function switchModule(modId, btn) {
     exerciseSessionState.semantica.active = false;
   }
 
+  // Limpiar retroalimentación y saltos pendientes al cambiar de módulo
+  if (typeof clearModeFeedback === "function") {
+    if (targetMod !== "fono" && targetMod !== "fonologia") {
+      clearModeFeedback("unir");
+    }
+    if (targetMod !== "semantica") {
+      clearModeFeedback("semantica");
+    }
+  }
+
   const activeView = document.getElementById(`view-${targetMod}`);
 
   if (!activeView) {
@@ -2574,9 +2584,15 @@ function switchModule(modId, btn) {
     safeCall("updateSavedRoutinesDropdown");
     safeCall("applyAgendaRoleUI");
   } else if (targetMod === "fono" || targetMod === "fonologia") {
+    if (typeof clearModeFeedback === "function") {
+      clearModeFeedback("unir");
+    }
     safeCall("initFonoGame");
     safeCall("initUnirGame");
   } else if (targetMod === "semantica") {
+    if (typeof clearModeFeedback === "function") {
+      clearModeFeedback("semantica");
+    }
     safeCall("initSemanticaGame");
     safeCall("initAgruparGame");
   } else if (targetMod === "terapeuta") {
@@ -2584,7 +2600,7 @@ function switchModule(modId, btn) {
     safeCall("renderClinicalUploadedImagesPanel");
   }
 }
-
+    
     function updateTopHeaderToggleLabel() {
   const btn = document.getElementById('toggleTopNavBtn');
   if (!btn) return;
