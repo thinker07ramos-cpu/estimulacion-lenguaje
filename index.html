@@ -5632,23 +5632,33 @@ function checkSem(opcionElegida) {
 }
     
     function playSemanticaPrompt() {
-  const item = typeof curSemantica !== "undefined" ? curSemantica : null;
-  if (!item) return;
+  const item = typeof curSemantica !== "undefined" && curSemantica ? curSemantica : null;
+  const domPrompt = document.getElementById("semanticaPrompt")?.textContent || "";
 
   const rawText =
-    item.customPrompt ||
-    item.prompt ||
-    item.spoken ||
-    item.question ||
-    item.targetCorrect ||
+    item?.customPrompt ||
+    item?.prompt ||
+    item?.spoken ||
+    item?.question ||
+    domPrompt ||
+    item?.targetCorrect ||
     "";
 
-  const cleanText = typeof stripEmojiFromText === "function"
-    ? (stripEmojiFromText(rawText) || rawText)
-    : rawText;
+  const cleanText =
+    typeof stripEmojiFromText === "function"
+      ? (stripEmojiFromText(rawText) || rawText)
+      : rawText;
 
-  if (cleanText && typeof speak === "function") {
-    speak(cleanText.trim());
+  const finalText = String(cleanText || "").trim();
+  if (!finalText) return;
+
+  if (typeof speak === "function") {
+    speak(finalText);
+  } else if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(finalText);
+    utter.lang = typeof appLang !== "undefined" ? appLang : "es-ES";
+    window.speechSynthesis.speak(utter);
   }
 }
     
