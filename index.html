@@ -5636,7 +5636,6 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
 function checkSem(opcionElegida) {
   if (!curSem) return;
 
-  const feedbackEl = document.getElementById("semanticaFeedback");
   const grid = document.getElementById("semanticaOptions");
 
   let elegido = "";
@@ -5672,9 +5671,8 @@ function checkSem(opcionElegida) {
       });
     }
 
-    if (feedbackEl) {
-      feedbackEl.innerText = `¡Muy bien! (${elegido || correcta})`;
-      feedbackEl.style.color = "var(--secondary)";
+    if (typeof showModeFeedback === "function") {
+      showModeFeedback("semantica", `¡Muy bien! (${elegido || correcta})`, true, 1000);
     }
 
     if (typeof speak === "function") {
@@ -5689,24 +5687,30 @@ function checkSem(opcionElegida) {
       } catch (_) {}
     }
 
-    if (window.semanticaNextRoundTimer) {
-      clearTimeout(window.semanticaNextRoundTimer);
-    }
-
-    window.semanticaNextRoundTimer = setTimeout(() => {
-      window.semanticaNextRoundTimer = null;
-      if (typeof initSemanticaGame === "function") {
-        initSemanticaGame();
+    if (typeof scheduleNextItem === "function") {
+      scheduleNextItem("semantica", () => {
+        if (typeof initSemanticaGame === "function") {
+          initSemanticaGame();
+        }
+      }, 1050);
+    } else {
+      if (window.semanticaNextRoundTimer) {
+        clearTimeout(window.semanticaNextRoundTimer);
       }
-    }, 1000);
+      window.semanticaNextRoundTimer = setTimeout(() => {
+        window.semanticaNextRoundTimer = null;
+        if (typeof initSemanticaGame === "function") {
+          initSemanticaGame();
+        }
+      }, 1050);
+    }
   } else {
     if (typeof recordExerciseAnswer === "function") {
       recordExerciseAnswer("semantica", false);
     }
 
-    if (feedbackEl) {
-      feedbackEl.innerText = "Ese no es. Piénsalo otra vez";
-      feedbackEl.style.color = "var(--danger)";
+    if (typeof showModeFeedback === "function") {
+      showModeFeedback("semantica", "Ese no es. Piénsalo otra vez", false, 1100);
     }
 
     if (typeof speak === "function") {
