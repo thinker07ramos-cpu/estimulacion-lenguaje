@@ -5633,21 +5633,20 @@ function checkSem(opcionElegida) {
     
     function playSemanticaPrompt() {
   const item = typeof curSemantica !== "undefined" && curSemantica ? curSemantica : null;
-  const domPrompt = document.getElementById("semanticaPrompt")?.textContent || "";
+  const domPromptText = document.getElementById("semanticaPrompt")?.textContent || "";
 
-  const rawText =
+  const rawPrompt =
     item?.customPrompt ||
     item?.prompt ||
     item?.spoken ||
     item?.question ||
-    domPrompt ||
-    item?.targetCorrect ||
+    domPromptText ||
     "";
 
   const cleanText =
     typeof stripEmojiFromText === "function"
-      ? (stripEmojiFromText(rawText) || rawText)
-      : rawText;
+      ? (stripEmojiFromText(rawPrompt) || rawPrompt)
+      : rawPrompt;
 
   const finalText = String(cleanText || "").trim();
   if (!finalText) return;
@@ -5656,9 +5655,9 @@ function checkSem(opcionElegida) {
     speak(finalText);
   } else if ("speechSynthesis" in window) {
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(finalText);
-    utter.lang = typeof appLang !== "undefined" ? appLang : "es-ES";
-    window.speechSynthesis.speak(utter);
+    const utterance = new SpeechSynthesisUtterance(finalText);
+    utterance.lang = typeof appLang !== "undefined" && appLang ? appLang : "es-ES";
+    window.speechSynthesis.speak(utterance);
   }
 }
     
