@@ -5364,7 +5364,6 @@ function checkUnir(opt) {
   const stFono = typeof exerciseSessionState !== 'undefined' ? exerciseSessionState.fonologia : null;
   if (stFono && stFono.expired) return;
 
-  const feedbackEl = document.getElementById('unirFeedback');
   const grid = document.getElementById('unirOptionsGrid');
   const targetVisual = getSafeOptionVisual(curUnir.target);
   const chosenVisual = getSafeOptionVisual(opt);
@@ -5382,26 +5381,27 @@ function checkUnir(opt) {
         btn.disabled = true;
       });
     }
-    if (feedbackEl) {
-      feedbackEl.style.color = 'var(--secondary)';
-      feedbackEl.textContent = `¡Excelente! "${targetVisual.label.toUpperCase()}" es correcto 🎉`;
+    if (typeof showModeFeedback === 'function') {
+      showModeFeedback('unir', `¡Excelente! "${targetVisual.label.toUpperCase()}" es correcto 🎉`, true, 1100);
     }
     if (typeof speak === 'function') {
       speak(`¡Muy bien! ${targetVisual.label}`);
     }
-    setTimeout(() => {
-      if (feedbackEl) {
-        feedbackEl.textContent = '';
-      }
-      initUnirGame();
-    }, 900);
+    if (typeof scheduleNextItem === 'function') {
+      scheduleNextItem('unir', () => {
+        if (typeof initUnirGame === 'function') initUnirGame();
+      }, 1150);
+    } else {
+      setTimeout(() => {
+        if (typeof initUnirGame === 'function') initUnirGame();
+      }, 1150);
+    }
   } else {
     if (typeof recordExerciseAnswer === 'function') {
       recordExerciseAnswer('fonologia', false);
     }
-    if (feedbackEl) {
-      feedbackEl.style.color = 'var(--danger)';
-      feedbackEl.textContent = 'Ese no es. Piénsalo otra vez 💡';
+    if (typeof showModeFeedback === 'function') {
+      showModeFeedback('unir', 'Ese no es. Piénsalo otra vez 💡', false, 1100);
     }
     if (typeof speak === 'function') {
       speak('Ese no es. Piénsalo otra vez');
