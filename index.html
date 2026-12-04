@@ -5421,19 +5421,22 @@ function checkUnir(opt) {
       });
     }
     if (typeof showModeFeedback === 'function') {
-      showModeFeedback('unir', `¡Excelente! "${targetVisual.label.toUpperCase()}" es correcto 🎉`, true, 1100);
+      showModeFeedback('unir', `¡Excelente! "${targetVisual.label.toUpperCase()}" es correcto 🎉`, true, 650);
     }
     if (typeof speak === 'function') {
+      try {
+        if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+      } catch (_) {}
       speak(`¡Muy bien! ${targetVisual.label}`);
     }
     if (typeof scheduleNextItem === 'function') {
       scheduleNextItem('unir', () => {
         if (typeof initUnirGame === 'function') initUnirGame();
-      }, 1150);
+      }, 950);
     } else {
       setTimeout(() => {
         if (typeof initUnirGame === 'function') initUnirGame();
-      }, 1150);
+      }, 950);
     }
   } else {
     if (typeof recordExerciseAnswer === 'function') {
@@ -5443,6 +5446,9 @@ function checkUnir(opt) {
       showModeFeedback('unir', 'Ese no es. Piénsalo otra vez 💡', false, 1100);
     }
     if (typeof speak === 'function') {
+      try {
+        if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+      } catch (_) {}
       speak('Ese no es. Piénsalo otra vez');
     }
   }
