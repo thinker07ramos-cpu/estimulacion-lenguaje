@@ -2049,18 +2049,24 @@ function showAgendaReminderBanner(msg) {
   if (banner) {
     banner.title = msg;
   }
+
   let alertBox = document.getElementById('agendaReminderAlert');
   const bar = document.querySelector('#view-agenda .agenda-datetime-bar');
-  if (!alertBox && bar && bar.parentNode) {
+
+  if (!alertBox) {
     alertBox = document.createElement('div');
     alertBox.id = 'agendaReminderAlert';
-    alertBox.style.cssText = 'margin-bottom:12px;padding:10px 14px;border-radius:12px;background:#fef3c7;border:2px solid #f59e0b;color:#78350f;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;';
-    bar.parentNode.insertBefore(alertBox, bar.nextSibling);
+    if (bar && bar.parentNode) {
+      alertBox.style.cssText = 'margin:10px 0 12px 0;padding:10px 14px;border-radius:12px;background:#fef3c7;border:2px solid #f59e0b;color:#78350f;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;';
+      bar.parentNode.insertBefore(alertBox, bar.nextSibling);
+    } else {
+      alertBox.style.cssText = 'position:fixed;bottom:18px;right:18px;z-index:99999;max-width:360px;padding:12px 16px;border-radius:14px;background:#fef3c7;border:2px solid #f59e0b;color:#78350f;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,0.18);display:flex;justify-content:space-between;align-items:center;gap:10px;';
+      document.body.appendChild(alertBox);
+    }
   }
-  if (alertBox) {
-    alertBox.innerHTML = `<span>⏰ ${msg}</span><button type="button" onclick="this.parentElement.style.display='none'" style="border:none;background:#fde68a;color:#78350f;font-weight:700;border-radius:8px;padding:4px 10px;cursor:pointer;">✕</button>`;
-    alertBox.style.display = 'flex';
-  }
+
+  alertBox.innerHTML = `<span>⏰ ${msg}</span><button type="button" onclick="this.parentElement.style.display='none'" style="border:none;background:#fde68a;color:#78350f;font-weight:700;border-radius:8px;padding:4px 10px;cursor:pointer;">✕</button>`;
+  alertBox.style.display = 'flex';
 }
 
 function checkAgendaTimeReminders() {
