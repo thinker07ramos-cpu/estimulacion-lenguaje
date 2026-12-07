@@ -4172,6 +4172,8 @@ function toggleAgendaFocusMode() {
     function addAgendaStep() {
       const titleInput = document.getElementById('agendaNewTitle');
       const typeSelect = document.getElementById('agendaTypeSelect').value;
+      const timeInput = document.getElementById('agendaNewTime');
+  const stepTime = timeInput ? timeInput.value.trim() : '';
       if(!titleInput.value.trim()) { alert("Ingresa el título de la actividad."); return; }
 
       const pat = getCurrentPatient();
