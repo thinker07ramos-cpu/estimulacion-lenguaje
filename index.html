@@ -2106,6 +2106,13 @@ function mergeExerciseBanks(defaultBank, savedBank) {
     if (d.currentFonoAgeGroup) currentFonoAgeGroup = d.currentFonoAgeGroup;
     if (d.currentSemanticaAgeGroup) currentSemanticaAgeGroup = d.currentSemanticaAgeGroup;
     if (Array.isArray(d.vocabDatabase)) vocabDatabase = d.vocabDatabase;
+    if (d.agendaCalendarState && typeof d.agendaCalendarState === "object") {
+      agendaCalendarState.selectedDateISO =
+        d.agendaCalendarState.selectedDateISO || getLocalTodayISO();
+      agendaCalendarState.use24Hour = Boolean(d.agendaCalendarState.use24Hour);
+    } else {
+      agendaCalendarState.selectedDateISO = getLocalTodayISO();
+    }
     if (d.fonoDatabase) fonoDatabase = mergeExerciseBanks(fonoDatabase, d.fonoDatabase);
 if (d.semanticaDatabase) semanticaDatabase = mergeExerciseBanks(semanticaDatabase, d.semanticaDatabase);
     if (Array.isArray(d.sentence)) sentence = d.sentence;
