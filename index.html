@@ -4065,6 +4065,10 @@ function toggleAgendaFocusMode() {
       ? `<span class="agenda-active-badge">👉 PASO ACTUAL</span>`
       : (allDone ? `<span class="agenda-active-badge">✓ RUTINA COMPLETADA</span>` : '');
 
+    const timeBadgeHTML = step.time
+      ? `<span style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:0.78rem;font-weight:700;background:#e0f2fe;color:#0369a1;">⏰ ${step.time}</span>`
+      : '';
+
     const canMoveUp = index > 0;
     const canMoveDown = index < totalSteps - 1;
 
@@ -4072,7 +4076,7 @@ function toggleAgendaFocusMode() {
       <div class="agenda-step-left">
         <div class="agenda-visual-box">${visualHTML}</div>
         <div>
-          <div style="font-size: 12px; color: var(--text-muted); font-weight: bold;">PASO ${index + 1}${badgeHTML}</div>
+          <div style="font-size: 12px; color: var(--text-muted); font-weight: bold;">PASO ${index + 1}${badgeHTML}${timeBadgeHTML}</div>
           <div class="agenda-title" style="${step.completed ? 'text-decoration: line-through; color: var(--secondary);' : ''}">${step.title}</div>
         </div>
       </div>
