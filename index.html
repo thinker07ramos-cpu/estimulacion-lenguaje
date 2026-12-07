@@ -2049,6 +2049,10 @@ function initAgendaClockAndCalendar() {
       fonoDatabase,
       semanticaDatabase,
       sentence
+      agendaCalendarState: {
+  selectedDateISO: agendaCalendarState.selectedDateISO || getLocalTodayISO(),
+  use24Hour: Boolean(agendaCalendarState.use24Hour)
+},
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch (e) {
