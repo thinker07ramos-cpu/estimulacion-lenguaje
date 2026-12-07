@@ -4170,79 +4170,85 @@ function toggleAgendaFocusMode() {
     }
 
     function addAgendaStep() {
-      const titleInput = document.getElementById('agendaNewTitle');
-      const typeSelect = document.getElementById('agendaTypeSelect').value;
-      const timeInput = document.getElementById('agendaNewTime');
+  const titleInput = document.getElementById('agendaNewTitle');
+  const typeSelect = document.getElementById('agendaTypeSelect').value;
+  const timeInput = document.getElementById('agendaNewTime');
   const stepTime = timeInput ? timeInput.value.trim() : '';
-      if(!titleInput.value.trim()) { alert("Ingresa el título de la actividad."); return; }
+  const stepTitle = titleInput.value.trim();
+  if (!stepTitle) { alert("Ingresa el título de la actividad."); return; }
 
-      const pat = getCurrentPatient();
-      if(!pat.agendaSteps) pat.agendaSteps = [];
+  const pat = getCurrentPatient();
+  if (!pat.agendaSteps) pat.agendaSteps = [];
 
-      if(typeSelect === 'emoji') {
-        const emojiVal = document.getElementById('agendaNewEmoji').value.trim() || '📌';
+  if (typeSelect === 'emoji') {
+    const emojiVal = document.getElementById('agendaNewEmoji').value.trim() || '📌';
+    pat.agendaSteps.push({
+      id: Date.now(),
+      title: stepTitle,
+      emoji: emojiVal,
+      isImage: false,
+      completed: false,
+      time: stepTime
+    });
+    titleInput.value = '';
+    if (timeInput) timeInput.value = '';
+    document.getElementById('agendaNewEmoji').value = '📌';
+    persistState();
+    renderAgendaTimeline();
+    alert("¡Paso agregado a la agenda visual!");
+  } else {
+    const fileInput = document.getElementById('agendaNewFile');
+    const selectedWebImg = document.getElementById('agendaSelectedImgSrc').value;
+
+    if (fileInput.files.length > 0) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
         pat.agendaSteps.push({
           id: Date.now(),
-          title: titleInput.value.trim(),
-          emoji: emojiVal,
-          isImage: false,
+          title: stepTitle,
+          imgSrc: e.target.result,
+          isImage: true,
           completed: false,
-          time: stepTime,
+          time: stepTime
         });
         titleInput.value = '';
-        document.getElementById('agendaNewEmoji').value = '📌';
+        if (timeInput) timeInput.value = '';
+        fileInput.value = '';
+        document.getElementById('agendaWebSearchQuery').value = '';
+        document.getElementById('agendaSelectedImgSrc').value = '';
+        document.getElementById('agendaSearchWrapper').style.display = 'none';
+        document.getElementById('agendaEmojiResults').innerHTML = '';
+        document.getElementById('agendaWebResults').innerHTML = '';
         persistState();
         renderAgendaTimeline();
-        alert("¡Paso agregado a la agenda visual!");
-      } else {
-        const fileInput = document.getElementById('agendaNewFile');
-        const selectedWebImg = document.getElementById('agendaSelectedImgSrc').value;
-
-        if(fileInput.files.length > 0) {
-          const reader = new FileReader();
-          reader.onload = function(e) {
-            pat.agendaSteps.push({
-              id: Date.now(),
-              title: titleInput.value.trim(),
-              imgSrc: e.target.result,
-              isImage: true,
-              completed: false
-            });
-            titleInput.value = '';
-            fileInput.value = '';
-            document.getElementById('agendaWebSearchQuery').value = '';
-            document.getElementById('agendaSelectedImgSrc').value = '';
-            document.getElementById('agendaSearchWrapper').style.display = 'none';
-            document.getElementById('agendaEmojiResults').innerHTML = '';
-            document.getElementById('agendaWebResults').innerHTML = '';
-            persistState();
-            renderAgendaTimeline();
-            alert("¡Paso agregado con imagen personalizada!");
-          };
-          reader.readAsDataURL(fileInput.files[0]);
-        } else if(selectedWebImg) {
-          pat.agendaSteps.push({
-            id: Date.now(),
-            title: titleInput.value.trim(),
-            imgSrc: selectedWebImg,
-            isImage: true,
-            completed: false
-          });
-          titleInput.value = '';
-fileInput.value = '';
-document.getElementById('agendaWebSearchQuery').value = '';
-document.getElementById('agendaSelectedImgSrc').value = '';
-document.getElementById('agendaSearchWrapper').style.display = 'none';
-document.getElementById('agendaEmojiResults').innerHTML = '';
-document.getElementById('agendaWebResults').innerHTML = '';
-          persistState();
-          renderAgendaTimeline();
-          alert("¡Paso agregado desde la búsqueda web!");
-        } else {
-          alert("Selecciona una imagen local o búscala en la web.");
-        }
-      }
+        alert("¡Paso agregado con imagen personalizada!");
+      };
+      reader.readAsDataURL(fileInput.files[0]);
+    } else if (selectedWebImg) {
+      pat.agendaSteps.push({
+        id: Date.now(),
+        title: stepTitle,
+        imgSrc: selectedWebImg,
+        isImage: true,
+        completed: false,
+        time: stepTime
+      });
+      titleInput.value = '';
+      if (timeInput) timeInput.value = '';
+      fileInput.value = '';
+      document.getElementById('agendaWebSearchQuery').value = '';
+      document.getElementById('agendaSelectedImgSrc').value = '';
+      document.getElementById('agendaSearchWrapper').style.display = 'none';
+      document.getElementById('agendaEmojiResults').innerHTML = '';
+      document.getElementById('agendaWebResults').innerHTML = '';
+      persistState();
+      renderAgendaTimeline();
+      alert("¡Paso agregado desde la búsqueda web!");
+    } else {
+      alert("Selecciona una imagen local o búscala en la web.");
     }
+  }
+}
 
     function saveCurrentRoutine() {
   const pat = getCurrentPatient();
