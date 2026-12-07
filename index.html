@@ -4186,7 +4186,8 @@ function toggleAgendaFocusMode() {
           title: titleInput.value.trim(),
           emoji: emojiVal,
           isImage: false,
-          completed: false
+          completed: false,
+          time: stepTime,
         });
         titleInput.value = '';
         document.getElementById('agendaNewEmoji').value = '📌';
