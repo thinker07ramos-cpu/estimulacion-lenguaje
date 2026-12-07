@@ -2156,7 +2156,9 @@ if (d.semanticaDatabase) semanticaDatabase = mergeExerciseBanks(semanticaDatabas
           applyRolePermissions();
         });
       }
-
+      if (typeof initAgendaClockAndCalendar === 'function') {
+  initAgendaClockAndCalendar();
+}
       const newAgendaBtn = document.getElementById("newAgendaBtn");
       if (newAgendaBtn) {
         newAgendaBtn.addEventListener("click", createNewAgenda);
