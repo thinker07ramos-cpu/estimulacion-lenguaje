@@ -2027,6 +2027,69 @@ function initAgendaClockAndCalendar() {
   agendaClockTimer = setInterval(updateAgendaClockUI, 1000);
 }
     
+    // === RECORDATORIOS POR HORA EN LA AGENDA ===
+let agendaRemindersState = {
+  triggeredKeys: []
+};
+
+function getAgendaStepsForReminders() {
+  if (typeof agendaSteps !== 'undefined' && Array.isArray(agendaSteps) && agendaSteps.length > 0) {
+    return agendaSteps;
+  }
+  if (typeof getCurrentPatient === 'function') {
+    const pat = getCurrentPatient();
+    if (pat && Array.isArray(pat.agendaSteps)) return pat.agendaSteps;
+  }
+  return [];
+}
+
+function showAgendaReminderBanner(msg) {
+  const banner = document.getElementById('agendaLiveDateText');
+  if (banner) {
+    banner.title = msg;
+  }
+  let alertBox = document.getElementById('agendaReminderAlert');
+  const bar = document.querySelector('#view-agenda .agenda-datetime-bar');
+  if (!alertBox && bar && bar.parentNode) {
+    alertBox = document.createElement('div');
+    alertBox.id = 'agendaReminderAlert';
+    alertBox.style.cssText = 'margin-bottom:12px;padding:10px 14px;border-radius:12px;background:#fef3c7;border:2px solid #f59e0b;color:#78350f;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;';
+    bar.parentNode.insertBefore(alertBox, bar.nextSibling);
+  }
+  if (alertBox) {
+    alertBox.innerHTML = `<span>⏰ ${msg}</span><button type="button" onclick="this.parentElement.style.display='none'" style="border:none;background:#fde68a;color:#78350f;font-weight:700;border-radius:8px;padding:4px 10px;cursor:pointer;">✕</button>`;
+    alertBox.style.display = 'flex';
+  }
+}
+
+function checkAgendaTimeReminders() {
+  const steps = getAgendaStepsForReminders();
+  if (!Array.isArray(steps) || steps.length === 0) return;
+
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const currentHM = `${hh}:${mm}`;
+  const todayISO = typeof getLocalTodayISO === 'function'
+    ? getLocalTodayISO()
+    : now.toISOString().split('T')[0];
+
+  steps.forEach((step) => {
+    if (!step || !step.time || step.completed) return;
+    if (step.time === currentHM) {
+      const triggerKey = `${todayISO}_${step.id || step.title}_${currentHM}`;
+      if (!agendaRemindersState.triggeredKeys.includes(triggerKey)) {
+        agendaRemindersState.triggeredKeys.push(triggerKey);
+        const msg = `Recordatorio: ${step.title} (${step.time})`;
+        if (typeof speak === 'function') speak(msg);
+        showAgendaReminderBanner(msg);
+      }
+    }
+  });
+}
+
+setInterval(checkAgendaTimeReminders, 30000);
+    
     let sentence = [];
     let currentCommunicatorFilter = 'all';
     let currentVocabFilter = 'todos';
