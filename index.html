@@ -1932,6 +1932,101 @@ let semanticaDatabase = {
   ]
 };
 
+    // === ESTADO DE RELOJ Y CALENDARIO DE AGENDA ===
+let agendaClockTimer = null;
+let agendaCalendarState = {
+  selectedDateISO: getLocalTodayISO(),
+  use24Hour: false
+};
+
+function getLocalTodayISO() {
+  const now = new Date();
+  const offset = now.getTimezoneOffset();
+  const local = new Date(now.getTime() - offset * 60000);
+  return local.toISOString().split('T')[0];
+}
+
+function updateAgendaClockUI() {
+  const clockEl = document.getElementById('agendaLiveClock');
+  const dateTextEl = document.getElementById('agendaLiveDateText');
+  const badgeEl = document.getElementById('agendaDayStatusBadge');
+  const pickerEl = document.getElementById('agendaDatePicker');
+
+  if (!clockEl || !dateTextEl) return;
+
+  const now = new Date();
+  clockEl.textContent = now.toLocaleTimeString('es-DO', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: !agendaCalendarState.use24Hour
+  });
+
+  const activeISO = agendaCalendarState.selectedDateISO || getLocalTodayISO();
+  if (pickerEl && pickerEl.value !== activeISO) {
+    pickerEl.value = activeISO;
+  }
+
+  // Parseo seguro en hora local para evitar desfase UTC
+  const [year, month, day] = activeISO.split('-').map(Number);
+  const selectedObj = new Date(year, month - 1, day);
+
+  dateTextEl.textContent = selectedObj.toLocaleDateString('es-ES', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  });
+
+  if (badgeEl) {
+    const isToday = activeISO === getLocalTodayISO();
+    badgeEl.textContent = isToday ? 'Sesión de hoy' : 'Fecha programada';
+    badgeEl.classList.toggle('is-other-day', !isToday);
+  }
+}
+
+function initAgendaClockAndCalendar() {
+  if (!agendaCalendarState.selectedDateISO) {
+    agendaCalendarState.selectedDateISO = getLocalTodayISO();
+  }
+
+  const pickerEl = document.getElementById('agendaDatePicker');
+  const resetBtn = document.getElementById('btnAgendaResetToday');
+  const clockEl = document.getElementById('agendaLiveClock');
+
+  if (pickerEl) {
+    pickerEl.value = agendaCalendarState.selectedDateISO;
+    pickerEl.onchange = (e) => {
+      agendaCalendarState.selectedDateISO = e.target.value || getLocalTodayISO();
+      updateAgendaClockUI();
+      if (typeof persistState === 'function') persistState();
+    };
+  }
+
+  if (resetBtn) {
+    resetBtn.onclick = () => {
+      agendaCalendarState.selectedDateISO = getLocalTodayISO();
+      updateAgendaClockUI();
+      if (typeof persistState === 'function') persistState();
+    };
+  }
+
+  // Alterna entre 12h y 24h al tocar el reloj en la tablet
+  if (clockEl) {
+    clockEl.style.cursor = 'pointer';
+    clockEl.title = 'Toca para alternar formato 12h / 24h';
+    clockEl.onclick = () => {
+      agendaCalendarState.use24Hour = !agendaCalendarState.use24Hour;
+      updateAgendaClockUI();
+      if (typeof persistState === 'function') persistState();
+    };
+  }
+
+  updateAgendaClockUI();
+  if (agendaClockTimer) clearInterval(agendaClockTimer);
+  agendaClockTimer = setInterval(updateAgendaClockUI, 1000);
+}
+    
     let sentence = [];
     let currentCommunicatorFilter = 'all';
     let currentVocabFilter = 'todos';
