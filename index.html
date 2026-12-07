@@ -758,6 +758,24 @@ body.top-nav-collapsed .view-section {
     <p style="margin: 0;"><strong>Agregar paso:</strong> Escribe la <em>Actividad</em>, elige <em>Emoji</em> o <em>Subir o Buscar Imagen / Pictograma</em>, define el símbolo y pulsa <em>Añadir a la Agenda</em>.</p>
   </div>
 </details>
+      <!-- Reloj y Calendario en Tiempo Real -->
+<div class="agenda-datetime-bar" aria-label="Reloj y fecha de la agenda">
+  <div class="agenda-clock-group">
+    <div id="agendaLiveClock" class="agenda-live-clock">--:--:--</div>
+    <div>
+      <div id="agendaLiveDateText" class="agenda-live-date">Cargando fecha...</div>
+      <span id="agendaDayStatusBadge" class="agenda-today-badge">Hoy</span>
+    </div>
+  </div>
+
+  <div class="agenda-date-controls">
+    <label for="agendaDatePicker" style="font-size:0.85rem;font-weight:600;color:#64748b;">Fecha sesión:</label>
+    <input type="date" id="agendaDatePicker" />
+    <button type="button" class="btn-secondary" id="btnAgendaResetToday" style="padding:6px 10px;font-size:0.85rem;">
+      Hoy
+    </button>
+  </div>
+</div>
       </div>
 
       <div class="stats-card">
