@@ -2097,6 +2097,20 @@ function checkAgendaTimeReminders() {
 
 setInterval(checkAgendaTimeReminders, 30000);
     
+    // Colocar junto a checkAgendaTimeReminders()
+function enableAgendaSavedRoutinesForAllRoles() {
+  const ids = ['savedRoutinesSelect', 'loadRoutineBtn', 'saveRoutineBtn', 'deleteRoutineBtn'];
+  ids.forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.disabled = false;
+    el.removeAttribute('aria-disabled');
+    el.style.display = '';
+    el.style.opacity = '1';
+    el.style.pointerEvents = 'auto';
+  });
+}
+    
     let sentence = [];
     let currentCommunicatorFilter = 'all';
     let currentVocabFilter = 'todos';
