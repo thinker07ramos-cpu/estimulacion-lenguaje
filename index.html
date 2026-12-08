@@ -2605,10 +2605,11 @@ function canPerformAgendaAction(permissionKey, message = 'Esta acción no está 
   const loadRoutineBtn = document.getElementById('loadRoutineBtn');
   const templateSelect = document.getElementById('savedRoutinesSelect');
   if (loadRoutineBtn) {
-    loadRoutineBtn.style.display = perms.canLoadTemplate ? '' : 'none';
+    loadRoutineBtn.style.display = '';
+    loadRoutineBtn.disabled = false;
   }
   if (templateSelect) {
-    templateSelect.disabled = !perms.canLoadTemplate;
+    templateSelect.disabled = false;
   }
 
   const newAgendaBtn = document.getElementById('newAgendaBtn');
