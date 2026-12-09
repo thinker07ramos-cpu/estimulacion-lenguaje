@@ -2846,27 +2846,31 @@ function configureVocabUploadButtonByRole(btnEl) {
     }
 
     function confirmSession(patientId) {
-      activePatientId = patientId;
-      const pat = getCurrentPatient();
-      document.getElementById('profileBadge').innerText = `${currentRoleName} | ${pat.name}`;
-      currentFonoAgeGroup = pat.ageGroup; currentSemanticaAgeGroup = pat.ageGroup;
-      persistState();
-      document.getElementById('profileModal').style.display = 'none';
-      const homeBtn = document.querySelector('.mod-btn[data-module="dashboard"]');
-      switchModule('dashboard', homeBtn);
-      syncTopHeaderForView('dashboard');
-      renderGrid();
-      renderVocabGrid();
-      renderAgendaTimeline();
-      updateSavedRoutinesDropdown();
-      updateStatsUI();
-      if (typeof syncDashboardByRole === "function") {
-          syncDashboardByRole();
-        }
-        if (typeof renderSectionTitleHeader === "function") {
-          renderSectionTitleHeader("dashboard");
-        }
-    }
+  activePatientId = patientId;
+  const pat = getCurrentPatient();
+  document.getElementById('profileBadge').innerText = `${currentRoleName} | ${pat.name}`;
+  currentFonoAgeGroup = pat.ageGroup;
+  currentSemanticaAgeGroup = pat.ageGroup;
+  persistState();
+  if (typeof resetExerciseSessionsForPatientSwitch === 'function') {
+    resetExerciseSessionsForPatientSwitch();
+  }
+  document.getElementById('profileModal').style.display = 'none';
+  const homeBtn = document.querySelector('.mod-btn[data-module="dashboard"]');
+  switchModule('dashboard', homeBtn);
+  syncTopHeaderForView('dashboard');
+  renderGrid();
+  renderVocabGrid();
+  renderAgendaTimeline();
+  updateSavedRoutinesDropdown();
+  updateStatsUI();
+  if (typeof syncDashboardByRole === "function") {
+    syncDashboardByRole();
+  }
+  if (typeof renderSectionTitleHeader === "function") {
+    renderSectionTitleHeader("dashboard");
+  }
+}
 
     function openProfileModal() { renderPatientListModal(); document.getElementById('profileModal').style.display = 'flex'; }
     function getCurrentPatient() { return patients.find(p => p.id === activePatientId) || patients[0]; }
