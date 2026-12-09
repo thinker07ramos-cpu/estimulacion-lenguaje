@@ -1453,14 +1453,34 @@ function recordExerciseAnswer(moduleKey, isCorrect) {
   renderAttemptSummary(moduleKey);
 }
 
+function clearAllExerciseTimers(moduleKey) {
+  if (moduleKey === "fonologia") {
+    if (feedbackTimers.unir) { clearTimeout(feedbackTimers.unir); feedbackTimers.unir = null; }
+    if (feedbackClearTimers.unir) { clearTimeout(feedbackClearTimers.unir); feedbackClearTimers.unir = null; }
+    if (nextItemTimers.unir) { clearTimeout(nextItemTimers.unir); nextItemTimers.unir = null; }
+  }
+
+  if (moduleKey === "semantica") {
+    if (feedbackTimers.semantica) { clearTimeout(feedbackTimers.semantica); feedbackTimers.semantica = null; }
+    if (feedbackClearTimers.semantica) { clearTimeout(feedbackClearTimers.semantica); feedbackClearTimers.semantica = null; }
+    if (nextItemTimers.semantica) { clearTimeout(nextItemTimers.semantica); nextItemTimers.semantica = null; }
+    if (window.semanticaNextRoundTimer) {
+      clearTimeout(window.semanticaNextRoundTimer);
+      window.semanticaNextRoundTimer = null;
+    }
+  }
+}
+
 function finishExerciseAttempt(moduleKey, byTimeout = false) {
   const st = exerciseSessionState[moduleKey];
-  if (!st) return;
+  if (!st || st.expired) return;
 
   if (st.intervalId) {
     clearInterval(st.intervalId);
     st.intervalId = null;
   }
+
+  clearAllExerciseTimers(moduleKey);
 
   st.active = false;
   st.expired = true;
@@ -1472,15 +1492,15 @@ function finishExerciseAttempt(moduleKey, byTimeout = false) {
   const total = st.correct + st.errors;
   const accuracy = total > 0 ? Math.round((st.correct / total) * 100) : 0;
   const elapsedSec = ATTEMPT_DURATION_SEC - st.secondsLeft;
-
   const history = getPatientModuleHistory(moduleKey);
+
   history.unshift({
     id: Date.now(),
-    date: new Date().toLocaleString('es-DO', {
-      day: '2-digit',
-      month: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit'
+    date: new Date().toLocaleString("es-DO", {
+      day: "2-digit",
+      month: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit"
     }),
     correct: st.correct,
     errors: st.errors,
@@ -1491,12 +1511,11 @@ function finishExerciseAttempt(moduleKey, byTimeout = false) {
   });
 
   if (history.length > 15) history.length = 15;
-
-  if (typeof persistState === 'function') persistState();
+  if (typeof persistState === "function") persistState();
   renderAttemptSummary(moduleKey);
 
-  if (byTimeout && typeof speak === 'function') {
-    speak('El tiempo de tres minutos ha terminado. Revisa tu resumen.');
+  if (byTimeout && typeof speak === "function") {
+    speak("El tiempo de tres minutos ha terminado. Revisa tu resumen.");
   }
 }
 
