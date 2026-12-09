@@ -6505,6 +6505,56 @@ function initAgruparGame() {
       appLang = document.getElementById('appLanguage').value;
       persistState();
     }
+  function buildSupportReportText() {
+  const name = (document.getElementById('supportUserName')?.value || '').trim() || 'No especificado';
+  const email = (document.getElementById('supportUserEmail')?.value || '').trim() || 'No especificado';
+  const role = document.getElementById('supportUserRole')?.value || 'No especificado';
+  const reqType = document.getElementById('supportRequestType')?.value || 'Reporte de incidencia';
+  const msg = (document.getElementById('supportMessage')?.value || '').trim();
+  const dateStr = new Date().toLocaleString('es-DO');
+
+  return [
+    '=== REPORTE TÉCNICO / GUÍA - VOZVISUAL ===',
+    `Fecha: ${dateStr}`,
+    `Responsable: ${name}`,
+    `Correo: ${email}`,
+    `Rol: ${role}`,
+    `Tipo: ${reqType}`,
+    `Detalle: ${msg || '(Sin descripción)'}`
+  ].join('\n');
+}
+
+function setSupportStatusMessage(text, isError = false) {
+  const el = document.getElementById('supportStatusMsg');
+  if (!el) return;
+  el.textContent = text;
+  el.style.color = isError ? 'var(--danger)' : 'var(--secondary)';
+}
+
+function copyCurrentSupportReport() {
+  const reportText = buildSupportReportText();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(reportText)
+      .then(() => setSupportStatusMessage('Resumen copiado al portapapeles.'))
+      .catch(() => setSupportStatusMessage('No se pudo copiar automáticamente; revisa los permisos del navegador.', true));
+  } else {
+    setSupportStatusMessage('Portapapeles no disponible en este navegador; usa Descargar .TXT.', true);
+  }
+}
+
+function downloadCurrentSupportReport() {
+  const reportText = buildSupportReportText();
+  const blob = new Blob([reportText], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `vozvisual-reporte-${new Date().toISOString().slice(0, 10)}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  setSupportStatusMessage('Archivo .TXT descargado.');
+}
   </script>
 </body>
 </html>
