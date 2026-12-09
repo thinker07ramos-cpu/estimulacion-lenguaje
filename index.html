@@ -5776,6 +5776,10 @@ function renderUnirOptions(gameState) {
 
     grid.appendChild(card);
   });
+
+  if (typeof syncModuleLockState === 'function') {
+    syncModuleLockState('fonologia');
+  }
 }
     
 function checkUnir(opt) {
