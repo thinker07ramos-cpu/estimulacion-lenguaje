@@ -2810,20 +2810,23 @@ function configureVocabUploadButtonByRole(btnEl) {
     }
 
     function deletePatientRecord(patientId) {
-      if(patients.length <= 1) {
-        alert("Debe existir al menos un registro de paciente en el sistema.");
-        return;
-      }
-      const pat = patients.find(p => p.id === patientId);
-      if(confirm(`¿Estás seguro de eliminar el registro de "${pat.name}"? Se perderán sus estadísticas y su agenda asociada.`)) {
-        patients = patients.filter(p => p.id !== patientId);
-        if(activePatientId === patientId) {
-          activePatientId = patients[0].id;
-        }
-        persistState();
-        renderPatientListModal();
-      }
+  if (patients.length <= 1) {
+    alert("Debe existir al menos un registro de paciente en el sistema.");
+    return;
+  }
+  const pat = patients.find((p) => p.id === patientId);
+  if (confirm(`¿Estás seguro de eliminar el registro de "${pat.name}"? Se perderán sus estadísticas y su agenda.`)) {
+    patients = patients.filter((p) => p.id !== patientId);
+    if (activePatientId === patientId) {
+      activePatientId = patients[0].id;
     }
+    persistState();
+    if (typeof resetExerciseSessionsForPatientSwitch === "function") {
+      resetExerciseSessionsForPatientSwitch();
+    }
+    renderPatientListModal();
+  }
+}
 
     function createPatientProfile() {
       const nameInput = document.getElementById('newPatientName');
