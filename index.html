@@ -6192,27 +6192,31 @@ function checkSem(opcionElegida) {
 }
     
     let curAgrupar = null;
-    function initAgruparGame() {
-      curAgrupar = agruparDatabase[Math.floor(Math.random() * agruparDatabase.length)];
-      let criterioTexto = `Agrupa por ${curAgrupar.attribute.toUpperCase()}: ${curAgrupar.value}`;
-      document.getElementById('agruparReglaText').innerText = criterioTexto;
-      document.getElementById('agruparFeedback').innerText = '';
+function initAgruparGame() {
+  curAgrupar = agruparDatabase[Math.floor(Math.random() * agruparDatabase.length)];
+  let criterioTexto = `Agrupa por ${curAgrupar.attribute.toUpperCase()}: ${curAgrupar.value}`;
+  document.getElementById('agruparReglaText').innerText = criterioTexto;
+  document.getElementById('agruparFeedback').innerText = '';
 
-      let options = [curAgrupar.target, ...curAgrupar.distractors];
-      options.sort(() => Math.random() - 0.5);
+  let options = [curAgrupar.target, ...curAgrupar.distractors];
+  options.sort(() => Math.random() - 0.5);
 
-      const grid = document.getElementById('agruparOptionsGrid');
-      grid.innerHTML = '';
-      options.forEach(opt => {
-        const btn = document.createElement('button');
-        btn.className = 'fono-option';
-        btn.type = 'button';
-        btn.style.cssText = 'font-size: 30px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 8px;';
-        btn.innerHTML = `<span>${opt.emoji}</span><span style="font-size:13px; font-weight:normal;">${opt.name}</span>`;
-        btn.addEventListener("click", () => checkAgrupar(opt));
-        grid.appendChild(btn);
-      });
-    }
+  const grid = document.getElementById('agruparOptionsGrid');
+  grid.innerHTML = '';
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'fono-option';
+    btn.type = 'button';
+    btn.style.cssText = 'font-size: 30px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 8px;';
+    btn.innerHTML = `<span>${opt.emoji}</span><span style="font-size:13px; font-weight:normal;">${opt.name}</span>`;
+    btn.addEventListener("click", () => checkAgrupar(opt));
+    grid.appendChild(btn);
+  });
+
+  if (typeof syncModuleLockState === 'function') {
+    syncModuleLockState('semantica');
+  }
+}
 
     function playAgruparCriterio() {
       if(curAgrupar) {
