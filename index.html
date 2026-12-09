@@ -6065,6 +6065,10 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
     });
     grid.appendChild(b);
   });
+
+  if (typeof syncModuleLockState === "function") {
+    syncModuleLockState("semantica");
+  }
 }
     
 function checkSem(opcionElegida) {
