@@ -1194,46 +1194,78 @@ body.top-nav-collapsed .view-section {
   </div>
 </div>
 
-  <!-- MÓDULO 8: SOPORTE Y REGISTRO DE USUARIO -->
-  <div class="view-section" id="view-soporte">
-    <div style="max-width: 680px; margin: 0 auto; width: 100%;">
-      <div class="stats-card">
-        <h3>🛠️ Registro de Usuario y Soporte Clínico</h3>
-        <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 15px;">
-          Completa el siguiente formulario para registrar tu cuenta en el sistema de seguimiento o solicitar asistencia clínica con la plataforma.
-        </p>
-        <div class="form-group">
-          <label>Nombre y Apellido:</label>
-          <input type="text" id="supportUserName" placeholder="Ej: Lic. Ana Báez">
+  <!-- MÓDULO 8: GUÍA CLÍNICA Y REPORTE TÉCNICO -->
+<div class="view-section" id="view-soporte">
+  <div style="max-width: 680px; margin: 0 auto; width: 100%;">
+    <div class="stats-card">
+      <h3>🩺 Guía Clínica Rápida de Uso</h3>
+      <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 14px;">
+        Pautas breves para apoyar sesiones clínicas, familiares o escolares con <strong>VozVisual</strong>:
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.45;">
+        <div style="padding: 10px 12px; border-radius: 12px; background: var(--option-bg); border: 1px solid var(--border-soft);">
+          <strong>💬 Comunicador y Vocabulario:</strong> Modela la construcción de frases paso a paso y prioriza categorías clave o pictogramas/imágenes familiares sin saturar la pantalla.
         </div>
-        <div class="form-group">
-          <label>Correo Electrónico de Contacto:</label>
-          <input type="email" id="supportUserEmail" placeholder="Ej: correo@institucion.com">
+        <div style="padding: 10px 12px; border-radius: 12px; background: var(--option-bg); border: 1px solid var(--border-soft);">
+          <strong>🧩 Fonología y Semántica:</strong> Adapta el tramo de edad (<em>3-6</em>, <em>7-9</em>, <em>10-12</em>), usa el bloque de 3 minutos como referencia de sesión y acompaña con apoyo verbal o visual según el caso.
         </div>
-        <div class="form-group">
-          <label>Rol Principal:</label>
-          <select id="supportUserRole">
-            <option value="Familiar / Tutor">Familiar / Tutor</option>
-            <option value="Terapeuta / Psicólogo">Terapeuta / Psicólogo</option>
-            <option value="Institución / Centro">Institución / Centro</option>
-          </select>
+        <div style="padding: 10px 12px; border-radius: 12px; background: var(--option-bg); border: 1px solid var(--border-soft);">
+          <strong>📅 Agenda Visual Predictiva:</strong> Anticipa cambios de actividad, activa el <em>Modo Enfoque</em> cuando haya distracciones y guarda plantillas para rutinas frecuentes.
         </div>
-        <div class="form-group">
-          <label>Tipo de Requerimiento:</label>
-          <select id="supportRequestType">
-            <option value="Seguimiento clínico">Seguimiento clínico y de perfiles</option>
-            <option value="Soporte clínico general">Soporte clínico / Dudas de uso</option>
-            <option value="Reporte de incidencia">Reporte de incidencia</option>
-          </select>
+        <div style="padding: 10px 12px; border-radius: 12px; background: var(--option-bg); border: 1px solid var(--border-soft);">
+          <strong>💾 Resguardo de Material Clínico:</strong> Exporta un respaldo <strong>.JSON</strong> desde <em>Identificación Local y Respaldo</em> antes de limpiar datos del navegador o cambiar de tablet.
         </div>
-        <div class="form-group">
-          <label>Descripción del caso o consulta:</label>
-          <textarea id="supportMessage" rows="4" placeholder="Detalle aquí su requerimiento..."></textarea>
-        </div>
-        <button class="btn-submit" type="button" id="submitSupportBtn" style="background-color: var(--primary);">Enviar Solicitud de Soporte Clínico</button>
       </div>
     </div>
+
+    <div class="stats-card">
+      <h3>🛠️ Reporte Técnico Local</h3>
+      <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 15px;">
+        Registra dudas operativas o fallos técnicos en este dispositivo. <strong>No incluyas datos sensibles ni identificadores del paciente</strong> en la descripción.
+      </p>
+      <div class="form-group">
+        <label>Nombre y Apellido:</label>
+        <input type="text" id="supportUserName" placeholder="Ej: Lic. Ana Báez">
+      </div>
+      <div class="form-group">
+        <label>Correo Electrónico de Contacto:</label>
+        <input type="email" id="supportUserEmail" placeholder="Ej: correo@institucion.com">
+      </div>
+      <div class="form-group">
+        <label>Rol Principal:</label>
+        <select id="supportUserRole">
+          <option value="Familiar / Tutor">Familiar / Tutor</option>
+          <option value="Terapeuta / Psicólogo">Terapeuta / Psicólogo</option>
+          <option value="Institución / Centro">Institución / Centro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Tipo de Requerimiento:</label>
+        <select id="supportRequestType">
+          <option value="Reporte de incidencia">Reporte de incidencia técnica</option>
+          <option value="Soporte clínico general">Duda de uso o adaptación clínica</option>
+          <option value="Seguimiento clínico">Sugerencia de mejora</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Descripción del caso o consulta:</label>
+        <textarea id="supportMessage" rows="4" placeholder="Describe qué ocurrió, en qué módulo o dispositivo (sin datos del paciente)..."></textarea>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button class="btn-submit" type="button" id="submitSupportBtn" style="background-color: var(--primary); flex: 1; min-width: 180px;">
+          Guardar Reporte Local
+        </button>
+        <button class="action-btn btn-speak" type="button" id="copySupportReportBtn" onclick="copyCurrentSupportReport()" style="font-size: 14px; padding: 12px 16px;">
+          📋 Copiar Resumen
+        </button>
+        <button class="action-btn" type="button" id="downloadSupportReportBtn" onclick="downloadCurrentSupportReport()" style="font-size: 14px; padding: 12px 16px; background-color: var(--accent);">
+          ⬇️ Descargar .TXT
+        </button>
+      </div>
+      <p id="supportStatusMsg" role="status" aria-live="polite" style="font-size: 13px; font-weight: 600; margin: 10px 0 0 0;"></p>
+    </div>
   </div>
+</div>
 
   <!-- MÓDULO 9: CONFIGURACIÓN -->
   <div class="view-section" id="view-configuracion">
