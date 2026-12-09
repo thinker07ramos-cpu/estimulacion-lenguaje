@@ -1405,7 +1405,14 @@ function updateTimerUI(moduleKey) {
   displayEl.classList.toggle('warning', st.secondsLeft <= 30 && !st.expired);
 }
 
-function startOrResetAttempt(moduleKey) {
+function syncModuleLockState(moduleKey) {
+  const st = exerciseSessionState[moduleKey];
+  if (!st) return;
+  setModuleOptionsDisabled(moduleKey, Boolean(st.expired));
+  updateTimerUI(moduleKey);
+}
+    
+    function startOrResetAttempt(moduleKey) {
   const st = exerciseSessionState[moduleKey];
   if (!st) return;
 
