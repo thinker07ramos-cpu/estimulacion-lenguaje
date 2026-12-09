@@ -1529,7 +1529,33 @@ function finishExerciseAttempt(moduleKey, byTimeout = false) {
   }
 }
 
-function renderAttemptSummary(moduleKey) {
+function resetExerciseSessionsForPatientSwitch() {
+  ["fonologia", "semantica"].forEach((moduleKey) => {
+    const st = exerciseSessionState[moduleKey];
+    if (!st) return;
+
+    if (st.intervalId) {
+      clearInterval(st.intervalId);
+      st.intervalId = null;
+    }
+
+    if (typeof clearAllExerciseTimers === "function") {
+      clearAllExerciseTimers(moduleKey);
+    }
+
+    st.secondsLeft = ATTEMPT_DURATION_SEC;
+    st.active = false;
+    st.expired = false;
+    st.correct = 0;
+    st.errors = 0;
+
+    setModuleOptionsDisabled(moduleKey, false);
+    updateTimerUI(moduleKey);
+    renderAttemptSummary(moduleKey);
+  });
+}
+    
+    function renderAttemptSummary(moduleKey) {
   const container = document.getElementById(
     moduleKey === 'fonologia' ? 'fonoSummaryContainer' : 'semanticaSummaryContainer'
   );
