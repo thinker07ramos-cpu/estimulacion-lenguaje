@@ -2105,11 +2105,26 @@ function isAgendaViewVisible() {
   return agendaView.classList.contains('active') && agendaView.offsetParent !== null;
 }
 
+function playAgendaReminderAudio(msg) {
+  const ctx = typeof ensureVvAudioContext === 'function' ? ensureVvAudioContext() : null;
+  if (ctx && ctx.state === 'suspended') {
+    ctx.resume().catch(() => {});
+  }
+  if (typeof speak === 'function') {
+    speak(msg);
+  } else if (typeof playReminderFallbackTone === 'function') {
+    playReminderFallbackTone();
+  }
+}
+
 function showAgendaReminderBanner(msg) {
   const banner = document.getElementById('agendaLiveDateText');
   if (banner) {
     banner.title = msg;
   }
+
+  const ctx = typeof vvAudioContext !== 'undefined' ? vvAudioContext : null;
+  const audioBlockedOrHidden = Boolean(document.hidden) || !ctx || ctx.state !== 'running';
 
   let alertBox = document.getElementById('agendaReminderAlert');
   if (!alertBox) {
@@ -2123,16 +2138,50 @@ function showAgendaReminderBanner(msg) {
       bar.parentNode.insertBefore(alertBox, bar.nextSibling);
     }
     alertBox.style.cssText =
-      'margin:10px 0 12px 0;padding:10px 14px;border-radius:12px;background:#fef3c7;border:2px solid #f59e0b;color:#78350f;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;';
+      'margin:10px 0 12px 0;padding:10px 14px;border-radius:12px;background:#fef3c7;border:2px solid #f59e0b;color:#78350f;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;';
   } else {
     if (alertBox.parentNode !== document.body) {
       document.body.appendChild(alertBox);
     }
     alertBox.style.cssText =
-      'position:fixed;bottom:18px;right:18px;z-index:99999;max-width:360px;padding:12px 16px;border-radius:14px;background:#fef3c7;border:2px solid #f59e0b;color:#78350f;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,0.18);display:flex;justify-content:space-between;align-items:center;gap:10px;';
+      'position:fixed;bottom:18px;right:18px;z-index:99999;max-width:380px;padding:12px 16px;border-radius:14px;background:#fef3c7;border:2px solid #f59e0b;color:#78350f;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,0.18);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;';
   }
 
-  alertBox.innerHTML = `<span>⏰ ${msg}</span><button type="button" onclick="this.parentElement.style.display='none'" style="border:none;background:#fde68a;color:#78350f;font-weight:700;border-radius:8px;padding:4px 10px;cursor:pointer;">✕</button>`;
+  alertBox.dataset.reminderMsg = msg;
+
+  const listenBtnHTML = audioBlockedOrHidden
+    ? `<button type="button" id="agendaReminderListenBtn" style="border:none;background:#f59e0b;color:#ffffff;font-weight:700;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:12px;">🔊 Escuchar aviso</button>`
+    : '';
+
+  const statusNoteHTML = audioBlockedOrHidden
+    ? `<div style="font-size:11px;font-weight:600;color:#92400e;margin-top:2px;">Audio en espera o pestaña inactiva: toca "Escuchar aviso" si no oíste el sonido.</div>`
+    : '';
+
+  alertBox.innerHTML = `
+    <div style="flex:1;min-width:180px;">
+      <span>⏰ ${msg}</span>
+      ${statusNoteHTML}
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      ${listenBtnHTML}
+      <button type="button" id="agendaReminderCloseBtn" style="border:none;background:#fde68a;color:#78350f;font-weight:700;border-radius:8px;padding:4px 10px;cursor:pointer;">✕</button>
+    </div>
+  `;
+
+  const listenBtn = document.getElementById('agendaReminderListenBtn');
+  if (listenBtn) {
+    listenBtn.onclick = () => {
+      playAgendaReminderAudio(alertBox.dataset.reminderMsg || msg);
+    };
+  }
+
+  const closeBtn = document.getElementById('agendaReminderCloseBtn');
+  if (closeBtn) {
+    closeBtn.onclick = () => {
+      alertBox.style.display = 'none';
+    };
+  }
+
   alertBox.style.display = 'flex';
 }
 
