@@ -5477,6 +5477,10 @@ function obtenerOpcionesConRespaldoVV(lista, itemActual, cantidadOpciones = 3) {
     });
     optionsEl.appendChild(btn);
   });
+
+  if (typeof syncModuleLockState === "function") {
+    syncModuleLockState("fonologia");
+  }
 }
     
     let initialSoundIndex = 0;
