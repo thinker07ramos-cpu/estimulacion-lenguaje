@@ -1412,13 +1412,17 @@ function syncModuleLockState(moduleKey) {
   updateTimerUI(moduleKey);
 }
     
-    function startOrResetAttempt(moduleKey) {
+   function startOrResetAttempt(moduleKey) {
   const st = exerciseSessionState[moduleKey];
   if (!st) return;
 
   if (st.intervalId) {
     clearInterval(st.intervalId);
     st.intervalId = null;
+  }
+
+  if (typeof clearAllExerciseTimers === "function") {
+    clearAllExerciseTimers(moduleKey);
   }
 
   st.secondsLeft = ATTEMPT_DURATION_SEC;
@@ -1435,12 +1439,11 @@ function syncModuleLockState(moduleKey) {
     if (!st.active) return;
     st.secondsLeft -= 1;
     updateTimerUI(moduleKey);
-
     if (st.secondsLeft <= 0) {
       finishExerciseAttempt(moduleKey, true);
     }
   }, 1000);
-}
+} 
 
 function recordExerciseAnswer(moduleKey, isCorrect) {
   const st = exerciseSessionState[moduleKey];
