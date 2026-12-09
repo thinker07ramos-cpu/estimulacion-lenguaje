@@ -2264,6 +2264,17 @@ function ensureVvAudioContext() {
 document.addEventListener('pointerdown', ensureVvAudioContext, { passive: true });
 document.addEventListener('touchstart', ensureVvAudioContext, { passive: true });
 
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    if (vvAudioContext && typeof vvAudioContext.resume === 'function') {
+      vvAudioContext.resume().catch(() => {});
+    }
+    if (typeof checkAgendaTimeReminders === 'function') {
+      checkAgendaTimeReminders();
+    }
+  }
+});
+    
 // Tono corto de respaldo si la síntesis de voz no está disponible
 function playReminderFallbackTone() {
   const ctx = ensureVvAudioContext();
