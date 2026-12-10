@@ -6617,6 +6617,70 @@ function downloadCurrentSupportReport() {
   URL.revokeObjectURL(url);
   setSupportStatusMessage('Archivo .TXT descargado.');
 }
+  
+  (function conectarSoporteCeniorFormulario() {
+  const CENIOR_WA = "18296936911";
+  const CENIOR_CORREO = "ceniorrd@gmail.com";
+
+  const btnWa = document.getElementById("ceniorWhatsappBtn");
+  const btnCorreo = document.getElementById("ceniorEmailBtn");
+  if (!btnWa && !btnCorreo) return;
+
+  function limpiarTextoSensible(texto) {
+    if (!texto) return "";
+    return texto
+      .replace(/^\s*(paciente|nombre|apellido|c[eé]dula|identidad|tel[eé]fono|celular|correo|email)\s*:.*$/gim, "")
+      .replace(/\b\d{3}-?\d{7}-?\d{1}\b/g, "[ID OMITIDO]")
+      .replace(/\b\d{8,}\b/g, "[DATO OMITIDO]")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+
+  function obtenerResumenSoporte() {
+    const campoTipo =
+      document.getElementById("supportCategory") ||
+      document.getElementById("supportType") ||
+      document.getElementById("reportType") ||
+      document.querySelector("#view-soporte select");
+
+    const campoDetalle =
+      document.getElementById("supportMessage") ||
+      document.getElementById("supportDescription") ||
+      document.getElementById("supportNotes") ||
+      document.querySelector("#view-soporte textarea");
+
+    const categoria = campoTipo && campoTipo.value ? campoTipo.value.trim() : "Soporte / Orientación VozVisual";
+    const detalleLimpio = limpiarTextoSensible(campoDetalle ? campoDetalle.value : "");
+    const detalleFinal = detalleLimpio
+      ? (detalleLimpio.length > 420 ? detalleLimpio.slice(0, 417) + "..." : detalleLimpio)
+      : "Consulta general desde el módulo de soporte de VozVisual.";
+
+    return {
+      categoria,
+      cuerpo: [
+        "Hola equipo de CENIOR, escribo desde VozVisual.",
+        `Asunto / Categoría: ${categoria}`,
+        `Detalle técnico / consulta: ${detalleFinal}`,
+        "Aviso: mensaje enviado sin datos sensibles del paciente."
+      ].join("\n")
+    };
+  }
+
+  if (btnWa) {
+    btnWa.addEventListener("click", () => {
+      const { cuerpo } = obtenerResumenSoporte();
+      window.open(`https://wa.me/${CENIOR_WA}?text=${encodeURIComponent(cuerpo)}`, "_blank", "noopener,noreferrer");
+    });
+  }
+
+  if (btnCorreo) {
+    btnCorreo.addEventListener("click", () => {
+      const { categoria, cuerpo } = obtenerResumenSoporte();
+      const asunto = encodeURIComponent(`[VozVisual - CENIOR] ${categoria}`);
+      window.location.href = `mailto:${CENIOR_CORREO}?subject=${asunto}&body=${encodeURIComponent(cuerpo)}`;
+    });
+  }
+})();
   </script>
 </body>
 </html>
