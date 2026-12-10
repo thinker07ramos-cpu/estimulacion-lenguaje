@@ -1281,55 +1281,6 @@ body.top-nav-collapsed .view-section {
 </a>
   </div>
 </div>
-    
-    <div class="stats-card">
-      <h3>🛠️ Reporte Técnico Local</h3>
-      <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 15px;">
-        Registra dudas operativas o fallos técnicos en este dispositivo. <strong>No incluyas datos sensibles ni identificadores del paciente</strong> en la descripción.
-      </p>
-      <div class="form-group">
-        <label>Nombre y Apellido:</label>
-        <input type="text" id="supportUserName" placeholder="Ej: Lic. Ana Báez">
-      </div>
-      <div class="form-group">
-        <label>Correo Electrónico de Contacto:</label>
-        <input type="email" id="supportUserEmail" placeholder="Ej: correo@institucion.com">
-      </div>
-      <div class="form-group">
-        <label>Rol Principal:</label>
-        <select id="supportUserRole">
-          <option value="Familiar / Tutor">Familiar / Tutor</option>
-          <option value="Terapeuta / Psicólogo">Terapeuta / Psicólogo</option>
-          <option value="Institución / Centro">Institución / Centro</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Tipo de Requerimiento:</label>
-        <select id="supportRequestType">
-          <option value="Reporte de incidencia">Reporte de incidencia técnica</option>
-          <option value="Soporte clínico general">Duda de uso o adaptación clínica</option>
-          <option value="Seguimiento clínico">Sugerencia de mejora</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Descripción del caso o consulta:</label>
-        <textarea id="supportMessage" rows="4" placeholder="Describe qué ocurrió, en qué módulo o dispositivo (sin datos del paciente)..."></textarea>
-      </div>
-      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-        <button class="btn-submit" type="button" id="submitSupportBtn" style="background-color: var(--primary); flex: 1; min-width: 180px;">
-          Guardar Reporte Local
-        </button>
-        <button class="action-btn btn-speak" type="button" id="copySupportReportBtn" onclick="copyCurrentSupportReport()" style="font-size: 14px; padding: 12px 16px;">
-          📋 Copiar Resumen
-        </button>
-        <button class="action-btn" type="button" id="downloadSupportReportBtn" onclick="downloadCurrentSupportReport()" style="font-size: 14px; padding: 12px 16px; background-color: var(--accent);">
-          ⬇️ Descargar .TXT
-        </button>
-      </div>
-      <p id="supportStatusMsg" role="status" aria-live="polite" style="font-size: 13px; font-weight: 600; margin: 10px 0 0 0;"></p>
-    </div>
-  </div>
-</div>
 
   <!-- MÓDULO 9: CONFIGURACIÓN -->
   <div class="view-section" id="view-configuracion">
