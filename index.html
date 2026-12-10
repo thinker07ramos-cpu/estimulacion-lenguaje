@@ -6627,7 +6627,12 @@ function downloadCurrentSupportReport() {
   const btnCorreo = document.getElementById("ceniorEmailBtn");
   if (!btnWa && !btnCorreo) return;
 
-  function limpiarTextoSensible(texto) {
+  const fbLink = document.getElementById("ceniorFacebookLink");
+if (fbLink) {
+  fbLink.href = "https://www.facebook.com/profile.php?id=61552657707707";
+}
+    
+    function limpiarTextoSensible(texto) {
     if (!texto) return "";
     return texto
       .replace(/^\s*(paciente|nombre|apellido|c[eé]dula|identidad|tel[eé]fono|celular|correo|email)\s*:.*$/gim, "")
