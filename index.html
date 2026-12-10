@@ -6693,6 +6693,64 @@ if (webLink) {
     });
   }
 })();
+  
+  (function conectarEnvioSoporteAppsScript() {
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuJlZ7zLv-sp7JWCHZRtPSB0sVaP9nJBHwc2jBMRF_JYVDwUiUKoe-gy9bIDrWhRPJxg/exec";
+
+  const btnGuardar = document.getElementById("submitSupportBtn");
+  const estadoEl = document.getElementById("supportStatusMsg");
+  if (!btnGuardar) return;
+
+  function limpiarSensible(texto) {
+    if (!texto) return "";
+    return texto
+      .replace(/^\s*(paciente|nombre|apellido|c[eé]dula|identidad|tel[eé]fono|celular|correo|email)\s*:.*$/gim, "")
+      .replace(/\b\d{3}-?\d{7}-?\d{1}\b/g, "[ID OMITIDO]")
+      .replace(/\b\d{8,}\b/g, "[DATO OMITIDO]")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+
+  btnGuardar.addEventListener("click", async () => {
+    if (!APPS_SCRIPT_URL || !APPS_SCRIPT_URL.startsWith("https://script.google.com/")) {
+      return;
+    }
+
+    const nombre = (document.getElementById("supportUserName")?.value || "").trim();
+    const correo = (document.getElementById("supportUserEmail")?.value || "").trim();
+    const rol = (document.getElementById("supportUserRole")?.value || "").trim();
+    const tipo = (document.getElementById("supportRequestType")?.value || "").trim();
+    const detalle = limpiarSensible(document.getElementById("supportMessage")?.value || "");
+
+    const payload = {
+      nombre,
+      correo,
+      rol,
+      tipo,
+      detalle,
+      origen: "VozVisual PWA / GitHub Pages"
+    };
+
+    try {
+      await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+
+      if (estadoEl) {
+        estadoEl.textContent = "Reporte guardado localmente y enviado a Google Sheets / correo de CENIOR.";
+        estadoEl.style.color = "var(--secondary)";
+      }
+    } catch (err) {
+      if (estadoEl) {
+        estadoEl.textContent = "Guardado local listo; no se pudo confirmar el envío remoto en este momento.";
+        estadoEl.style.color = "var(--accent)";
+      }
+    }
+  });
+})();
   </script>
 </body>
 </html>
