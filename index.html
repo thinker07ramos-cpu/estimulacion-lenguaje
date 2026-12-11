@@ -7246,40 +7246,43 @@ if (webLink) {
 }
 
   function handlePictoInteraction(event) {
-    const card = event.target && event.target.closest ? event.target.closest(".picto-card") : null;
-    if (!card) return;
+  const card = event.target && event.target.closest ? event.target.closest(".picto-card") : null;
+  if (!card) return;
 
-    // 1. Verifica el retardo anti-toques accidentales configurado en Paso 2
-    const acc = window.vozVisualAccessibility;
-    if (acc && typeof acc.canAcceptTap === "function") {
-      const allowed = acc.canAcceptTap();
-      if (!allowed) {
-        event.preventDefault();
-        event.stopPropagation();
-        if (typeof event.stopImmediatePropagation === "function") {
-          event.stopImmediatePropagation();
-        }
-        return;
+  // 1. Verifica el retardo anti-toques accidentales configurado en Paso 2
+  const acc = window.vozVisualAccessibility;
+  if (acc && typeof acc.canAcceptTap === "function") {
+    const allowed = acc.canAcceptTap();
+    if (!allowed) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (typeof event.stopImmediatePropagation === "function") {
+        event.stopImmediatePropagation();
       }
-    }
-
-    // 2. Si el toque fue válido, aplica autoSpeakOnTap si está activado
-    if (isAutoSpeakEnabled()) {
-      const textToSpeak = getPictoSpeakText(card);
-      if (textToSpeak) {
-        // Si ya tienes una función propia de locución (por ejemplo `speakText` o `hablarTexto`),
-        // puedes llamarla aquí; de lo contrario usamos `speakPictoText`.
-        if (typeof speakText === "function") {
-          speakText(textToSpeak);
-        } else {
-          speakPictoText(textToSpeak);
-        }
-      }
+      return;
     }
   }
 
-  // Escucha en fase de captura para filtrar toques accidentales antes de ejecutar la acción de la tarjeta
-  document.addEventListener("click", handlePictoInteraction, true);
+  // Si el clic fue sobre un botón interno específico dentro de la tarjeta, no forzar lectura extra
+  if (event.target.closest("button")) {
+    return;
+  }
+
+  // 2. Si el toque fue válido, aplica autoSpeakOnTap si está activado
+  if (isAutoSpeakEnabled()) {
+    const textToSpeak = getPictoSpeakText(card);
+    if (textToSpeak) {
+      if (typeof speakText === "function") {
+        speakText(textToSpeak);
+      } else if (typeof speakPictoText === "function") {
+        speakPictoText(textToSpeak, true);
+      }
+    }
+  }
+}
+
+// Escucha en fase de captura para filtrar toques accidentales antes de ejecutar la acción de la tarjeta
+document.addEventListener("click", handlePictoInteraction, true);
 })();
   </script>
 </body>
