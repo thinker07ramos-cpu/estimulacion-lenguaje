@@ -7284,6 +7284,147 @@ if (webLink) {
 // Escucha en fase de captura para filtrar toques accidentales antes de ejecutar la acción de la tarjeta
 document.addEventListener("click", handlePictoInteraction, true);
 })();
+  
+  /* === CONEXIÓN DE PRUEBA DE VOZ E IDIOMA (#vozConfigCard) === */
+(() => {
+  function setTtsTestStatus(msg, isError = false) {
+    const statusEl = document.getElementById("ttsTestStatus");
+    if (!statusEl) return;
+    statusEl.textContent = msg;
+    statusEl.style.color = isError ? "var(--danger)" : "var(--text-muted)";
+  }
+
+  function getSelectedVoiceConfig() {
+    const langEl = document.getElementById("appLanguage");
+    const rateEl = document.getElementById("ttsRateRange");
+    const pitchEl = document.getElementById("ttsPitchRange");
+
+    const lang = (langEl && langEl.value) || (typeof appLang !== "undefined" ? appLang : "es-ES");
+    const parsedRate = rateEl ? parseFloat(rateEl.value) : NaN;
+    const parsedPitch = pitchEl ? parseFloat(pitchEl.value) : NaN;
+
+    const rate = Number.isFinite(parsedRate) && parsedRate > 0 ? parsedRate : 0.95;
+    const pitch = Number.isFinite(parsedPitch) && parsedPitch > 0 ? parsedPitch : 1.0;
+
+    return { lang, rate, pitch };
+  }
+
+  function runVoiceTest() {
+    const inputEl = document.getElementById("ttsTestText");
+    const text = inputEl && inputEl.value.trim()
+      ? inputEl.value.trim()
+      : "Hola, hoy vamos a practicar comunicación.";
+
+    const { lang, rate, pitch } = getSelectedVoiceConfig();
+
+    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+      setTtsTestStatus("La síntesis de voz no está disponible en este navegador o dispositivo.", true);
+      return;
+    }
+
+    try {
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = lang;
+      utterance.rate = rate;
+      utterance.pitch = pitch;
+
+      // Intenta seleccionar una voz coincidente con el idioma elegido si el navegador ya cargó voces
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      if (Array.isArray(voices) && voices.length > 0) {
+        const shortLang = lang.split("-")[0].toLowerCase();
+        const matchedVoice =
+          voices.find((v) => v.lang && v.lang.toLowerCase() === lang.toLowerCase()) ||
+          voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(shortLang));
+        if (matchedVoice) {
+          utterance.voice = matchedVoice;
+        }
+      }
+
+      utterance.onstart = () => {
+        setTtsTestStatus(`Reproduciendo prueba en ${lang} (velocidad ${rate.toFixed(2)}x, tono ${pitch.toFixed(2)})...`);
+      };
+      utterance.onend = () => {
+        setTtsTestStatus(`Prueba completada en ${lang}.`);
+      };
+      utterance.onerror = (ev) => {
+        console.error("Error en prueba TTS:", ev);
+        setTtsTestStatus("No se pudo reproducir la voz en este dispositivo. Verifica el volumen o las voces instaladas.", true);
+      };
+
+      window.speechSynthesis.speak(utterance);
+      setTtsTestStatus(`Enviando locución en ${lang}...`);
+    } catch (err) {
+      console.error("Error al iniciar speechSynthesis:", err);
+      setTtsTestStatus("Ocurrió un error al probar la voz.", true);
+    }
+  }
+
+  function handleAppLanguageChange(event) {
+    const newLang = (event && event.target && event.target.value) || "es-ES";
+
+    if (typeof appLang !== "undefined") {
+      appLang = newLang;
+    }
+
+    if (window.vozVisualConfigState && typeof window.vozVisualConfigState === "object") {
+      window.vozVisualConfigState.appLang = newLang;
+    }
+
+    if (window.vozVisualSync && typeof window.vozVisualSync.restoreFromImport === "function") {
+      window.vozVisualSync.restoreFromImport({ config: { appLang: newLang } });
+    }
+
+    if (typeof persistState === "function") {
+      persistState();
+    }
+
+    // Actualiza un texto de prueba por defecto si el usuario no escribió uno personalizado
+    const testInput = document.getElementById("ttsTestText");
+    const defaultSamples = {
+      "es-ES": "Hola, hoy vamos a practicar comunicación.",
+      "en-US": "Hello, today we are going to practice communication.",
+      "fr-FR": "Bonjour, aujourd'hui nous allons pratiquer la communication.",
+      "pt-BR": "Olá, hoje vamos praticar comunicação.",
+      "it-IT": "Ciao, oggi pratichiamo la comunicazione.",
+      "de-DE": "Hallo, heute üben wir Kommunikation."
+    };
+    if (testInput && Object.values(defaultSamples).includes(testInput.value.trim())) {
+      testInput.value = defaultSamples[newLang] || defaultSamples["es-ES"];
+    }
+
+    setTtsTestStatus(`Idioma principal actualizado a ${newLang}. Pulsa "Probar voz" para escucharlo.`);
+  }
+
+  function initVoiceAndLangControls() {
+    const testBtn = document.getElementById("ttsTestBtn");
+    if (testBtn) {
+      testBtn.addEventListener("click", runVoiceTest);
+    }
+
+    const langSelect = document.getElementById("appLanguage");
+    if (langSelect) {
+      if (typeof appLang !== "undefined" && appLang) {
+        langSelect.value = appLang;
+      }
+      langSelect.addEventListener("change", handleAppLanguageChange);
+    }
+
+    // En algunos navegadores (como Chrome/Android) las voces cargan de forma asíncrona
+    if ("speechSynthesis" in window && typeof window.speechSynthesis.addEventListener === "function") {
+      window.speechSynthesis.addEventListener("voiceschanged", () => {
+        window.speechSynthesis.getVoices();
+      });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initVoiceAndLangControls);
+  } else {
+    initVoiceAndLangControls();
+  }
+})();
   </script>
 </body>
 </html>
