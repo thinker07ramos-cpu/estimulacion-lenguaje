@@ -3684,13 +3684,19 @@ function getAllCustomExercises() {
       if (Array.isArray(data.vocabDatabase)) vocabDatabase = data.vocabDatabase;
       if (data.fonoDatabase) fonoDatabase = data.fonoDatabase;
       if (typeof renderCustomExercisesList === "function") {
-  renderCustomExercisesList();
-}
+        renderCustomExercisesList();
+      }
       if (data.semanticaDatabase) semanticaDatabase = data.semanticaDatabase;
       if (Array.isArray(data.sentence)) sentence = data.sentence;
-if (typeof renderCustomExercisesList === "function") {
-  renderCustomExercisesList();
-}
+      if (typeof renderCustomExercisesList === "function") {
+        renderCustomExercisesList();
+      }
+
+      // Paso 3B: restaura y aplica la configuración (tema, voz y accesibilidad) del respaldo JSON
+      if (window.vozVisualSync) {
+        window.vozVisualSync.restoreFromImport(data);
+      }
+
       persistState();
       alert("¡Respaldo JSON restaurado correctamente! La aplicación se actualizará.");
       window.location.reload();
