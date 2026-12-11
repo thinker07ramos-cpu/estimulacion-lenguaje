@@ -7425,6 +7425,100 @@ document.addEventListener("click", handlePictoInteraction, true);
     initVoiceAndLangControls();
   }
 })();
+  
+  /* === BOTÓN HABLAR DE LA BARRA DE FRASES CON AJUSTES DE VOZ ACTIVOS === */
+(() => {
+  function getConfiguredSpeechParams() {
+    const langEl = document.getElementById("appLanguage");
+    const rateEl = document.getElementById("ttsRateRange");
+    const pitchEl = document.getElementById("ttsPitchRange");
+
+    const lang = (langEl && langEl.value) || (typeof appLang !== "undefined" ? appLang : "es-ES");
+    const parsedRate = rateEl ? parseFloat(rateEl.value) : NaN;
+    const parsedPitch = pitchEl ? parseFloat(pitchEl.value) : NaN;
+
+    return {
+      lang,
+      rate: Number.isFinite(parsedRate) && parsedRate > 0 ? parsedRate : 0.95,
+      pitch: Number.isFinite(parsedPitch) && parsedPitch > 0 ? parsedPitch : 1.0
+    };
+  }
+
+  function getCurrentSentencePhrase() {
+    if (Array.isArray(typeof sentence !== "undefined" ? sentence : null) && sentence.length > 0) {
+      const fromArray = sentence
+        .map((item) => {
+          if (typeof item === "string") return item.trim();
+          if (item && typeof item === "object") {
+            return String(item.word || item.label || item.text || item.name || "").trim();
+          }
+          return "";
+        })
+        .filter(Boolean)
+        .join(" ")
+        .trim();
+      if (fromArray) return fromArray;
+    }
+
+    const strip = document.getElementById("sentenceStrip");
+    if (!strip) return "";
+
+    const labels = Array.from(strip.querySelectorAll(".mini-card .lbl, .mini-card"))
+      .map((el) => {
+        const lbl = el.querySelector ? el.querySelector(".lbl") : null;
+        return ((lbl ? lbl.textContent : el.textContent) || "").trim();
+      })
+      .filter((txt) => txt && !/toca las tarjetas para formar una frase/i.test(txt));
+
+    return labels.join(" ").trim();
+  }
+
+  function speakSentenceWithSettings(event) {
+    const btn = event.target && event.target.closest ? event.target.closest("#speakSentenceBtn") : null;
+    if (!btn) return;
+
+    const phrase = getCurrentSentencePhrase();
+    if (!phrase) return;
+
+    // Evita que un listener anterior hable con idioma, velocidad o tono desactualizados
+    event.preventDefault();
+    event.stopPropagation();
+    if (typeof event.stopImmediatePropagation === "function") {
+      event.stopImmediatePropagation();
+    }
+
+    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+      return;
+    }
+
+    const { lang, rate, pitch } = getConfiguredSpeechParams();
+
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(phrase);
+      utterance.lang = lang;
+      utterance.rate = rate;
+      utterance.pitch = pitch;
+
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      if (Array.isArray(voices) && voices.length > 0) {
+        const shortLang = lang.split("-")[0].toLowerCase();
+        const matchedVoice =
+          voices.find((v) => v.lang && v.lang.toLowerCase() === lang.toLowerCase()) ||
+          voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(shortLang));
+        if (matchedVoice) {
+          utterance.voice = matchedVoice;
+        }
+      }
+
+      window.speechSynthesis.speak(utterance);
+    } catch (err) {
+      console.error("Error al leer la frase con configuración de voz:", err);
+    }
+  }
+
+  document.addEventListener("click", speakSentenceWithSettings, true);
+})();
   </script>
 </body>
 </html>
