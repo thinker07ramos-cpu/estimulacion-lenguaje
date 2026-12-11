@@ -3824,49 +3824,52 @@ function saveCustomPicto() {
   }
 }
 
-    function getAllUploadedMediaItems() {
+  function getAllUploadedMediaItems() {
   const items = [];
   const pat = typeof getCurrentPatient === "function" ? getCurrentPatient() : null;
 
   if (pat && Array.isArray(pat.customPictos)) {
     pat.customPictos.forEach((p, idx) => {
-      if (p && (p.isCustom || p.imgSrc)) {
+      if (!p || typeof p !== "object") return;
+      const resolvedImg = p.imgSrc || p.image || p.src || "";
+      if (p.isCustom || resolvedImg || p.word || p.label) {
         items.push({
           origin: "comunicador",
           originLabel: "Comunicador",
           id: p.id,
           index: idx,
-          word: p.word || "Sin nombre",
+          word: p.word || p.label || "Sin nombre",
           category: typeof resolveItemCategory === "function"
             ? resolveItemCategory(p)
             : (p.category || "objetos_escuela"),
-          imgSrc: p.imgSrc || ""
+          imgSrc: resolvedImg
         });
       }
     });
   }
 
   if (Array.isArray(vocabDatabase)) {
-      vocabDatabase.forEach((v, idx) => {
-        const hasCustomImage = Boolean(
-          v && (v.isCustom === true || (typeof v.imgSrc === "string" && v.imgSrc.trim() !== ""))
-        );
-        if (hasCustomImage) {
-          items.push({
-            origin: "vocabulario",
-            originLabel: "Vocabulario",
-            id: v.id,
-            index: idx,
-            word: v.word || "Sin nombre",
-            category: v.category || "objetos_escuela",
-            imgSrc: v.imgSrc || ""
-          });
-        }
-      });
-    }
+    vocabDatabase.forEach((v, idx) => {
+      const resolvedVocabImg = v && (v.imgSrc || v.image || v.src) ? (v.imgSrc || v.image || v.src) : "";
+      const hasCustomImage = Boolean(
+        v && (v.isCustom === true || (typeof resolvedVocabImg === "string" && resolvedVocabImg.trim() !== ""))
+      );
+      if (hasCustomImage) {
+        items.push({
+          origin: "vocabulario",
+          originLabel: "Vocabulario",
+          id: v.id,
+          index: idx,
+          word: v.word || "Sin nombre",
+          category: v.category || "objetos_escuela",
+          imgSrc: resolvedVocabImg
+        });
+      }
+    });
+  }
 
   return items;
-}
+}  
 
 function renderClinicalUploadedImagesPanel() {
   const listEl = document.getElementById("clinicalUploadedImagesList");
