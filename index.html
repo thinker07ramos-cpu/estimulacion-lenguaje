@@ -6840,6 +6840,193 @@ if (webLink) {
     initAccessibilityControls();
   }
 })();
+  
+  /* === SINCRONIZACIÓN DE CONFIGURACIÓN CON STORAGE_KEY Y JSON (PASO 3) === */
+(() => {
+  const STORAGE_KEY = "vozvisual_complete_state_v1";
+
+  const DEFAULT_CONFIG = {
+    theme: "light",
+    appLang: "es-ES",
+    ttsRate: 0.95,
+    ttsPitch: 1.0,
+    autoSpeakOnTap: true,
+    pictoScale: "normal",
+    touchDebounceMs: 0,
+    sessionLock: false
+  };
+
+  function readState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { config: { ...DEFAULT_CONFIG } };
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") {
+        return { config: { ...DEFAULT_CONFIG } };
+      }
+      return {
+        ...parsed,
+        config: {
+          ...DEFAULT_CONFIG,
+          ...(parsed.config || {})
+        }
+      };
+    } catch (err) {
+      console.warn("No se pudo leer el estado de VozVisual:", err);
+      return { config: { ...DEFAULT_CONFIG } };
+    }
+  }
+
+  function writeState(nextState) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+    } catch (err) {
+      console.error("No se pudo guardar en localStorage:", err);
+    }
+  }
+
+  function collectCurrentConfigFromDOM() {
+    const prev = readState().config;
+    const themeEl = document.getElementById("themeSelectorDropdown");
+    const langEl = document.getElementById("appLanguage");
+    const rateEl = document.getElementById("ttsRateRange");
+    const pitchEl = document.getElementById("ttsPitchRange");
+    const autoTapEl = document.getElementById("autoSpeakOnTap");
+    const scaleEl = document.getElementById("pictoScaleSelect");
+    const debounceEl = document.getElementById("touchDebounceSelect");
+    const lockEl = document.getElementById("sessionLockToggle");
+
+    return {
+      theme: themeEl ? themeEl.value : prev.theme,
+      appLang: langEl ? langEl.value : prev.appLang,
+      ttsRate: rateEl ? parseFloat(rateEl.value) : prev.ttsRate,
+      ttsPitch: pitchEl ? parseFloat(pitchEl.value) : prev.ttsPitch,
+      autoSpeakOnTap: autoTapEl ? Boolean(autoTapEl.checked) : prev.autoSpeakOnTap,
+      pictoScale: scaleEl ? scaleEl.value : prev.pictoScale,
+      touchDebounceMs: debounceEl ? parseInt(debounceEl.value, 10) || 0 : prev.touchDebounceMs,
+      sessionLock: lockEl ? Boolean(lockEl.checked) : prev.sessionLock
+    };
+  }
+
+  function applyConfigToDOM(config) {
+    const cfg = { ...DEFAULT_CONFIG, ...(config || {}) };
+
+    if (typeof applyTheme === "function") {
+      applyTheme(cfg.theme);
+    } else {
+      document.body.setAttribute("data-theme", cfg.theme);
+    }
+
+    const dropdown = document.getElementById("themeSelectorDropdown");
+    if (dropdown && dropdown.value !== cfg.theme) dropdown.value = cfg.theme;
+
+    const langEl = document.getElementById("appLanguage");
+    if (langEl) langEl.value = cfg.appLang;
+    if (typeof appLang !== "undefined") appLang = cfg.appLang;
+
+    const rateEl = document.getElementById("ttsRateRange");
+    const rateLabel = document.getElementById("ttsRateLabel");
+    if (rateEl) rateEl.value = String(cfg.ttsRate);
+    if (rateLabel) rateLabel.textContent = `${Number(cfg.ttsRate).toFixed(2)}x`;
+
+    const pitchEl = document.getElementById("ttsPitchRange");
+    const pitchLabel = document.getElementById("ttsPitchLabel");
+    if (pitchEl) pitchEl.value = String(cfg.ttsPitch);
+    if (pitchLabel) pitchLabel.textContent = Number(cfg.ttsPitch).toFixed(2);
+
+    const autoTapEl = document.getElementById("autoSpeakOnTap");
+    if (autoTapEl) autoTapEl.checked = Boolean(cfg.autoSpeakOnTap);
+
+    document.body.setAttribute("data-picto-scale", cfg.pictoScale);
+    const scaleEl = document.getElementById("pictoScaleSelect");
+    if (scaleEl) scaleEl.value = cfg.pictoScale;
+
+    document.body.setAttribute("data-session-lock", String(Boolean(cfg.sessionLock)));
+    const lockEl = document.getElementById("sessionLockToggle");
+    if (lockEl) lockEl.checked = Boolean(cfg.sessionLock);
+
+    const debounceEl = document.getElementById("touchDebounceSelect");
+    if (debounceEl) debounceEl.value = String(cfg.touchDebounceMs);
+
+    window.vozVisualConfigState = cfg;
+  }
+
+  function saveConfigNow() {
+    const currentState = readState();
+    const nextConfig = collectCurrentConfigFromDOM();
+    const updatedState = {
+      ...currentState,
+      config: nextConfig
+    };
+    writeState(updatedState);
+    applyConfigToDOM(nextConfig);
+    return nextConfig;
+  }
+
+  function bindConfigSyncListeners() {
+    const ids = [
+      "themeSelectorDropdown",
+      "appLanguage",
+      "ttsRateRange",
+      "ttsPitchRange",
+      "autoSpeakOnTap",
+      "pictoScaleSelect",
+      "touchDebounceSelect",
+      "sessionLockToggle"
+    ];
+
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("change", saveConfigNow);
+    });
+
+    const headerThemeBtn = document.getElementById("themeToggleBtn");
+    if (headerThemeBtn) {
+      headerThemeBtn.addEventListener("click", () => {
+        setTimeout(saveConfigNow, 0);
+      });
+    }
+  }
+
+  window.vozVisualSync = {
+    storageKey: STORAGE_KEY,
+    getConfig: () => readState().config,
+    saveConfig: saveConfigNow,
+    attachToExport: (payload = {}) => ({
+      ...payload,
+      config: readState().config
+    }),
+    restoreFromImport: (importedData = {}) => {
+      const currentState = readState();
+      const mergedConfig = {
+        ...DEFAULT_CONFIG,
+        ...((importedData && importedData.config) || {})
+      };
+      const mergedState = {
+        ...currentState,
+        ...(importedData && typeof importedData === "object" ? importedData : {}),
+        config: mergedConfig
+      };
+      writeState(mergedState);
+      applyConfigToDOM(mergedConfig);
+      return mergedConfig;
+    }
+  };
+
+  function initConfigSync() {
+    const saved = readState();
+    applyConfigToDOM(saved.config);
+    writeState(saved);
+    bindConfigSyncListeners();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initConfigSync);
+  } else {
+    initConfigSync();
+  }
+})();
   </script>
 </body>
 </html>
