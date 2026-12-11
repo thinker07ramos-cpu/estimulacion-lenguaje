@@ -7193,6 +7193,82 @@ if (webLink) {
     initResetControls();
   }
 })();
+  
+  /* === CONEXIÓN DE ACCESIBILIDAD Y AUTO-LECTURA EN PICTOGRAMAS === */
+(() => {
+  function isAutoSpeakEnabled() {
+    const checkbox = document.getElementById("autoSpeakOnTap");
+    if (checkbox) return Boolean(checkbox.checked);
+
+    if (window.vozVisualConfigState && typeof window.vozVisualConfigState.autoSpeakOnTap === "boolean") {
+      return window.vozVisualConfigState.autoSpeakOnTap;
+    }
+    return true;
+  }
+
+  function getPictoSpeakText(cardEl) {
+    if (!cardEl) return "";
+    const explicitText = cardEl.getAttribute("data-speak") || cardEl.getAttribute("data-word") || "";
+    if (explicitText.trim()) return explicitText.trim();
+
+    const wordEl = cardEl.querySelector(".picto-word");
+    if (wordEl && wordEl.textContent) return wordEl.textContent.trim();
+
+    return (cardEl.textContent || "").trim();
+  }
+
+  function speakPictoText(text) {
+    if (!text || !("speechSynthesis" in window)) return;
+
+    const langEl = document.getElementById("appLanguage");
+    const rateEl = document.getElementById("ttsRateRange");
+    const pitchEl = document.getElementById("ttsPitchRange");
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = (langEl && langEl.value) || (typeof appLang !== "undefined" ? appLang : "es-ES");
+    utterance.rate = rateEl ? parseFloat(rateEl.value) || 0.95 : 0.95;
+    utterance.pitch = pitchEl ? parseFloat(pitchEl.value) || 1.0 : 1.0;
+
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function handlePictoInteraction(event) {
+    const card = event.target && event.target.closest ? event.target.closest(".picto-card") : null;
+    if (!card) return;
+
+    // 1. Verifica el retardo anti-toques accidentales configurado en Paso 2
+    const acc = window.vozVisualAccessibility;
+    if (acc && typeof acc.canAcceptTap === "function") {
+      const allowed = acc.canAcceptTap();
+      if (!allowed) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (typeof event.stopImmediatePropagation === "function") {
+          event.stopImmediatePropagation();
+        }
+        return;
+      }
+    }
+
+    // 2. Si el toque fue válido, aplica autoSpeakOnTap si está activado
+    if (isAutoSpeakEnabled()) {
+      const textToSpeak = getPictoSpeakText(card);
+      if (textToSpeak) {
+        // Si ya tienes una función propia de locución (por ejemplo `speakText` o `hablarTexto`),
+        // puedes llamarla aquí; de lo contrario usamos `speakPictoText`.
+        if (typeof speakText === "function") {
+          speakText(textToSpeak);
+        } else {
+          speakPictoText(textToSpeak);
+        }
+      }
+    }
+  }
+
+  // Escucha en fase de captura para filtrar toques accidentales antes de ejecutar la acción de la tarjeta
+  document.addEventListener("click", handlePictoInteraction, true);
+})();
   </script>
 </body>
 </html>
