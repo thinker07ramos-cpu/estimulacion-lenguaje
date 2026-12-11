@@ -3585,7 +3585,11 @@ function exportBackupJSON() {
       sentence
     };
 
-    const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: "application/json" });
+    const finalBackupData = window.vozVisualSync
+      ? window.vozVisualSync.attachToExport(backupData)
+      : backupData;
+
+    const blob = new Blob([JSON.stringify(finalBackupData, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     const safeName = (localAccountInfo.username || "vozvisual").replace(/[^a-z0-9_-]/gi, "_");
