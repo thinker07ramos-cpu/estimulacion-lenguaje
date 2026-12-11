@@ -6764,6 +6764,82 @@ if (webLink) {
     });
   }
 })();
+  
+  /* === ACCESIBILIDAD VISUAL Y MODO SESIÓN (PASO 2) === */
+(() => {
+  const DEFAULT_ACCESSIBILITY = {
+    pictoScale: "normal",
+    touchDebounceMs: 0,
+    sessionLock: false
+  };
+
+  let lastTapAt = 0;
+
+  function getAccessibilityPrefs() {
+    const scaleEl = document.getElementById("pictoScaleSelect");
+    const debounceEl = document.getElementById("touchDebounceSelect");
+    const lockEl = document.getElementById("sessionLockToggle");
+
+    return {
+      pictoScale: scaleEl ? scaleEl.value : DEFAULT_ACCESSIBILITY.pictoScale,
+      touchDebounceMs: debounceEl ? parseInt(debounceEl.value, 10) || 0 : DEFAULT_ACCESSIBILITY.touchDebounceMs,
+      sessionLock: lockEl ? Boolean(lockEl.checked) : DEFAULT_ACCESSIBILITY.sessionLock
+    };
+  }
+
+  function applyAccessibilityPrefs(customPrefs) {
+    const prefs = { ...DEFAULT_ACCESSIBILITY, ...(customPrefs || getAccessibilityPrefs()) };
+
+    document.body.setAttribute("data-picto-scale", prefs.pictoScale);
+    document.body.setAttribute("data-session-lock", String(prefs.sessionLock));
+
+    const scaleEl = document.getElementById("pictoScaleSelect");
+    if (scaleEl && scaleEl.value !== prefs.pictoScale) {
+      scaleEl.value = prefs.pictoScale;
+    }
+
+    const debounceEl = document.getElementById("touchDebounceSelect");
+    if (debounceEl && parseInt(debounceEl.value, 10) !== prefs.touchDebounceMs) {
+      debounceEl.value = String(prefs.touchDebounceMs);
+    }
+
+    const lockEl = document.getElementById("sessionLockToggle");
+    if (lockEl && lockEl.checked !== prefs.sessionLock) {
+      lockEl.checked = prefs.sessionLock;
+    }
+
+    window.vozVisualAccessibility = {
+      prefs,
+      canAcceptTap: () => {
+        const ms = Number(prefs.touchDebounceMs || 0);
+        if (ms <= 0) return true;
+        const now = Date.now();
+        if (now - lastTapAt < ms) return false;
+        lastTapAt = now;
+        return true;
+      }
+    };
+  }
+
+  function initAccessibilityControls() {
+    ["pictoScaleSelect", "touchDebounceSelect", "sessionLockToggle"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("change", () => {
+        applyAccessibilityPrefs();
+        if (typeof persistState === "function") persistState();
+      });
+    });
+
+    applyAccessibilityPrefs();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAccessibilityControls);
+  } else {
+    initAccessibilityControls();
+  }
+})();
   </script>
 </body>
 </html>
