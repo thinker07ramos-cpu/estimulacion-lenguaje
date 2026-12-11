@@ -7217,21 +7217,33 @@ if (webLink) {
     return (cardEl.textContent || "").trim();
   }
 
-  function speakPictoText(text) {
-    if (!text || !("speechSynthesis" in window)) return;
+  function speakPictoText(text, fromPictoTap = false) {
+  const autoTapCheckbox = document.getElementById("autoSpeakOnTap");
+  if (autoTapCheckbox && !autoTapCheckbox.checked && fromPictoTap) {
+    return;
+  }
 
-    const langEl = document.getElementById("appLanguage");
-    const rateEl = document.getElementById("ttsRateRange");
-    const pitchEl = document.getElementById("ttsPitchRange");
+  if (!text || !("speechSynthesis" in window)) return;
 
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = (langEl && langEl.value) || (typeof appLang !== "undefined" ? appLang : "es-ES");
-    utterance.rate = rateEl ? parseFloat(rateEl.value) || 0.95 : 0.95;
-    utterance.pitch = pitchEl ? parseFloat(pitchEl.value) || 1.0 : 1.0;
+  const langEl = document.getElementById("appLanguage");
+  const rateEl = document.getElementById("ttsRateRange");
+  const pitchEl = document.getElementById("ttsPitchRange");
 
+  const parsedRate = rateEl ? parseFloat(rateEl.value) : NaN;
+  const parsedPitch = pitchEl ? parseFloat(pitchEl.value) : NaN;
+
+  const utterance = new SpeechSynthesisUtterance(String(text));
+  utterance.lang = (langEl && langEl.value) || (typeof appLang !== "undefined" ? appLang : "es-ES");
+  utterance.rate = Number.isFinite(parsedRate) && parsedRate > 0 ? parsedRate : 0.95;
+  utterance.pitch = Number.isFinite(parsedPitch) && parsedPitch > 0 ? parsedPitch : 1.0;
+
+  try {
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utterance);
+  } catch (err) {
+    console.error("Error al reproducir síntesis de voz:", err);
   }
+}
 
   function handlePictoInteraction(event) {
     const card = event.target && event.target.closest ? event.target.closest(".picto-card") : null;
