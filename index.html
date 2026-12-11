@@ -1413,7 +1413,7 @@ body[data-session-lock="true"] [data-admin-only="true"] {
       </div>
     </div>
 
-     <div class="stats-card" id="vozConfigCard">
+  <div class="stats-card" id="vozConfigCard">
         <h3>🌐 Idioma de la Aplicación y Síntesis de Voz</h3>
         <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 15px;">
           Selecciona el idioma, ajusta la velocidad y el tono de voz, y prueba la locución antes de iniciar la sesión:
@@ -1463,8 +1463,27 @@ body[data-session-lock="true"] [data-admin-only="true"] {
           <p id="ttsTestStatus" role="status" aria-live="polite" style="font-size: 12.5px; color: var(--text-muted); margin: 8px 0 0 0;"></p>
         </div>
       </div>
+
+      <div class="stats-card" id="resetConfigCard">
+        <h3>🛡️ Restablecimiento Seguro y Almacenamiento Local</h3>
+        <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 15px;">
+          Restaura únicamente los parámetros de tema, voz y accesibilidad sin afectar perfiles ni registros, o limpia todos los datos locales de este dispositivo tras confirmar:
+        </p>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+          <button type="button" class="action-btn" id="cfgResetSettingsBtn" style="font-size: 14px; padding: 10px 16px; background-color: var(--primary);">
+            ↺ Restaurar ajustes predeterminados
+          </button>
+
+          <button type="button" class="action-btn btn-clear" id="cfgClearLocalDataBtn" style="font-size: 14px; padding: 10px 16px;">
+            🗑️ Limpiar datos locales
+          </button>
+        </div>
+
+        <p id="cfgResetStatus" role="status" aria-live="polite" style="font-size: 12.5px; color: var(--text-muted); margin: 10px 0 0 0;"></p>
+      </div>
     </div>
-  </div> 
+  </div>   
 
   <div id="vocabArasaacModal" style="display:none; position:fixed; inset:0; background:rgba(15, 23, 42, 0.65); z-index:9999; align-items:center; justify-content:center; padding:16px;">
   <div style="background:#ffffff; color:#1e293b; width:100%; max-width:560px; max-height:90vh; overflow-y:auto; border-radius:18px; padding:20px; box-shadow:0 20px 50px rgba(0,0,0,0.25);">
