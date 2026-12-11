@@ -1351,21 +1351,43 @@ body.top-nav-collapsed .view-section {
 
   <!-- MÓDULO 9: CONFIGURACIÓN -->
   <div class="view-section" id="view-configuracion">
-    <div style="max-width: 680px; margin: 0 auto; width: 100%;">
-      <div class="stats-card">
-        <h3>🎨 Tema Visual y Accesibilidad</h3>
-        <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 15px;">
-          Personaliza la apariencia de la interfaz según las preferencias sensoriales o de iluminación:
-        </p>
-        <div class="form-group">
-          <label>Seleccionar Tema:</label>
-          <select id="themeSelectorDropdown" onchange="applyTheme(this.value)">
-            <option value="light">☀️ Modo Claro (Estándar)</option>
-            <option value="dark">🌙 Modo Oscuro (Descanso visual)</option>
-            <option value="high-contrast">👁️ Modo Alto Contraste (Baja visión)</option>
-          </select>
-        </div>
+  <div style="max-width: 680px; margin: 0 auto; width: 100%;">
+    <div class="stats-card">
+      <h3>🎨 Tema Visual y Accesibilidad</h3>
+      <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 15px;">
+        Personaliza la apariencia de la interfaz, el tamaño visual y la respuesta táctil según las preferencias o necesidades de la sesión:
+      </p>
+      <div class="form-group">
+        <label for="themeSelectorDropdown">Seleccionar Tema:</label>
+        <select id="themeSelectorDropdown" onchange="applyTheme(this.value)">
+          <option value="light">☀️ Modo Claro (Estándar)</option>
+          <option value="dark">🌙 Modo Oscuro (Descanso visual)</option>
+          <option value="high-contrast">👁️ Modo Alto Contraste (Baja visión)</option>
+        </select>
       </div>
+      <div class="form-group">
+        <label for="pictoScaleSelect">Tamaño de pictogramas y texto:</label>
+        <select id="pictoScaleSelect">
+          <option value="normal">Normal (100%)</option>
+          <option value="large">Grande (118%)</option>
+          <option value="xlarge">Extra grande (135%)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="touchDebounceSelect">Retardo anti-toques accidentales:</label>
+        <select id="touchDebounceSelect">
+          <option value="0">0 ms (respuesta inmediata)</option>
+          <option value="300">300 ms (temblor leve)</option>
+          <option value="600">600 ms (control motriz reforzado)</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="sessionLockToggle" style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin-bottom: 0;">
+          <input type="checkbox" id="sessionLockToggle" style="width: auto; min-height: auto; margin: 0;">
+          <span>Modo sesión (ocultar controles administrativos durante la sesión)</span>
+        </label>
+      </div>
+    </div>
 
      <div class="stats-card" id="vozConfigCard">
         <h3>🌐 Idioma de la Aplicación y Síntesis de Voz</h3>
