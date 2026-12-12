@@ -72,6 +72,20 @@
     }
 
     * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    html, body {
+  overscroll-behavior-y: none;
+  touch-action: pan-y;
+}
+
+.view-section {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
+
+button, .btn, .picto-card, .fono-option, .tab-btn, .age-tab, .mod-btn {
+  touch-action: manipulation;
+}
     body { margin: 0; background-color: var(--bg-color); color: var(--text-main); display: flex; flex-direction: column; min-height: 100vh; overflow-x: hidden; transition: background-color 0.2s, color 0.2s; }
 
     /* Ajustes específicos para Alto Contraste */
