@@ -7519,10 +7519,13 @@ document.addEventListener("click", handlePictoInteraction, true);
     }
   }
 
-  document.addEventListener("click", speakSentenceWithSettings, true);
-})();
+  document.addEventListener('touchstart', (e) => {
+  if (e.touches.length > 1) {
+    e.preventDefault();
+  }
+}, { passive: false });
 
-  document.addEventListener('touchmove', (e) => {
+document.addEventListener('touchmove', (e) => {
   if (e.touches.length >= 2) {
     e.preventDefault();
   }
