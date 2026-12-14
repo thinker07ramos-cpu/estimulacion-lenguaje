@@ -1,8 +1,12 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.thinker07ramos_cpu.twa",
-        "sha256_cert_fingerprints": ["30:7B:EA:63:08:75:B3:EF:40:27:BA:E7:92:70:09:3F:C7:21:0C:76:A5:0F:FC:B7:22:41:F6:45:BC:A8:3A:FD"]
-      }
-    }]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.thinker07ramos_cpu.twa",
+      "sha256_cert_fingerprints": [
+        "30:7B:EA:63:08:75:B3:EF:40:27:BA:E7:92:70:09:3F:C7:21:0C:76:A5:0F:FC:B7:22:41:F6:45:BC:A8:3A:FD"
+      ]
+    }
+  }
+]
