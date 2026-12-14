@@ -2410,7 +2410,7 @@ function checkAgendaTimeReminders() {
       if (!agendaRemindersState.triggeredKeys.includes(triggerKey)) {
         agendaRemindersState.triggeredKeys.push(triggerKey);
         const msg = `Recordatorio: ${step.title} (${step.time})`;
-        if (typeof speak === 'function') speak(msg);
+        playAgendaReminderAudio(msg);
         showAgendaReminderBanner(msg);
       }
     }
