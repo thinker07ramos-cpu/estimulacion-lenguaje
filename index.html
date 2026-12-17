@@ -7618,5 +7618,43 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 });
 </script>
+
+<script>
+(function reforzarControlTactilImpulsivo() {
+  let ultimoToqueMs = 0;
+  const VENTANA_RAFAGA_MS = 400;
+
+  document.addEventListener('touchstart', function (e) {
+    if (e.touches && e.touches.length > 1) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  document.addEventListener('touchmove', function (e) {
+    if (e.touches && e.touches.length > 1) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  document.addEventListener('touchend', function (e) {
+    if (e.touches && e.touches.length > 1) {
+      e.preventDefault();
+      return;
+    }
+
+    const ahora = Date.now();
+    if (ahora - ultimoToqueMs <= VENTANA_RAFAGA_MS) {
+      e.preventDefault();
+    }
+    ultimoToqueMs = ahora;
+  }, { passive: false });
+
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (nombreEvento) {
+    document.addEventListener(nombreEvento, function (e) {
+      e.preventDefault();
+    }, { passive: false });
+  });
+})();
+</script>
 </body>
 </html>
