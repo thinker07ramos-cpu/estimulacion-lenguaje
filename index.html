@@ -7543,5 +7543,19 @@ document.addEventListener('touchcancel', (e) => {
   }
 }, { passive: false });  
  </script>
+
+<script>
+(function bloquearDobleToque() {
+  let ultimoToque = 0;
+
+  document.addEventListener('touchend', function (e) {
+    const ahora = Date.now();
+    if (ahora - ultimoToque <= 300) {
+      e.preventDefault();
+    }
+    ultimoToque = ahora;
+  }, { passive: false });
+})();
+</script>
 </body>
 </html>
