@@ -7561,10 +7561,32 @@ document.addEventListener('touchcancel', (e) => {
 
 <script>
 function restablecerEncuadre() {
-  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  window.scrollTo(0, 0);
   document.documentElement.scrollTop = 0;
   document.body.scrollTop = 0;
+
+  document.querySelectorAll('.view-section.active').forEach(function (sec) {
+    sec.scrollTop = 0;
+    sec.scrollLeft = 0;
+  });
+
+  const metaViewport = document.querySelector('meta[name="viewport"]');
+  if (metaViewport) {
+    const originalContent = metaViewport.getAttribute('content');
+    metaViewport.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+    setTimeout(function () {
+      metaViewport.setAttribute('content', originalContent || 'width=device-width, initial-scale=1.0');
+      window.scrollTo(0, 0);
+    }, 50);
+  }
 }
+
+document.addEventListener('DOMContentLoaded', function () {
+  const btn = document.getElementById('btn-reset-vista');
+  if (btn) {
+    btn.addEventListener('click', restablecerEncuadre);
+  }
+});
 </script>
 </body>
 </html>
