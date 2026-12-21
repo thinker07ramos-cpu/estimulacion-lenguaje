@@ -7912,5 +7912,130 @@ document.addEventListener('touchcancel', (e) => {
   }, true);
 })();
 </script>
+
+  <script>
+(function vozVisualSemanticaConsistenciaVisual() {
+  var FALLBACK_EMOJI_BY_WORD = {
+    "chaqueta": "🧥",
+    "abrigo": "🧥",
+    "almohada": "🛏️",
+    "helado": "🍧",
+    "paraguas": "☂️",
+    "reloj": "⏰",
+    "libro": "📚",
+    "tijeras": "✂️",
+    "manzana": "🍎",
+    "zapato": "👞",
+    "zapatos": "👞",
+    "cepillo": "🪥",
+    "vaso": "🥛",
+    "cuchara": "🥄"
+  };
+
+  function normalizeWord(txt) {
+    return (txt || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z\s]/g, " ")
+      .trim();
+  }
+
+  function repairOptionImages(container) {
+    if (!container) return;
+    container.querySelectorAll("button").forEach(function (btn) {
+      var imgs = btn.querySelectorAll("img");
+      var hasBrokenImg = false;
+
+      imgs.forEach(function (img) {
+        if (!img.dataset.vvBoundError) {
+          img.dataset.vvBoundError = "1";
+          img.addEventListener("error", function () {
+            applyFallbackToButton(btn, img);
+          });
+        }
+        if (img.complete && img.naturalWidth === 0) {
+          hasBrokenImg = true;
+          applyFallbackToButton(btn, img);
+        }
+      });
+
+      // Si no hay <img> o quedó un fallback genérico (🧠 / ↗ / 🔗), intenta restaurar por palabra
+      var currentText = btn.textContent || "";
+      if (!imgs.length || hasBrokenImg || /[🧠↗🔗]/.test(currentText)) {
+        var key = normalizeWord(currentText);
+        var mapped = FALLBACK_EMOJI_BY_WORD[key];
+        if (mapped && currentText.indexOf(mapped) === -1) {
+          var cleanLabel = currentText.replace(/[🧠↗🔗]/g, "").trim();
+          if (cleanLabel) {
+            btn.dataset.vvRepaired = "1";
+          }
+        }
+      }
+    });
+  }
+
+  function applyFallbackToButton(btn, brokenImg) {
+    var label = normalizeWord(btn.textContent);
+    var emoji = FALLBACK_EMOJI_BY_WORD[label] || "🖼️";
+    var span = document.createElement("span");
+    span.className = "vv-fallback-emoji";
+    span.textContent = emoji;
+    span.style.marginLeft = "6px";
+    if (brokenImg && brokenImg.parentNode) {
+      brokenImg.replaceWith(span);
+    }
+  }
+
+  function syncSemanticaView() {
+    var view = document.getElementById("view-semantica");
+    var card = document.getElementById("semModeAsociacion");
+    var targetEl = document.getElementById("semanticaTargetEmoji");
+    var optionsEl = document.getElementById("semanticaOptions");
+
+    if (targetEl) {
+      var active = Boolean(
+        view && card &&
+        view.classList.contains("active") &&
+        window.getComputedStyle(card).display !== "none"
+      );
+      targetEl.style.display = active ? "none" : "";
+      targetEl.setAttribute("aria-hidden", active ? "true" : "false");
+    }
+
+    repairOptionImages(optionsEl);
+  }
+
+  if (typeof MutationObserver !== "undefined") {
+    var obs = new MutationObserver(function () {
+      setTimeout(syncSemanticaView, 50);
+    });
+    ["view-semantica", "semModeAsociacion", "semanticaOptions", "semanticaTargetEmoji"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) {
+        obs.observe(el, {
+          attributes: true,
+          attributeFilter: ["class", "style"],
+          childList: true,
+          characterData: true,
+          subtree: true
+        });
+      }
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.closest && e.target.closest("[data-module], [data-smode], [data-sage]")) {
+      setTimeout(syncSemanticaView, 80);
+    }
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncSemanticaView);
+  } else {
+    syncSemanticaView();
+  }
+})();
+</script>
 </body>
 </html>
