@@ -7875,5 +7875,42 @@ document.addEventListener('touchcancel', (e) => {
   }
 })();
 </script>
+
+<script>
+(function vozVisualAgeSyncNewAttempt() {
+  function getModuleState(moduleKey) {
+    if (typeof exerciseSessionState === "undefined" || !exerciseSessionState) return null;
+    return exerciseSessionState[moduleKey] || null;
+  }
+
+  function hasAttemptProgress(st) {
+    if (!st) return false;
+    return Boolean(st.active || st.expired || (st.correct + st.errors) > 0);
+  }
+
+  function handleAgeTabSwitch(btn, moduleKey) {
+    if (!btn || btn.classList.contains("active")) return;
+    var st = getModuleState(moduleKey);
+    if (!st || typeof startOrResetAttempt !== "function") return;
+
+    setTimeout(function () {
+      if (hasAttemptProgress(st)) {
+        startOrResetAttempt(moduleKey);
+      }
+    }, 60);
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target && e.target.closest ? e.target.closest("[data-fage], [data-sage]") : null;
+    if (!target) return;
+
+    if (target.matches("[data-fage]")) {
+      handleAgeTabSwitch(target, "fonologia");
+    } else if (target.matches("[data-sage]")) {
+      handleAgeTabSwitch(target, "semantica");
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
