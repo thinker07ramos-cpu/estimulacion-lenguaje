@@ -8146,62 +8146,120 @@ document.addEventListener('touchcancel', (e) => {
 </script> 
 
 <script>
-(function vozVisualCleanSemanticaBrainBadge() {
-  var running = false;
+(function vozVisualForceCustomPictoSemantica() {
+  var STORAGE_KEY = "vozvisual_complete_state_v1";
+  var busy = false;
+  var timer = null;
 
-  function cleanBrainNodes(root) {
-    if (!root || running) return;
-    running = true;
+  function norm(s) {
+    return (s || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function collectCustomItems() {
+    var out = [];
     try {
-      // 1. En el Panel Clínico: quitar el 🧠 duplicado junto al título/respuesta de ejercicios
-      var list = document.getElementById("customExercisesList");
-      if (list) {
-        list.querySelectorAll("span, small, em, i, b, strong").forEach(function (el) {
-          if (el.children.length === 0 && el.textContent.trim() === "🧠") {
-            el.remove();
-          }
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return out;
+      var st = JSON.parse(raw);
+      if (Array.isArray(st.customExercises)) out = out.concat(st.customExercises);
+      if (Array.isArray(st.patients)) {
+        st.patients.forEach(function (p) {
+          if (p && Array.isArray(p.customExercises)) out = out.concat(p.customExercises);
         });
       }
+    } catch (_) {}
+    return out;
+  }
 
-      // 2. En Semántica: si el botón/tarjeta ya tiene <img> o pictograma propio, ocultar 🧠 suelto
-      ["semanticaOptions", "agruparOptionsGrid"].forEach(function (id) {
-        var box = document.getElementById(id);
-        if (!box) return;
-        box.querySelectorAll("button").forEach(function (btn) {
-          var hasImg = Boolean(btn.querySelector("img"));
-          btn.querySelectorAll("span, small, em, i").forEach(function (el) {
-            var t = (el.textContent || "").trim();
-            if (t === "🧠" && (hasImg || btn.dataset.hasCustomPicto === "1")) {
-              el.style.display = "none";
+  function replaceBrainInElement(el, fallbackImgSrc, fallbackEmoji) {
+    if (!el) return;
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+    var nodes = [];
+    var n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue && n.nodeValue.indexOf("🧠") !== -1) nodes.push(n);
+    }
+    nodes.forEach(function (txtNode) {
+      if (fallbackImgSrc) {
+        var img = document.createElement("img");
+        img.src = fallbackImgSrc;
+        img.alt = "";
+        img.style.width = "26px";
+        img.style.height = "26px";
+        img.style.objectFit = "contain";
+        img.style.verticalAlign = "middle";
+        img.style.margin = "0 4px";
+        var parts = txtNode.nodeValue.split("🧠");
+        var frag = document.createDocumentFragment();
+        parts.forEach(function (part, idx) {
+          if (part) frag.appendChild(document.createTextNode(part));
+          if (idx < parts.length - 1) frag.appendChild(img.cloneNode(true));
+        });
+        txtNode.parentNode.replaceChild(frag, txtNode);
+      } else {
+        txtNode.nodeValue = txtNode.nodeValue.replace(/🧠/g, fallbackEmoji || "🖼️");
+      }
+    });
+  }
+
+  function runFix() {
+    if (busy) return;
+    busy = true;
+    try {
+      var items = collectCustomItems();
+      var map = {};
+      items.forEach(function (ex) {
+        var key = norm(ex.correct || ex.answer || ex.prompt || "");
+        if (key) map[key] = ex;
+      });
+
+      ["customExercisesList", "semanticaOptions", "agruparOptionsGrid"].forEach(function (id) {
+        var container = document.getElementById(id);
+        if (!container) return;
+        container.querySelectorAll("button, .vv-history-row, > div").forEach(function (card) {
+          if (!card.textContent || card.textContent.indexOf("🧠") === -1) return;
+          var cardNorm = norm(card.textContent);
+          var matched = null;
+          Object.keys(map).some(function (k) {
+            if (cardNorm.indexOf(k) !== -1) {
+              matched = map[k];
+              return true;
             }
+            return false;
           });
+          var imgSrc = matched && (matched.imageData || matched.imageSrc || matched.img || matched.pictoUrl || "");
+          var emoji = (matched && matched.emoji && matched.emoji !== "🧠") ? matched.emoji : "🖼️";
+          replaceBrainInElement(card, imgSrc, emoji);
         });
       });
     } finally {
-      running = false;
+      busy = false;
     }
   }
 
-  var debouncedClean = (function () {
-    var t = null;
-    return function () {
-      clearTimeout(t);
-      t = setTimeout(function () { cleanBrainNodes(document); }, 80);
-    };
-  })();
+  function scheduleFix() {
+    clearTimeout(timer);
+    timer = setTimeout(runFix, 120);
+  }
 
   if (typeof MutationObserver !== "undefined") {
-    var obs = new MutationObserver(debouncedClean);
+    var obs = new MutationObserver(scheduleFix);
     ["customExercisesList", "semanticaOptions", "agruparOptionsGrid", "view-terapeuta", "view-semantica"].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) obs.observe(el, { childList: true, subtree: true });
     });
   }
 
+  document.addEventListener("click", scheduleFix);
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () { cleanBrainNodes(document); });
+    document.addEventListener("DOMContentLoaded", runFix);
   } else {
-    cleanBrainNodes(document);
+    runFix();
   }
 })();
 </script>
