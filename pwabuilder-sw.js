@@ -1,4 +1,4 @@
-const CACHE_NAME = "vozvisual-cache-v1";
+const CACHE_NAME = "vozvisual-cache-v479";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
