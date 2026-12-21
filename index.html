@@ -8144,5 +8144,66 @@ document.addEventListener('touchcancel', (e) => {
   }
 })();
 </script> 
+
+<script>
+(function vozVisualCleanSemanticaBrainBadge() {
+  var running = false;
+
+  function cleanBrainNodes(root) {
+    if (!root || running) return;
+    running = true;
+    try {
+      // 1. En el Panel Clínico: quitar el 🧠 duplicado junto al título/respuesta de ejercicios
+      var list = document.getElementById("customExercisesList");
+      if (list) {
+        list.querySelectorAll("span, small, em, i, b, strong").forEach(function (el) {
+          if (el.children.length === 0 && el.textContent.trim() === "🧠") {
+            el.remove();
+          }
+        });
+      }
+
+      // 2. En Semántica: si el botón/tarjeta ya tiene <img> o pictograma propio, ocultar 🧠 suelto
+      ["semanticaOptions", "agruparOptionsGrid"].forEach(function (id) {
+        var box = document.getElementById(id);
+        if (!box) return;
+        box.querySelectorAll("button").forEach(function (btn) {
+          var hasImg = Boolean(btn.querySelector("img"));
+          btn.querySelectorAll("span, small, em, i").forEach(function (el) {
+            var t = (el.textContent || "").trim();
+            if (t === "🧠" && (hasImg || btn.dataset.hasCustomPicto === "1")) {
+              el.style.display = "none";
+            }
+          });
+        });
+      });
+    } finally {
+      running = false;
+    }
+  }
+
+  var debouncedClean = (function () {
+    var t = null;
+    return function () {
+      clearTimeout(t);
+      t = setTimeout(function () { cleanBrainNodes(document); }, 80);
+    };
+  })();
+
+  if (typeof MutationObserver !== "undefined") {
+    var obs = new MutationObserver(debouncedClean);
+    ["customExercisesList", "semanticaOptions", "agruparOptionsGrid", "view-terapeuta", "view-semantica"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) obs.observe(el, { childList: true, subtree: true });
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { cleanBrainNodes(document); });
+  } else {
+    cleanBrainNodes(document);
+  }
+})();
+</script>
 </body>
 </html>
