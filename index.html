@@ -7645,6 +7645,160 @@ document.addEventListener('touchcancel', (e) => {
     }, { passive: false });
   });
 })();
+
+<script>
+(() => {
+  const STORAGE_KEY = "vozvisual_mejoras_sesiones_v1";
+  const COOLDOWN_MS = 300;
+  let lastTapAt = 0;
+
+  const AGE_CONFIG = {
+    "3-6": { maxHints: 3, connectors: ["quiero", "más"], mode: "fonologia_base" },
+    "7-9": { maxHints: 2, connectors: ["yo", "quiero", "ver", "con"], mode: "semantica_frases" },
+    "10-12": { maxHints: 1, connectors: ["necesito", "porque", "pero", "ayuda"], mode: "pragmatica" }
+  };
+
+  const state = {
+    ageBand: "3-6",
+    attempts: 0,
+    hits: 0,
+    startedAt: Date.now(),
+    phrase: [],
+    currentItem: {
+      id: "manzana",
+      label: "Manzana",
+      hints: [
+        "Categoría: es una fruta.",
+        "Función: se come para merendar.",
+        "Rasgo visual: suele ser roja o verde y redonda."
+      ]
+    }
+  };
+
+  function loadSessions() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    } catch {
+      return [];
+    }
+  }
+
+  function saveSessionRecord(extra = {}) {
+    const sessions = loadSessions();
+    const record = {
+      timestamp: new Date().toISOString(),
+      ageBand: state.ageBand,
+      mode: AGE_CONFIG[state.ageBand].mode,
+      hits: state.hits,
+      attempts: state.attempts,
+      durationSec: Math.round((Date.now() - state.startedAt) / 1000),
+      ...extra
+    };
+    sessions.push(record);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions.slice(-200)));
+  }
+
+  function showGraduatedHint() {
+    const box = document.getElementById("vv-hint-box");
+    const cfg = AGE_CONFIG[state.ageBand];
+    const hintIndex = Math.min(state.attempts - 1, cfg.maxHints - 1, state.currentItem.hints.length - 1);
+    if (box && hintIndex >= 0) {
+      box.hidden = false;
+      box.textContent = `Pista graduada: ${state.currentItem.hints[hintIndex]}`;
+    }
+  }
+
+  function speakText(text, rate = 1) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "es-419";
+    utter.rate = rate;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function renderPhraseBar() {
+    const bar = document.getElementById("vv-phrase-bar");
+    if (!bar) return;
+    const cfg = AGE_CONFIG[state.ageBand];
+    const fraseTxt = state.phrase.length ? state.phrase.join(" ") : "(sin selección aún)";
+    bar.textContent = `Conectores (${state.ageBand}): ${cfg.connectors.join(" · ")} | Frase: ${fraseTxt}`;
+  }
+
+  function handlePictoTap(btn, item) {
+    const now = Date.now();
+    if (now - lastTapAt < COOLDOWN_MS) return;
+    lastTapAt = now;
+
+    if (btn) {
+      btn.classList.add("is-cooling");
+      setTimeout(() => btn.classList.remove("is-cooling"), COOLDOWN_MS);
+    }
+
+    state.attempts += 1;
+    const isHit = item && item.id === state.currentItem.id;
+
+    if (isHit) {
+      state.hits += 1;
+      state.phrase.push(item.label);
+      speakText(item.label, 0.95);
+      const box = document.getElementById("vv-hint-box");
+      if (box) box.hidden = true;
+    } else {
+      showGraduatedHint();
+    }
+
+    renderPhraseBar();
+    saveSessionRecord();
+  }
+
+  function bindEvents() {
+    const ageSelect = document.getElementById("vv-age-band");
+    const repeatBtn = document.getElementById("vv-repeat-slow");
+    const exportBtn = document.getElementById("vv-export-json");
+    const saveObsBtn = document.getElementById("vv-save-obs");
+
+    ageSelect?.addEventListener("change", (e) => {
+      state.ageBand = e.target.value;
+      renderPhraseBar();
+    });
+
+    repeatBtn?.addEventListener("click", () => {
+      const text = state.phrase.at(-1) || state.currentItem.label;
+      speakText(text, 0.68);
+    });
+
+    exportBtn?.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(loadSessions(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `vozvisual-sesiones-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    saveObsBtn?.addEventListener("click", () => {
+      const input = document.getElementById("vv-obs-input");
+      const note = input?.value.trim();
+      if (!note) return;
+      saveSessionRecord({ note });
+      input.value = "";
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      bindEvents();
+      renderPhraseBar();
+    });
+  } else {
+    bindEvents();
+    renderPhraseBar();
+  }
+
+  window.VozVisualMejoras = { handlePictoTap, state, loadSessions };
+})();
 </script>
 </body>
 </html>
