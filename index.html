@@ -7735,9 +7735,9 @@ document.addEventListener('touchcancel', (e) => {
 </script>
 
 <script>
-(function vozVisualSonidoInicialSinRedundancia() {
+(function vozVisualSonidoInicialConConsignaCustom() {
   var lastAge = "";
-  var lastItemSig = "";
+  var lastSig = "";
   var debounceTimer = null;
 
   function isSonidoVisible() {
@@ -7754,16 +7754,31 @@ document.addEventListener('touchcancel', (e) => {
     return activeBtn ? activeBtn.getAttribute("data-fage") : "3-6";
   }
 
+  function getTitleText() {
+    var el = document.getElementById("fonoTitle");
+    return el ? el.textContent.trim() : "";
+  }
+
   function getItemSig() {
     var emojiEl = document.getElementById("fonoTargetEmoji");
     var optsEl = document.getElementById("fonoOptions");
+    var title = getTitleText();
     var emoji = emojiEl ? emojiEl.textContent.trim() : "";
     var opts = optsEl
       ? Array.prototype.map.call(optsEl.querySelectorAll("button"), function (b) {
           return b.textContent.trim();
         }).join("|")
       : "";
-    return emoji + "::" + opts;
+    return title + "::" + emoji + "::" + opts;
+  }
+
+  function isDefaultFonoTitle(title) {
+    var norm = title.toLowerCase().replace(/\s+/g, " ").trim();
+    return norm === "1. sonido inicial" || norm === "sonido inicial";
+  }
+
+  function cleanEmojiForSpeech(text) {
+    return text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "").replace(/\s+/g, " ").trim();
   }
 
   function speakText(text) {
@@ -7790,12 +7805,13 @@ document.addEventListener('touchcancel', (e) => {
     if (!sig) return;
 
     var ageChanged = age !== lastAge;
-    var itemChanged = sig !== lastItemSig;
+    var itemChanged = sig !== lastSig;
     if (!ageChanged && !itemChanged) return;
 
     lastAge = age;
-    lastItemSig = sig;
+    lastSig = sig;
 
+    var title = getTitleText();
     var promptByAge = {
       "3-6": "Observa la imagen y elige la opción correcta.",
       "7-9": "Identifica el sonido inicial del estímulo en pantalla.",
@@ -7807,7 +7823,11 @@ document.addEventListener('touchcancel', (e) => {
       parts.push("Tramo de " + age.replace("-", " a ") + " años.");
     }
     if (itemChanged) {
-      parts.push(promptByAge[age] || "Discrimina el sonido inicial con precisión.");
+      if (!isDefaultFonoTitle(title)) {
+        parts.push(cleanEmojiForSpeech(title) || title);
+      } else {
+        parts.push(promptByAge[age] || "Discrimina el sonido inicial con precisión.");
+      }
     }
 
     speakText(parts.join(" "));
@@ -7833,7 +7853,7 @@ document.addEventListener('touchcancel', (e) => {
     var observer = new MutationObserver(function () {
       scheduleSync(false);
     });
-    ["fonoTargetEmoji", "fonoOptions", "fonoModeSonido", "view-fonologia"].forEach(function (id) {
+    ["fonoTitle", "fonoTargetEmoji", "fonoOptions", "fonoModeSonido", "view-fonologia"].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) {
         observer.observe(el, {
