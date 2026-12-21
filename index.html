@@ -8037,5 +8037,112 @@ document.addEventListener('touchcancel', (e) => {
   }
 })();
 </script>
+
+ <script>
+(function vozVisualFixCustomExerciseIcons() {
+  var STORAGE_KEY = "vozvisual_complete_state_v1";
+
+  function norm(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function readCustomExercises() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      var list = [];
+      if (Array.isArray(parsed.customExercises)) list = list.concat(parsed.customExercises);
+      if (Array.isArray(parsed.patients)) {
+        parsed.patients.forEach(function (p) {
+          if (p && Array.isArray(p.customExercises)) list = list.concat(p.customExercises);
+        });
+      }
+      return list;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function applyVisualToNode(node, ex) {
+    if (!node || !ex) return;
+    var imgSrc = ex.imageData || ex.imageSrc || ex.img || "";
+    var emoji = (ex.emoji || ex.symbol || "").trim();
+
+    if (imgSrc && (imgSrc.indexOf("data:image/") === 0 || imgSrc.indexOf("http") === 0)) {
+      var img = node.querySelector("img.vv-custom-ex-img");
+      if (!img) {
+        img = document.createElement("img");
+        img.className = "vv-custom-ex-img";
+        img.style.width = "34px";
+        img.style.height = "34px";
+        img.style.objectFit = "contain";
+        img.style.marginLeft = "8px";
+        img.style.verticalAlign = "middle";
+        node.appendChild(img);
+      }
+      img.src = imgSrc;
+      node.innerHTML = node.innerHTML.replace(/🧠/g, "");
+      if (!node.contains(img)) node.appendChild(img);
+      return;
+    }
+
+    if (emoji && emoji !== "🧠") {
+      node.innerHTML = node.innerHTML.replace(/🧠/g, emoji);
+    }
+  }
+
+  function syncCustomIcons() {
+    var exercises = readCustomExercises();
+    if (!exercises.length) return;
+
+    var byAnswer = {};
+    exercises.forEach(function (ex) {
+      var key = norm(ex.correct || ex.answer || ex.prompt || "");
+      if (key) byAnswer[key] = ex;
+    });
+
+    ["semanticaOptions", "fonoOptions", "unirOptionsGrid", "customExercisesList"].forEach(function (id) {
+      var container = document.getElementById(id);
+      if (!container) return;
+      container.querySelectorAll("button, .vv-history-row, div").forEach(function (el) {
+        if (el.children.length > 3) return;
+        var txt = norm(el.textContent);
+        if (!txt) return;
+        Object.keys(byAnswer).forEach(function (ansKey) {
+          if (ansKey && txt.indexOf(ansKey) !== -1 && (el.textContent.indexOf("🧠") !== -1 || id === "customExercisesList")) {
+            applyVisualToNode(el, byAnswer[ansKey]);
+          }
+        });
+      });
+    });
+  }
+
+  if (typeof MutationObserver !== "undefined") {
+    var obs = new MutationObserver(function () {
+      setTimeout(syncCustomIcons, 80);
+    });
+    ["customExercisesList", "semanticaOptions", "fonoOptions", "view-terapeuta"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) obs.observe(el, { childList: true, subtree: true });
+    });
+  }
+
+  document.addEventListener("click", function () {
+    setTimeout(syncCustomIcons, 120);
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncCustomIcons);
+  } else {
+    syncCustomIcons();
+  }
+})();
+</script> 
 </body>
 </html>
