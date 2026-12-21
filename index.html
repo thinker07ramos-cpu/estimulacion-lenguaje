@@ -581,6 +581,35 @@ body[data-picto-scale="large"] .picto-word {
 body[data-picto-scale="xlarge"] .picto-word {
   font-size: 21px;
 }
+  
+.vv-exercise-stage {
+  touch-action: manipulation;
+  overscroll-behavior: contain;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.vv-picto-btn {
+  min-height: 88px;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.vv-picto-btn.is-cooling {
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.vv-hint-banner {
+  border-left: 4px solid var(--primary);
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--strip-bg);
+  color: var(--text-main);
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
   </style>
   
   <!-- Librería jsPDF para exportar reportes clínicos en PDF -->
