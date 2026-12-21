@@ -7735,86 +7735,108 @@ document.addEventListener('touchcancel', (e) => {
 </script>
 
 <script>
-(function vozVisualFonoAllAgesHook() {
-  var lastKey = "";
-  var timerId = null;
+(function vozVisualSonidoInicialSync() {
+  var lastSignature = "";
+  var debounceTimer = null;
 
-  function syncFonoAgeWithPatient() {
-    var fonoCard = document.getElementById("fonoModeSonido");
-    if (!fonoCard) return;
-    var activeAge = window.currentFonoAgeGroup;
-    if (!activeAge && typeof window.getCurrentPatient === "function") {
-      var pat = window.getCurrentPatient();
-      activeAge = pat && pat.ageGroup;
-    }
-    if (!activeAge) return;
-    var btn = fonoCard.querySelector('[data-fage="' + activeAge + '"]');
-    if (btn && !btn.classList.contains("active")) {
-      btn.click();
-    }
-  }
-
-  function getSonidoPrompt() {
+  function isSonidoVisible() {
+    var view = document.getElementById("view-fonologia");
     var card = document.getElementById("fonoModeSonido");
-    if (!card || window.getComputedStyle(card).display === "none") return "";
-    var activeAgeBtn = card.querySelector("[data-fage].active");
-    var age = activeAgeBtn ? activeAgeBtn.getAttribute("data-fage") : "3-6";
-    var titleEl = document.getElementById("fonoTitle");
-    var title = titleEl ? titleEl.textContent.trim() : "";
-    if (!title) return "";
-    return age + "|" + title;
+    if (!view || !card) return false;
+    if (!view.classList.contains("active")) return false;
+    return window.getComputedStyle(card).display !== "none";
   }
 
-  function speakSonido(key) {
+  function getAgeBand() {
+    var card = document.getElementById("fonoModeSonido");
+    var activeBtn = card ? card.querySelector("[data-fage].active") : null;
+    return activeBtn ? activeBtn.getAttribute("data-fage") : "3-6";
+  }
+
+  function getItemSignature() {
+    var emojiEl = document.getElementById("fonoTargetEmoji");
+    var optsEl = document.getElementById("fonoOptions");
+    var titleEl = document.getElementById("fonoTitle");
+    var emoji = emojiEl ? emojiEl.textContent.trim() : "";
+    var title = titleEl ? titleEl.textContent.trim() : "";
+    var opts = optsEl
+      ? Array.prototype.map.call(optsEl.querySelectorAll("button"), function (b) {
+          return b.textContent.trim();
+        }).join("|")
+      : "";
+    return getAgeBand() + "::" + title + "::" + emoji + "::" + opts;
+  }
+
+  function buildSpokenPrompt(ageBand, emoji) {
+    var map = {
+      "3-6": "Sonido inicial. Observa la imagen y elige la opción correcta.",
+      "7-9": "Tramo de 7 a 9 años. Identifica el sonido inicial del estímulo en pantalla.",
+      "10-12": "Tramo de 10 a 12 años. Discrimina el sonido inicial con precisión."
+    };
+    return map[ageBand] || "Sonido inicial.";
+  }
+
+  function speakPrompt(signature) {
     var cb = document.getElementById("autoSpeakOnTap");
     if (cb && !cb.checked) return;
-    var parts = key.split("|");
-    var age = parts[0];
-    var title = parts.slice(1).join("|");
-    var phrase = age === "10-12"
-      ? "Tramo 10 a 12 años. " + title
-      : title;
+
+    var parts = signature.split("::");
+    var ageBand = parts[0] || "3-6";
+    var emoji = parts[2] || "";
+    var text = buildSpokenPrompt(ageBand, emoji);
 
     if (typeof window.speak === "function") {
-      window.speak(phrase);
-    } else if ("speechSynthesis" in window) {
+      window.speak(text);
+      return;
+    }
+    if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(phrase);
-      u.lang = (document.getElementById("appLanguage") && document.getElementById("appLanguage").value) || "es-ES";
-      window.speechSynthesis.speak(u);
+      var utter = new SpeechSynthesisUtterance(text);
+      utter.lang = (document.getElementById("appLanguage") && document.getElementById("appLanguage").value) || "es-ES";
+      window.speechSynthesis.speak(utter);
     }
   }
 
-  function scheduleSonidoCheck() {
-    if (timerId) clearTimeout(timerId);
-    timerId = setTimeout(function () {
-      var view = document.getElementById("view-fonologia");
-      if (!view || !view.classList.contains("active")) return;
-      var key = getSonidoPrompt();
-      if (!key || key === lastKey) return;
-      lastKey = key;
-      speakSonido(key);
-    }, 280);
+  function scheduleSync(force) {
+    if (debounceTimer) clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(function () {
+      if (!isSonidoVisible()) return;
+      var sig = getItemSignature();
+      if (!sig || (!force && sig === lastSignature)) return;
+      lastSignature = sig;
+      speakPrompt(sig);
+    }, 320);
   }
 
   document.addEventListener("click", function (e) {
-    var target = e.target && e.target.closest ? e.target.closest("[data-module='fonologia'], [data-fmode='sonido'], [data-fage]") : null;
+    var target = e.target && e.target.closest
+      ? e.target.closest("[data-module='fonologia'], [data-fmode='sonido'], [data-fage], #fonoOptions button")
+      : null;
     if (!target) return;
-    if (target.matches("[data-module='fonologia']")) {
-      setTimeout(syncFonoAgeWithPatient, 60);
+    if (target.matches("[data-fage]")) {
+      lastSignature = "";
     }
-    setTimeout(scheduleSonidoCheck, 120);
+    setTimeout(function () { scheduleSync(false); }, 140);
   });
 
-  var titleNode = document.getElementById("fonoTitle");
-  if (titleNode && typeof MutationObserver !== "undefined") {
-    new MutationObserver(scheduleSonidoCheck).observe(titleNode, {
-      childList: true,
-      characterData: true,
-      subtree: true
+  if (typeof MutationObserver !== "undefined") {
+    var observer = new MutationObserver(function () {
+      scheduleSync(false);
+    });
+    ["fonoTargetEmoji", "fonoOptions", "fonoModeSonido", "view-fonologia"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) {
+        observer.observe(el, {
+          childList: true,
+          characterData: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ["class", "style"]
+        });
+      }
     });
   }
 })();
-</script>  
+</script>
 </body>
 </html>
