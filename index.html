@@ -7624,5 +7624,114 @@ document.addEventListener('touchcancel', (e) => {
   });
 })();
 </script>
+
+ <script>
+(function vozVisualAutoConsigna() {
+  var DEBOUNCE_MS = 300;
+  var lastSignature = "";
+  var timerId = null;
+
+  function isAutoSpeakEnabled() {
+    var cb = document.getElementById("autoSpeakOnTap");
+    return cb ? Boolean(cb.checked) : true;
+  }
+
+  function isModuleVisible(id) {
+    var el = document.getElementById(id);
+    if (!el) return false;
+    return el.classList.contains("active") && window.getComputedStyle(el).display !== "none";
+  }
+
+  function getActivePromptText() {
+    if (isModuleVisible("view-fonologia")) {
+      var unirCard = document.getElementById("fonoModeUnir");
+      if (unirCard && window.getComputedStyle(unirCard).display !== "none") {
+        var wordEl = document.getElementById("unirTargetWord");
+        return wordEl ? wordEl.textContent.trim() : "";
+      }
+      var titleEl = document.getElementById("fonoTitle");
+      return titleEl ? titleEl.textContent.trim() : "";
+    }
+
+    if (isModuleVisible("view-semantica")) {
+      var agruparCard = document.getElementById("semModeAgrupar");
+      if (agruparCard && window.getComputedStyle(agruparCard).display !== "none") {
+        var ruleEl = document.getElementById("agruparReglaText");
+        return ruleEl ? ruleEl.textContent.trim() : "";
+      }
+      var promptEl = document.getElementById("semanticaPrompt");
+      return promptEl ? promptEl.textContent.trim() : "";
+    }
+
+    return "";
+  }
+
+  function speakPrompt(text) {
+    if (!text || !isAutoSpeakEnabled()) return;
+    if (typeof window.speak === "function") {
+      window.speak(text);
+      return;
+    }
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    var utter = new SpeechSynthesisUtterance(text);
+    var langSelect = document.getElementById("appLanguage");
+    var rateRange = document.getElementById("ttsRateRange");
+    var pitchRange = document.getElementById("ttsPitchRange");
+    utter.lang = (langSelect && langSelect.value) || "es-ES";
+    utter.rate = rateRange ? parseFloat(rateRange.value) || 0.95 : 0.95;
+    utter.pitch = pitchRange ? parseFloat(pitchRange.value) || 1 : 1;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function scheduleCheck() {
+    if (timerId) clearTimeout(timerId);
+    timerId = setTimeout(function () {
+      var activeView = isModuleVisible("view-fonologia")
+        ? "fono"
+        : (isModuleVisible("view-semantica") ? "sem" : "");
+      if (!activeView) return;
+
+      var text = getActivePromptText();
+      var signature = activeView + "::" + text;
+      if (!text || signature === lastSignature) return;
+
+      lastSignature = signature;
+      speakPrompt(text);
+    }, DEBOUNCE_MS);
+  }
+
+  function initObserver() {
+    var targets = [
+      "view-fonologia",
+      "view-semantica",
+      "fonoTitle",
+      "unirTargetWord",
+      "semanticaPrompt",
+      "agruparReglaText"
+    ];
+
+    var observer = new MutationObserver(scheduleCheck);
+    targets.forEach(function (id) {
+      var node = document.getElementById(id);
+      if (node) {
+        observer.observe(node, {
+          attributes: true,
+          attributeFilter: ["class", "style"],
+          childList: true,
+          characterData: true,
+          subtree: true
+        });
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initObserver);
+  } else {
+    initObserver();
+  }
+})();
+</script> 
 </body>
 </html>
