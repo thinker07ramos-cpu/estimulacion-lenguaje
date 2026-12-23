@@ -6327,7 +6327,19 @@ function initSemanticaGame() {
 
   const chosen = candidatos[Math.floor(Math.random() * candidatos.length)] || listaEjercicios[0];
 
- const hasCustomImage = Boolean(chosen.image || chosen.isImage);
+  const rawImgSrc =
+    chosen.image ||
+    chosen.img ||
+    chosen.pic ||
+    chosen.photo ||
+    chosen.imageUrl ||
+    chosen.dataUrl ||
+    chosen.media?.image ||
+    chosen.media?.url ||
+    "";
+  const resolvedImgSrc = typeof rawImgSrc === "string" ? rawImgSrc.trim() : "";
+  const hasCustomImage = Boolean(chosen.isImage || resolvedImgSrc);
+
   const fallbackEmoji = typeof extractEmojiFromText === "function"
     ? extractEmojiFromText(chosen.targetCorrect || chosen.prompt, "🧠")
     : "🧠";
@@ -6352,10 +6364,12 @@ function initSemanticaGame() {
 
   curSem = {
     ...chosen,
+    image: resolvedImgSrc || chosen.image || "",
     prompt: cleanPrompt,
     emoji: resolvedEmoji,
     targetCorrect: resolvedTargetCorrect
   };
+  window.curSem = curSem;
   window.lastSemItem = curSem;
 
   renderSemanticaRound(listaEjercicios, curSem);
