@@ -6421,6 +6421,17 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
     return url;
   };
 
+  const crearSvgRespaldo = (texto) => {
+    const limpio = String(texto || "🧠")
+      .replace(/[<>&"]/g, "")
+      .slice(0, 6);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+      <rect width="120" height="120" rx="18" fill="#eef2ff"/>
+      <text x="60" y="74" text-anchor="middle" font-size="48" font-family="sans-serif">${limpio}</text>
+    </svg>`;
+    return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+  };
+
   const buscarRespaldoLocalStorage = (clave) => {
     if (!clave) return "";
     try {
@@ -6440,7 +6451,20 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
     return "";
   };
 
-  if (emojiEl) {
+  const hostImg =
+    emojiEl ||
+    (() => {
+      if (!promptEl || !promptEl.parentElement) return null;
+      let d = document.getElementById("semanticaForcedImg");
+      if (!d) {
+        d = document.createElement("div");
+        d.id = "semanticaForcedImg";
+        promptEl.insertAdjacentElement("afterend", d);
+      }
+      return d;
+    })();
+
+  if (hostImg) {
     const claveNombre = String(correctaRaw || consigna || "")
       .replace(emojiRegex, "")
       .trim()
@@ -6459,74 +6483,59 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
 
     const imgDomCoincidente = claveNombre
       ? [...document.querySelectorAll("img")].find((im) => {
-          if (im.id === "semanticaImgActiva") return false;
+          if (im.dataset?.semImg === "1") return false;
           if (!im.complete || im.naturalWidth <= 0) return false;
           const texto = `${im.alt || ""} ${im.title || ""} ${im.dataset?.name || ""}`.toLowerCase();
           return texto.includes(claveNombre);
         })
       : null;
 
+    const svgFallback = crearSvgRespaldo(visual || correctaRaw || consigna);
+
     const fuentes = [
       normalizarUrlImagen(customImgSrc),
       imgDomCoincidente ? normalizarUrlImagen(imgDomCoincidente.currentSrc || imgDomCoincidente.src) : "",
       normalizarUrlImagen(buscarRespaldoLocalStorage(claveNombre)),
+      svgFallback,
     ].filter((u, idx, arr) => u && arr.indexOf(u) === idx);
 
     const safeAlt = String(correctaRaw || consigna || "Pictograma").replace(/"/g, "&quot;");
-    const fallbackText = String(visual || "🧠");
-
-    const mostrarFallback = () => {
-      emojiEl.style.setProperty("display", "flex", "important");
-      emojiEl.style.setProperty("visibility", "visible", "important");
-      emojiEl.style.alignItems = "center";
-      emojiEl.style.justifyContent = "center";
-      emojiEl.style.minHeight = "104px";
-      emojiEl.style.fontSize = "70px";
-      emojiEl.textContent = fallbackText;
-    };
 
     const intentarFuente = (idx) => {
-      if (idx >= fuentes.length) {
-        mostrarFallback();
-        return;
-      }
-
-      const srcActual = fuentes[idx];
+      const srcActual = fuentes[idx] || svgFallback;
       const img = document.createElement("img");
-      img.id = "semanticaImgActiva";
       img.src = srcActual;
       img.alt = safeAlt;
       img.dataset.semImg = "1";
       img.style.cssText =
         "width:104px;height:104px;min-width:104px;min-height:104px;object-fit:contain;border-radius:12px;display:block;background:#fff;";
 
-      img.addEventListener(
-        "error",
-        () => {
-          console.warn("[renderSemanticaRound] Falló carga de imagen:", srcActual.slice(0, 90));
-          intentarFuente(idx + 1);
-        },
-        { once: true }
-      );
-
-      if (emojiEl.parentElement && getComputedStyle(emojiEl.parentElement).display === "none") {
-        emojiEl.parentElement.style.setProperty("display", "block", "important");
+      if (srcActual !== svgFallback) {
+        img.addEventListener(
+          "error",
+          () => {
+            console.warn("[renderSemanticaRound] Falló carga de imagen:", srcActual.slice(0, 90));
+            intentarFuente(idx + 1);
+          },
+          { once: true }
+        );
       }
 
-      emojiEl.style.setProperty("display", "flex", "important");
-      emojiEl.style.setProperty("visibility", "visible", "important");
-      emojiEl.style.alignItems = "center";
-      emojiEl.style.justifyContent = "center";
-      emojiEl.style.minHeight = "112px";
-      emojiEl.style.fontSize = "0";
-      emojiEl.replaceChildren(img);
+      if (hostImg.parentElement && getComputedStyle(hostImg.parentElement).display === "none") {
+        hostImg.parentElement.style.setProperty("display", "block", "important");
+      }
+
+      hostImg.style.setProperty("display", "flex", "important");
+      hostImg.style.setProperty("visibility", "visible", "important");
+      hostImg.style.opacity = "1";
+      hostImg.style.alignItems = "center";
+      hostImg.style.justifyContent = "center";
+      hostImg.style.minHeight = "112px";
+      hostImg.style.fontSize = "0";
+      hostImg.replaceChildren(img);
     };
 
-    if (fuentes.length > 0) {
-      intentarFuente(0);
-    } else {
-      mostrarFallback();
-    }
+    intentarFuente(0);
   }
 
   if (feedbackEl) {
