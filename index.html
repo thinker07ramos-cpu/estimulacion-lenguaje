@@ -6411,41 +6411,48 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
   if (promptEl) promptEl.innerText = consigna;
 
 if (emojiEl) {
-    const customImgSrc =
-      itemActual.image ||
-      itemActual.img ||
-      itemActual.pic ||
-      itemActual.photo ||
-      itemActual.imageUrl ||
-      itemActual.dataUrl ||
-      itemActual.media?.image ||
-      itemActual.media?.url ||
-      "";
+  const customImgSrc =
+    itemActual.image ||
+    itemActual.img ||
+    itemActual.pic ||
+    itemActual.photo ||
+    itemActual.imageUrl ||
+    itemActual.dataUrl ||
+    itemActual.media?.image ||
+    itemActual.media?.url ||
+    "";
 
-    if (typeof customImgSrc === "string" && customImgSrc.trim()) {
-      const cleanSrc = customImgSrc.trim();
-      const safeAlt = String(correctaRaw || consigna || "Pictograma").replace(/"/g, "&quot;");
-      const fallbackText = String(visual || "🧠").replace(/'/g, "");
+  const cleanSrc = typeof customImgSrc === "string" ? customImgSrc.trim() : "";
 
-      emojiEl.style.display = "flex";
-      emojiEl.style.alignItems = "center";
-      emojiEl.style.justifyContent = "center";
-      emojiEl.style.minHeight = "104px";
+  if (cleanSrc) {
+    const safeAlt = String(correctaRaw || consigna || "Pictograma").replace(/"/g, "&quot;");
+    const fallbackText = String(visual || "🧠");
 
-      emojiEl.innerHTML = `<img src="${cleanSrc}" alt="${safeAlt}" style="width: 96px; height: 96px; min-width: 96px; min-height: 96px; object-fit: contain; border-radius: 12px; display: block; background: #fff;" data-sem-img="1">`;
+    emojiEl.style.setProperty("display", "flex", "important");
+    emojiEl.style.setProperty("visibility", "visible", "important");
+    emojiEl.style.alignItems = "center";
+    emojiEl.style.justifyContent = "center";
+    emojiEl.style.minHeight = "104px";
+    emojiEl.style.fontSize = "0";
 
-      const imgNode = emojiEl.querySelector("img");
-      if (imgNode) {
-        imgNode.addEventListener("error", () => {
-          console.warn("[renderSemanticaRound] Falló carga de imagen:", cleanSrc.slice(0, 80));
-          emojiEl.innerText = fallbackText;
-        }, { once: true });
-      }
-    } else {
-      emojiEl.style.display = "";
-      emojiEl.innerText = visual;
-    }
+    const img = document.createElement("img");
+    img.src = cleanSrc;
+    img.alt = safeAlt;
+    img.dataset.semImg = "1";
+    img.style.cssText = "width:96px;height:96px;min-width:96px;min-height:96px;object-fit:contain;border-radius:12px;display:block;background:#fff;";
+    img.addEventListener("error", () => {
+      emojiEl.style.fontSize = "70px";
+      emojiEl.textContent = fallbackText;
+    }, { once: true });
+
+    emojiEl.replaceChildren(img);
+  } else {
+    emojiEl.style.removeProperty("display");
+    emojiEl.style.removeProperty("visibility");
+    emojiEl.style.fontSize = "70px";
+    emojiEl.textContent = visual;
   }
+}
 
   if (feedbackEl) {
     feedbackEl.innerText = "";
