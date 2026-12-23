@@ -2187,6 +2187,32 @@ function filterItemsByCategory(items, selectedCategory) {
   { attribute: "tamaño", value: "Pequeño", target: { name: "Caracol", emoji: "🐌" }, distractors: [{ name: "Elefante", emoji: "🐘" }, { name: "Avión", emoji: "✈️" }, { name: "Castillo", emoji: "🏰" }] }
     ];
 
+   let agruparDeck = [];
+let agruparLastKey = "";
+
+function nextAgruparItem() {
+  if (!Array.isArray(agruparDatabase) || agruparDatabase.length === 0) return null;
+
+  if (agruparDeck.length === 0) {
+    agruparDeck = agruparDatabase.map((_, i) => i).sort(() => Math.random() - 0.5);
+  }
+
+  let idx = agruparDeck.pop();
+  let item = agruparDatabase[idx];
+  let key = `${item.attribute}|${item.value}|${item.target?.name || ""}`;
+
+  if (agruparDeck.length > 0 && key === agruparLastKey) {
+    const alt = agruparDeck.pop();
+    agruparDeck.unshift(idx);
+    idx = alt;
+    item = agruparDatabase[idx];
+    key = `${item.attribute}|${item.value}|${item.target?.name || ""}`;
+  }
+
+  agruparLastKey = key;
+  return item;
+}
+    
     let fonoDatabase = {
   "3-6": [
     { word: "Avión", emoji: "✈️" },
