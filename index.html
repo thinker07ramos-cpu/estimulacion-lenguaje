@@ -6410,7 +6410,7 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
 
   if (promptEl) promptEl.innerText = consigna;
 
-  if (emojiEl) {
+if (emojiEl) {
     const customImgSrc =
       itemActual.image ||
       itemActual.img ||
@@ -6426,7 +6426,14 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
       const cleanSrc = customImgSrc.trim();
       const safeAlt = String(correctaRaw || consigna || "Pictograma").replace(/"/g, "&quot;");
       const fallbackText = String(visual || "🧠").replace(/'/g, "");
-      emojiEl.innerHTML = `<img src="${cleanSrc}" alt="${safeAlt}" style="width: 96px; height: 96px; object-fit: contain; border-radius: 12px; display: inline-block;" data-sem-img="1">`;
+
+      emojiEl.style.display = "flex";
+      emojiEl.style.alignItems = "center";
+      emojiEl.style.justifyContent = "center";
+      emojiEl.style.minHeight = "104px";
+
+      emojiEl.innerHTML = `<img src="${cleanSrc}" alt="${safeAlt}" style="width: 96px; height: 96px; min-width: 96px; min-height: 96px; object-fit: contain; border-radius: 12px; display: block; background: #fff;" data-sem-img="1">`;
+
       const imgNode = emojiEl.querySelector("img");
       if (imgNode) {
         imgNode.addEventListener("error", () => {
@@ -6435,6 +6442,7 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
         }, { once: true });
       }
     } else {
+      emojiEl.style.display = "";
       emojiEl.innerText = visual;
     }
   }
