@@ -6408,11 +6408,29 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
   if (promptEl) promptEl.innerText = consigna;
 
   if (emojiEl) {
-    const customImgSrc = itemActual.image || itemActual.img || itemActual.pic || "";
+    const customImgSrc =
+      itemActual.image ||
+      itemActual.img ||
+      itemActual.pic ||
+      itemActual.photo ||
+      itemActual.imageUrl ||
+      itemActual.dataUrl ||
+      itemActual.media?.image ||
+      itemActual.media?.url ||
+      "";
+
     if (typeof customImgSrc === "string" && customImgSrc.trim()) {
+      const cleanSrc = customImgSrc.trim();
       const safeAlt = String(correctaRaw || consigna || "Pictograma").replace(/"/g, "&quot;");
       const fallbackText = String(visual || "🧠").replace(/'/g, "");
-      emojiEl.innerHTML = `<img src="${customImgSrc.trim()}" alt="${safeAlt}" style="width: 96px; height: 96px; object-fit: contain; border-radius: 12px; display: inline-block;" onerror="this.outerHTML='${fallbackText}'">`;
+      emojiEl.innerHTML = `<img src="${cleanSrc}" alt="${safeAlt}" style="width: 96px; height: 96px; object-fit: contain; border-radius: 12px; display: inline-block;" data-sem-img="1">`;
+      const imgNode = emojiEl.querySelector("img");
+      if (imgNode) {
+        imgNode.addEventListener("error", () => {
+          console.warn("[renderSemanticaRound] Falló carga de imagen:", cleanSrc.slice(0, 80));
+          emojiEl.innerText = fallbackText;
+        }, { once: true });
+      }
     } else {
       emojiEl.innerText = visual;
     }
