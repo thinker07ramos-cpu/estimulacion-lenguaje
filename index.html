@@ -6305,19 +6305,29 @@ function initSemanticaGame() {
     window.semanticaNextRoundTimer = null;
   }
 
-  const db =
-    typeof semanticaDatabase === "object" && semanticaDatabase
-      ? semanticaDatabase
-      : {};
+  const db = typeof semanticaDatabase === "object" && semanticaDatabase ? semanticaDatabase : {};
   const ageKey =
-    typeof currentSemanticaAgeGroup === "string" &&
-    Array.isArray(db[currentSemanticaAgeGroup])
+    typeof currentSemanticaAgeGroup === "string" && Array.isArray(db[currentSemanticaAgeGroup])
       ? currentSemanticaAgeGroup
-      : Array.isArray(db["3-6"])
-        ? "3-6"
-        : Object.keys(db)[0];
+      : Array.isArray(db["3-6"]) ? "3-6" : Object.keys(db)[0];
 
-  const listaEjercicios = ageKey && Array.isArray(db[ageKey]) ? db[ageKey] : [];
+  const baseList = ageKey && Array.isArray(db[ageKey]) ? db[ageKey] : [];
+
+  // Lee extras si existen en el estado guardado, sin romper si no hay nada
+  let extraList = [];
+  try {
+    const appState = JSON.parse(localStorage.getItem("vozvisual_app_state_v1") || "{}");
+    const fullState = JSON.parse(localStorage.getItem("vozvisual_complete_state_v1") || "{}");
+    const fromApp = Array.isArray(appState.customExercises)
+      ? appState.customExercises.filter(e => !e.mode || e.mode === "semantica")
+      : [];
+    const fromFull = Array.isArray(fullState.semanticaDatabase?.[ageKey])
+      ? fullState.semanticaDatabase[ageKey].filter(e => e.image || e.isImage)
+      : [];
+    extraList = [...fromApp, ...fromFull];
+  } catch (_) {}
+
+  const listaEjercicios = [...baseList, ...extraList];
   if (!listaEjercicios.length) return;
 
   const candidatos =
@@ -6326,48 +6336,19 @@ function initSemanticaGame() {
       : listaEjercicios;
 
   const chosen = candidatos[Math.floor(Math.random() * candidatos.length)] || listaEjercicios[0];
-
-  const rawImgSrc =
-    chosen.image ||
-    chosen.img ||
-    chosen.pic ||
-    chosen.photo ||
-    chosen.imageUrl ||
-    chosen.dataUrl ||
-    chosen.media?.image ||
-    chosen.media?.url ||
-    "";
-  const resolvedImgSrc = typeof rawImgSrc === "string" ? rawImgSrc.trim() : "";
-  const hasCustomImage = Boolean(chosen.isImage || resolvedImgSrc);
-
-  const fallbackEmoji = typeof extractEmojiFromText === "function"
-    ? extractEmojiFromText(chosen.targetCorrect || chosen.prompt, "🧠")
-    : "🧠";
-  const resolvedEmoji = hasCustomImage
-    ? (chosen.emoji || null)
-    : (chosen.emoji || fallbackEmoji);
+  const imgSrc = chosen.image || chosen.img || chosen.pic || chosen.photo || "";
+  const hasCustomImage = Boolean(chosen.isImage || imgSrc);
 
   const cleanPrompt = typeof stripEmojiFromText === "function"
     ? (stripEmojiFromText(chosen.prompt) || chosen.prompt)
     : chosen.prompt;
 
-  const rawTarget = String(chosen.targetCorrect || "").trim();
-  const hasEmojiInTarget = typeof extractEmojiFromText === "function"
-    ? Boolean(rawTarget.match(/[\p{Extended_Pictographic}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u))
-    : false;
-
-  const resolvedTargetCorrect = hasCustomImage
-    ? (rawTarget || cleanPrompt)
-    : (rawTarget
-        ? (hasEmojiInTarget ? rawTarget : `${rawTarget} ${resolvedEmoji || ""}`.trim())
-        : (resolvedEmoji || ""));
-
   curSem = {
     ...chosen,
-    image: resolvedImgSrc || chosen.image || "",
+    image: imgSrc,
     prompt: cleanPrompt,
-    emoji: resolvedEmoji,
-    targetCorrect: resolvedTargetCorrect
+    emoji: hasCustomImage ? (chosen.emoji || null) : (chosen.emoji || "🧠"),
+    targetCorrect: chosen.targetCorrect || cleanPrompt
   };
   window.curSem = curSem;
   window.lastSemItem = curSem;
