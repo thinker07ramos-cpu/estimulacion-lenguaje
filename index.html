@@ -6410,49 +6410,124 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
 
   if (promptEl) promptEl.innerText = consigna;
 
-if (emojiEl) {
-  const customImgSrc =
-    itemActual.image ||
-    itemActual.img ||
-    itemActual.pic ||
-    itemActual.photo ||
-    itemActual.imageUrl ||
-    itemActual.dataUrl ||
-    itemActual.media?.image ||
-    itemActual.media?.url ||
-    "";
+  const normalizarUrlImagen = (raw) => {
+    if (typeof raw !== "string") return "";
+    let url = raw.trim();
+    if (!url) return "";
+    if (url.startsWith("data:image/") || url.startsWith("blob:")) return url;
+    if (url.startsWith("ctograms/")) url = "https://static.arasaac.org/pi" + url;
+    if (url.startsWith("pictograms/")) url = "https://static.arasaac.org/" + url;
+    if (url.startsWith("//")) url = "https:" + url;
+    return url;
+  };
 
-  const cleanSrc = typeof customImgSrc === "string" ? customImgSrc.trim() : "";
+  const buscarRespaldoLocalStorage = (clave) => {
+    if (!clave) return "";
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || "";
+        if (!/custom|img|pic|photo|sem|voz|arasaac|exerc/i.test(k)) continue;
+        const raw = localStorage.getItem(k);
+        if (!raw || raw.length > 1500000) continue;
+        if (raw.includes(clave)) {
+          const matchData = raw.match(/data:image\/[a-zA-Z0-9+.-]+;base64,[A-Za-z0-9+/=]+/);
+          if (matchData) return matchData[0];
+          const matchUrl = raw.match(/https?:\/\/[^\s"'<>]+?\.(?:png|jpe?g|webp|gif)/i);
+          if (matchUrl && !matchUrl[0].includes("25187_500.png")) return matchUrl[0];
+        }
+      }
+    } catch (_) {}
+    return "";
+  };
 
-  if (cleanSrc) {
+  if (emojiEl) {
+    const claveNombre = String(correctaRaw || consigna || "")
+      .replace(emojiRegex, "")
+      .trim()
+      .toLowerCase();
+
+    const customImgSrc =
+      itemActual.image ||
+      itemActual.img ||
+      itemActual.pic ||
+      itemActual.photo ||
+      itemActual.imageUrl ||
+      itemActual.dataUrl ||
+      itemActual.media?.image ||
+      itemActual.media?.url ||
+      "";
+
+    const imgDomCoincidente = claveNombre
+      ? [...document.querySelectorAll("img")].find((im) => {
+          if (im.id === "semanticaImgActiva") return false;
+          if (!im.complete || im.naturalWidth <= 0) return false;
+          const texto = `${im.alt || ""} ${im.title || ""} ${im.dataset?.name || ""}`.toLowerCase();
+          return texto.includes(claveNombre);
+        })
+      : null;
+
+    const fuentes = [
+      normalizarUrlImagen(customImgSrc),
+      imgDomCoincidente ? normalizarUrlImagen(imgDomCoincidente.currentSrc || imgDomCoincidente.src) : "",
+      normalizarUrlImagen(buscarRespaldoLocalStorage(claveNombre)),
+    ].filter((u, idx, arr) => u && arr.indexOf(u) === idx);
+
     const safeAlt = String(correctaRaw || consigna || "Pictograma").replace(/"/g, "&quot;");
     const fallbackText = String(visual || "🧠");
 
-    emojiEl.style.setProperty("display", "flex", "important");
-    emojiEl.style.setProperty("visibility", "visible", "important");
-    emojiEl.style.alignItems = "center";
-    emojiEl.style.justifyContent = "center";
-    emojiEl.style.minHeight = "104px";
-    emojiEl.style.fontSize = "0";
-
-    const img = document.createElement("img");
-    img.src = cleanSrc;
-    img.alt = safeAlt;
-    img.dataset.semImg = "1";
-    img.style.cssText = "width:96px;height:96px;min-width:96px;min-height:96px;object-fit:contain;border-radius:12px;display:block;background:#fff;";
-    img.addEventListener("error", () => {
+    const mostrarFallback = () => {
+      emojiEl.style.setProperty("display", "flex", "important");
+      emojiEl.style.setProperty("visibility", "visible", "important");
+      emojiEl.style.alignItems = "center";
+      emojiEl.style.justifyContent = "center";
+      emojiEl.style.minHeight = "104px";
       emojiEl.style.fontSize = "70px";
       emojiEl.textContent = fallbackText;
-    }, { once: true });
+    };
 
-    emojiEl.replaceChildren(img);
-  } else {
-    emojiEl.style.removeProperty("display");
-    emojiEl.style.removeProperty("visibility");
-    emojiEl.style.fontSize = "70px";
-    emojiEl.textContent = visual;
+    const intentarFuente = (idx) => {
+      if (idx >= fuentes.length) {
+        mostrarFallback();
+        return;
+      }
+
+      const srcActual = fuentes[idx];
+      const img = document.createElement("img");
+      img.id = "semanticaImgActiva";
+      img.src = srcActual;
+      img.alt = safeAlt;
+      img.dataset.semImg = "1";
+      img.style.cssText =
+        "width:104px;height:104px;min-width:104px;min-height:104px;object-fit:contain;border-radius:12px;display:block;background:#fff;";
+
+      img.addEventListener(
+        "error",
+        () => {
+          console.warn("[renderSemanticaRound] Falló carga de imagen:", srcActual.slice(0, 90));
+          intentarFuente(idx + 1);
+        },
+        { once: true }
+      );
+
+      if (emojiEl.parentElement && getComputedStyle(emojiEl.parentElement).display === "none") {
+        emojiEl.parentElement.style.setProperty("display", "block", "important");
+      }
+
+      emojiEl.style.setProperty("display", "flex", "important");
+      emojiEl.style.setProperty("visibility", "visible", "important");
+      emojiEl.style.alignItems = "center";
+      emojiEl.style.justifyContent = "center";
+      emojiEl.style.minHeight = "112px";
+      emojiEl.style.fontSize = "0";
+      emojiEl.replaceChildren(img);
+    };
+
+    if (fuentes.length > 0) {
+      intentarFuente(0);
+    } else {
+      mostrarFallback();
+    }
   }
-}
 
   if (feedbackEl) {
     feedbackEl.innerText = "";
