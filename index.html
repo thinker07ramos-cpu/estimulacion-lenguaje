@@ -5388,10 +5388,11 @@ function performGoogleSearchForNewExercise() {
     semanticaDatabase[age].push({
       id: Date.now(),
       prompt: cleanPrompt,
-      emoji: detectedEmoji,
+      customPrompt: rawPrompt,
+      emoji: savedImage ? null : detectedEmoji,
       image: savedImage || null,
       isImage: Boolean(savedImage),
-      targetCorrect: formattedCorrect,
+      targetCorrect: savedImage ? cleanWord : formattedCorrect,
       distractors: defaultDistractors,
       spoken: cleanPrompt,
       acceptedAnswers: acceptedList,
