@@ -6451,92 +6451,94 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
     return "";
   };
 
-  const hostImg =
-    emojiEl ||
-    (() => {
-      if (!promptEl || !promptEl.parentElement) return null;
-      let d = document.getElementById("semanticaForcedImg");
-      if (!d) {
-        d = document.createElement("div");
-        d.id = "semanticaForcedImg";
-        promptEl.insertAdjacentElement("afterend", d);
-      }
-      return d;
-    })();
+  const claveNombre = String(correctaRaw || consigna || "")
+    .replace(emojiRegex, "")
+    .trim()
+    .toLowerCase();
 
-  if (hostImg) {
-    const claveNombre = String(correctaRaw || consigna || "")
-      .replace(emojiRegex, "")
-      .trim()
-      .toLowerCase();
+  const customImgSrc =
+    itemActual.image ||
+    itemActual.img ||
+    itemActual.pic ||
+    itemActual.photo ||
+    itemActual.imageUrl ||
+    itemActual.dataUrl ||
+    itemActual.media?.image ||
+    itemActual.media?.url ||
+    "";
 
-    const customImgSrc =
-      itemActual.image ||
-      itemActual.img ||
-      itemActual.pic ||
-      itemActual.photo ||
-      itemActual.imageUrl ||
-      itemActual.dataUrl ||
-      itemActual.media?.image ||
-      itemActual.media?.url ||
-      "";
+  const imgDomCoincidente = claveNombre
+    ? [...document.querySelectorAll("img")].find((im) => {
+        if (im.dataset?.semImg === "1") return false;
+        if (!im.complete || im.naturalWidth <= 0) return false;
+        const texto = `${im.alt || ""} ${im.title || ""} ${im.dataset?.name || ""}`.toLowerCase();
+        return texto.includes(claveNombre);
+      })
+    : null;
 
-    const imgDomCoincidente = claveNombre
-      ? [...document.querySelectorAll("img")].find((im) => {
-          if (im.dataset?.semImg === "1") return false;
-          if (!im.complete || im.naturalWidth <= 0) return false;
-          const texto = `${im.alt || ""} ${im.title || ""} ${im.dataset?.name || ""}`.toLowerCase();
-          return texto.includes(claveNombre);
-        })
-      : null;
+  const svgFallback = crearSvgRespaldo(visual || correctaRaw || consigna);
+  const fuentes = [
+    normalizarUrlImagen(customImgSrc),
+    imgDomCoincidente ? normalizarUrlImagen(imgDomCoincidente.currentSrc || imgDomCoincidente.src) : "",
+    normalizarUrlImagen(buscarRespaldoLocalStorage(claveNombre)),
+    svgFallback,
+  ].filter((u, idx, arr) => u && arr.indexOf(u) === idx);
 
-    const svgFallback = crearSvgRespaldo(visual || correctaRaw || consigna);
+  const safeAlt = String(correctaRaw || consigna || "Pictograma").replace(/"/g, "&quot;");
 
-    const fuentes = [
-      normalizarUrlImagen(customImgSrc),
-      imgDomCoincidente ? normalizarUrlImagen(imgDomCoincidente.currentSrc || imgDomCoincidente.src) : "",
-      normalizarUrlImagen(buscarRespaldoLocalStorage(claveNombre)),
-      svgFallback,
-    ].filter((u, idx, arr) => u && arr.indexOf(u) === idx);
-
-    const safeAlt = String(correctaRaw || consigna || "Pictograma").replace(/"/g, "&quot;");
-
-    const intentarFuente = (idx) => {
-      const srcActual = fuentes[idx] || svgFallback;
-      const img = document.createElement("img");
-      img.src = srcActual;
-      img.alt = safeAlt;
-      img.dataset.semImg = "1";
-      img.style.cssText =
-        "width:104px;height:104px;min-width:104px;min-height:104px;object-fit:contain;border-radius:12px;display:block;background:#fff;";
-
-      if (srcActual !== svgFallback) {
-        img.addEventListener(
-          "error",
-          () => {
-            console.warn("[renderSemanticaRound] Falló carga de imagen:", srcActual.slice(0, 90));
-            intentarFuente(idx + 1);
-          },
-          { once: true }
-        );
-      }
-
-      if (hostImg.parentElement && getComputedStyle(hostImg.parentElement).display === "none") {
-        hostImg.parentElement.style.setProperty("display", "block", "important");
-      }
-
-      hostImg.style.setProperty("display", "flex", "important");
-      hostImg.style.setProperty("visibility", "visible", "important");
-      hostImg.style.opacity = "1";
-      hostImg.style.alignItems = "center";
-      hostImg.style.justifyContent = "center";
-      hostImg.style.minHeight = "112px";
-      hostImg.style.fontSize = "0";
-      hostImg.replaceChildren(img);
-    };
-
-    intentarFuente(0);
+  // Contenedor pegado al recuadro de opciones (arriba o al lado)
+  let boxJuntoOpciones = null;
+  if (grid && grid.parentElement) {
+    boxJuntoOpciones = document.getElementById("semanticaGridImg");
+    if (!boxJuntoOpciones) {
+      boxJuntoOpciones = document.createElement("div");
+      boxJuntoOpciones.id = "semanticaGridImg";
+      grid.parentElement.insertBefore(boxJuntoOpciones, grid);
+    }
+    boxJuntoOpciones.style.cssText =
+      "display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 12px;padding:8px 12px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0;max-width:340px;visibility:visible;opacity:1;";
   }
+
+  const montarFuente = (idx) => {
+    const srcActual = fuentes[idx] || svgFallback;
+    const img = document.createElement("img");
+    img.src = srcActual;
+    img.alt = safeAlt;
+    img.dataset.semImg = "1";
+    img.style.cssText =
+      "width:104px;height:104px;min-width:104px;min-height:104px;object-fit:contain;border-radius:12px;display:block;background:#fff;";
+
+    if (srcActual !== svgFallback) {
+      img.addEventListener(
+        "error",
+        () => {
+          console.warn("[renderSemanticaRound] Falló carga de imagen:", srcActual.slice(0, 90));
+          montarFuente(idx + 1);
+        },
+        { once: true }
+      );
+    }
+
+    if (boxJuntoOpciones) {
+      boxJuntoOpciones.replaceChildren(img);
+    }
+
+    if (emojiEl) {
+      if (emojiEl.parentElement && getComputedStyle(emojiEl.parentElement).display === "none") {
+        emojiEl.parentElement.style.setProperty("display", "block", "important");
+      }
+      emojiEl.style.setProperty("display", "flex", "important");
+      emojiEl.style.setProperty("visibility", "visible", "important");
+      emojiEl.style.opacity = "1";
+      emojiEl.style.alignItems = "center";
+      emojiEl.style.justifyContent = "center";
+      emojiEl.style.minHeight = "112px";
+      emojiEl.style.fontSize = "0";
+      emojiEl.replaceChildren(img.cloneNode(true));
+    }
+  };
+
+  montarFuente(0);
 
   if (feedbackEl) {
     feedbackEl.innerText = "";
