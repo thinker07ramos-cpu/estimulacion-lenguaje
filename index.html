@@ -8419,7 +8419,7 @@ document.addEventListener('touchcancel', (e) => {
   });
 }
   
- function syncCustomIcons() {
+function syncCustomIcons() {
   var exercises = readCustomExercises();
   if (!exercises.length) return;
 
@@ -8431,6 +8431,11 @@ document.addEventListener('touchcancel', (e) => {
     });
   });
 
+  var promptImg = document.querySelector(
+    "#semanticaPromptWrap img, #semanticaImage, .semantica-prompt img, #semModeAsociacion img"
+  );
+  var promptSrc = promptImg ? promptImg.src : "";
+
   ["semanticaOptions", "fonoOptions", "unirOptionsGrid", "customExercisesList"].forEach(function (id) {
     var container = document.getElementById(id);
     if (!container) return;
@@ -8439,19 +8444,39 @@ document.addEventListener('touchcancel', (e) => {
       if (el === container || el.children.length > 3) return;
       if (id !== "customExercisesList" && el.tagName !== "BUTTON" && !el.classList.contains("fono-option")) return;
 
-      var txt = norm(el.textContent);
+      var txt = norm(el.textContent || "");
       if (!txt) return;
 
-      var matchedEx = null;
-      Object.keys(byAnswer).forEach(function (ansKey) {
-        if (!matchedEx && matchesKey(txt, ansKey)) {
-          matchedEx = byAnswer[ansKey];
+      // 1) Coincidencia exacta primero; solo en fono/unir/lista se recurre a matchesKey
+      var matchedEx = byAnswer[txt] || null;
+      if (!matchedEx && id !== "semanticaOptions") {
+        Object.keys(byAnswer).forEach(function (ansKey) {
+          if (!matchedEx && matchesKey(txt, ansKey)) {
+            matchedEx = byAnswer[ansKey];
+          }
+        });
+      }
+
+      // 2) Si no hay ejercicio para esa opción en semanticaOptions, quitar imágenes inyectadas
+      if (!matchedEx) {
+        if (id === "semanticaOptions") {
+          el.querySelectorAll("img.vv-opt-img, img.vv-custom-ex-img").forEach(function (img) {
+            img.remove();
+          });
         }
-      });
-      if (!matchedEx) return;
+        return;
+      }
 
       var src = matchedEx.image || matchedEx.imageData || matchedEx.imageSrc || matchedEx.img || "";
       if (src && (src.indexOf("data:image/") === 0 || src.indexOf("http") === 0)) {
+        // Evita poner la imagen de la consigna en un distractor como Paraguas
+        if (id === "semanticaOptions" && txt.indexOf("paraguas") !== -1 && promptSrc && src === promptSrc) {
+          el.querySelectorAll("img.vv-opt-img, img.vv-custom-ex-img").forEach(function (img) {
+            img.remove();
+          });
+          return;
+        }
+
         var img = el.querySelector("img.vv-opt-img");
         if (!img) {
           img = document.createElement("img");
@@ -8466,7 +8491,7 @@ document.addEventListener('touchcancel', (e) => {
       applyVisualToNode(el, matchedEx);
     });
   });
-}
+} 
 })();
 </script>
 </body>
