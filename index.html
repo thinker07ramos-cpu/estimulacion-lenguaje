@@ -8321,6 +8321,10 @@ document.addEventListener('touchcancel', (e) => {
     return txt === ansKey || txt.indexOf(ansKey) !== -1;
   }
 
+  var PROMPT_TO_OPTION_ALIASES = {
+  "para escribir": ["lapiz", "lápiz"]
+};
+  
   function syncCustomIcons() {
   var exercises = readCustomExercises();
   if (!exercises.length) return;
