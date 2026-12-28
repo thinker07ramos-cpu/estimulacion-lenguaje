@@ -8423,7 +8423,7 @@ document.addEventListener('touchcancel', (e) => {
   var exercises = readCustomExercises();
   if (!exercises.length) return;
 
-  var byAnswer = {};
+ var byAnswer = {};
   exercises.forEach(function (ex) {
     registerExerciseKeys(byAnswer, ex);
   });
@@ -8440,12 +8440,24 @@ document.addEventListener('touchcancel', (e) => {
       if (!txt) return;
 
       var matchedEx = null;
-      Object.keys(byAnswer).forEach(function (ansKey) {
-        if (!matchedEx && matchesKey(txt, ansKey)) {
-          matchedEx = byAnswer[ansKey];
+      if (id === "semanticaOptions") {
+        matchedEx = byAnswer[txt] || null;
+      } else {
+        Object.keys(byAnswer).forEach(function (ansKey) {
+          if (!matchedEx && matchesKey(txt, ansKey)) {
+            matchedEx = byAnswer[ansKey];
+          }
+        });
+      }
+
+      if (!matchedEx) {
+        if (id === "semanticaOptions") {
+          el.querySelectorAll("img.vv-opt-img, img.vv-custom-ex-img").forEach(function (img) {
+            img.remove();
+          });
         }
-      });
-      if (!matchedEx) return;
+        return;
+      }
 
       var src = matchedEx.image || matchedEx.imageData || matchedEx.imageSrc || matchedEx.img || "";
       if (src && (src.indexOf("data:image/") === 0 || src.indexOf("http") === 0)) {
@@ -8463,27 +8475,11 @@ document.addEventListener('touchcancel', (e) => {
       applyVisualToNode(el, matchedEx);
     });
   });
-}
 
-  if (typeof MutationObserver !== "undefined") {
-    var obs = new MutationObserver(function () {
-      setTimeout(syncCustomIcons, 80);
-    });
-    ["customExercisesList", "semanticaOptions", "fonoOptions", "unirOptionsGrid", "view-terapeuta"].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) obs.observe(el, { childList: true, subtree: true });
-    });
+  if (typeof syncSemanticaOptionImages === "function") {
+    syncSemanticaOptionImages(byAnswer);
   }
-
-  document.addEventListener("click", function () {
-    setTimeout(syncCustomIcons, 120);
-  });
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", syncCustomIcons);
-  } else {
-    syncCustomIcons();
-  }
+} 
 })();
 </script>
 </body>
