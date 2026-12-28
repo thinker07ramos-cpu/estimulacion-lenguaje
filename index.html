@@ -8425,13 +8425,11 @@ document.addEventListener('touchcancel', (e) => {
 
   var byAnswer = {};
   exercises.forEach(function (ex) {
-    registerExerciseKeys(byAnswer, ex);
+    [ex.correct, ex.answer, ex.customPrompt, ex.prompt].forEach(function (val) {
+      var key = norm(val);
+      if (key && !byAnswer[key]) byAnswer[key] = ex;
+    });
   });
-
-  var promptImg = document.querySelector(
-    "#semanticaPromptWrap img, #semanticaImage, .semantica-prompt img, #semModeAsociacion img"
-  );
-  var promptSrc = promptImg ? promptImg.src : "";
 
   ["semanticaOptions", "fonoOptions", "unirOptionsGrid", "customExercisesList"].forEach(function (id) {
     var container = document.getElementById(id);
@@ -8441,27 +8439,15 @@ document.addEventListener('touchcancel', (e) => {
       if (el === container || el.children.length > 3) return;
       if (id !== "customExercisesList" && el.tagName !== "BUTTON" && !el.classList.contains("fono-option")) return;
 
-      var txt = norm(el.textContent || "");
+      var txt = norm(el.textContent);
       if (!txt) return;
 
-      // Solo limpia Paraguas si tiene una imagen cruzada (consigna o agua); no borra otras opciones.
-      if (id === "semanticaOptions" && txt.indexOf("paraguas") !== -1) {
-        el.querySelectorAll("img.vv-opt-img, img.vv-custom-ex-img").forEach(function (img) {
-          if ((promptSrc && img.src === promptSrc) || img.src.indexOf("2248_500.png") !== -1) {
-            img.remove();
-          }
-        });
-        return;
-      }
-
-      var matchedEx = byAnswer[txt] || null;
-      if (!matchedEx) {
-        Object.keys(byAnswer).forEach(function (ansKey) {
-          if (!matchedEx && matchesKey(txt, ansKey)) {
-            matchedEx = byAnswer[ansKey];
-          }
-        });
-      }
+      var matchedEx = null;
+      Object.keys(byAnswer).forEach(function (ansKey) {
+        if (!matchedEx && matchesKey(txt, ansKey)) {
+          matchedEx = byAnswer[ansKey];
+        }
+      });
       if (!matchedEx) return;
 
       var src = matchedEx.image || matchedEx.imageData || matchedEx.imageSrc || matchedEx.img || "";
@@ -8480,10 +8466,6 @@ document.addEventListener('touchcancel', (e) => {
       applyVisualToNode(el, matchedEx);
     });
   });
-
-  if (typeof syncSemanticaOptionImages === "function") {
-    syncSemanticaOptionImages(byAnswer);
-  }
 }
 })();
 </script>
