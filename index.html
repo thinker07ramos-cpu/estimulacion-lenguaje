@@ -8419,7 +8419,42 @@ document.addEventListener('touchcancel', (e) => {
   });
 }
   
-function syncCustomIcons() {
+ function getFallbackCustomExercises() {
+  try {
+    var raw = localStorage.getItem("vozvisual_complete_state_v1");
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.customExercises) && parsed.customExercises.length) {
+        return parsed.customExercises;
+      }
+      if (Array.isArray(parsed.patients)) {
+        var active = parsed.patients.find(function (p) { return p.id === parsed.activePatientId; }) || parsed.patients[0];
+        if (active && Array.isArray(active.customExercises) && active.customExercises.length) {
+          return active.customExercises;
+        }
+      }
+    }
+  } catch (e) {}
+
+  // Último respaldo: leer las tarjetas ya pintadas en #customExercisesList
+  var list = document.getElementById("customExercisesList");
+  if (!list) return [];
+  var items = [];
+  list.querySelectorAll(":scope > div").forEach(function (card) {
+    var img = card.querySelector("img");
+    var txt = (card.textContent || "").trim();
+    if (!txt) return;
+    var firstLine = txt.split("·")[0].trim();
+    items.push({
+      correct: firstLine,
+      answer: firstLine,
+      image: img ? img.src : ""
+    });
+  });
+  return items;
+} 
+  
+  function syncCustomIcons() {
   var exercises = readCustomExercises();
   if (!exercises.length) return;
 
