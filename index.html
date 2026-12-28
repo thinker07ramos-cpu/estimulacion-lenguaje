@@ -8419,7 +8419,16 @@ document.addEventListener('touchcancel', (e) => {
   });
 }
   
- function getFallbackCustomExercises() {
+function vvExtractImgSrc(ex) {
+  if (!ex) return "";
+  var src = ex.image || ex.imageData || ex.imageSrc || ex.img || ex.pic || ex.pictogram || "";
+  if (typeof src === "string" && (src.indexOf("data:image/") === 0 || src.indexOf("http") === 0)) {
+    return src;
+  }
+  return "";
+}
+
+function getFallbackCustomExercises() {
   try {
     var raw = localStorage.getItem("vozvisual_complete_state_v1");
     if (raw) {
@@ -8436,7 +8445,6 @@ document.addEventListener('touchcancel', (e) => {
     }
   } catch (e) {}
 
-  // Último respaldo: leer las tarjetas ya pintadas en #customExercisesList
   var list = document.getElementById("customExercisesList");
   if (!list) return [];
   var items = [];
@@ -8452,16 +8460,18 @@ document.addEventListener('touchcancel', (e) => {
     });
   });
   return items;
-} 
-  
-  function syncCustomIcons() {
+}
+
+function syncCustomIcons() {
   var exercises = typeof readCustomExercises === "function" ? readCustomExercises() : [];
   if (!exercises.length) exercises = getFallbackCustomExercises();
   if (!exercises.length) return;
 
   var byAnswer = {};
   exercises.forEach(function (ex) {
-    [ex.correct, ex.answer, ex.customPrompt, ex.prompt].forEach(function (val) {
+    var vals = [ex.correct, ex.answer, ex.customPrompt, ex.prompt, ex.label, ex.name, ex.word];
+    if (Array.isArray(ex.variants)) vals = vals.concat(ex.variants);
+    vals.forEach(function (val) {
       var key = norm(val);
       if (key && !byAnswer[key]) byAnswer[key] = ex;
     });
@@ -8483,36 +8493,33 @@ document.addEventListener('touchcancel', (e) => {
       var txt = norm(el.textContent || "");
       if (!txt) return;
 
-      // 1) Coincidencia exacta primero; solo en fono/unir/lista se recurre a matchesKey
+      var isParaguas = id === "semanticaOptions" && txt.indexOf("paraguas") !== -1;
+
       var matchedEx = byAnswer[txt] || null;
-      if (!matchedEx && id !== "semanticaOptions") {
+      if (!matchedEx && !isParaguas && txt.length >= 2) {
         Object.keys(byAnswer).forEach(function (ansKey) {
-          if (!matchedEx && matchesKey(txt, ansKey)) {
+          if (!matchedEx && ansKey.length >= 2 && matchesKey(txt, ansKey)) {
             matchedEx = byAnswer[ansKey];
           }
         });
       }
 
-      // 2) Si no hay ejercicio para esa opción en semanticaOptions, quitar imágenes inyectadas
-      if (!matchedEx) {
+      if (!matchedEx || isParaguas) {
         if (id === "semanticaOptions") {
           el.querySelectorAll("img.vv-opt-img, img.vv-custom-ex-img").forEach(function (img) {
-            img.remove();
+            if (isParaguas || (promptSrc && img.src === promptSrc)) {
+              img.remove();
+            }
           });
         }
         return;
       }
 
-      var src = matchedEx.image || matchedEx.imageData || matchedEx.imageSrc || matchedEx.img || "";
-      if (src && (src.indexOf("data:image/") === 0 || src.indexOf("http") === 0)) {
-        // Evita poner la imagen de la consigna en un distractor como Paraguas
-        if (id === "semanticaOptions" && txt.indexOf("paraguas") !== -1 && promptSrc && src === promptSrc) {
-          el.querySelectorAll("img.vv-opt-img, img.vv-custom-ex-img").forEach(function (img) {
-            img.remove();
-          });
+      var src = vvExtractImgSrc(matchedEx);
+      if (src) {
+        if (id === "semanticaOptions" && promptSrc && src === promptSrc && txt.indexOf("paraguas") !== -1) {
           return;
         }
-
         var img = el.querySelector("img.vv-opt-img");
         if (!img) {
           img = document.createElement("img");
@@ -8524,7 +8531,9 @@ document.addEventListener('touchcancel', (e) => {
         return;
       }
 
-      applyVisualToNode(el, matchedEx);
+      if (typeof applyVisualToNode === "function") {
+        applyVisualToNode(el, matchedEx);
+      }
     });
   });
 } 
