@@ -8347,6 +8347,44 @@ document.addEventListener('touchcancel', (e) => {
   });
 }
   
+  function syncSemanticaOptionImages(byAnswer) {
+  var container = document.getElementById("semanticaOptions");
+  if (!container || !byAnswer) return;
+
+  container.querySelectorAll("button, .fono-option").forEach(function (btn) {
+    var labelKey = norm(btn.textContent);
+    var matchedEx = labelKey && byAnswer[labelKey] ? byAnswer[labelKey] : null;
+    var src = matchedEx
+      ? (matchedEx.image || matchedEx.imageData || matchedEx.imageSrc || matchedEx.img || "")
+      : "";
+    var hasValidSrc = Boolean(
+      src && (src.indexOf("data:image/") === 0 || src.indexOf("http") === 0)
+    );
+
+    if (!hasValidSrc) {
+      btn.querySelectorAll("img.vv-opt-img, img.vv-custom-ex-img").forEach(function (img) {
+        img.remove();
+      });
+      return;
+    }
+
+    btn.querySelectorAll("img.vv-custom-ex-img").forEach(function (img) {
+      img.remove();
+    });
+
+    var img = btn.querySelector("img.vv-opt-img");
+    if (!img) {
+      img = document.createElement("img");
+      img.className = "vv-opt-img";
+      img.style.cssText = "display:block;width:52px;height:52px;object-fit:contain;margin:0 auto 6px;";
+      btn.insertBefore(img, btn.firstChild);
+    }
+    if (img.src !== src) {
+      img.src = src;
+    }
+  });
+}
+  
   function syncCustomIcons() {
   var exercises = readCustomExercises();
   if (!exercises.length) return;
