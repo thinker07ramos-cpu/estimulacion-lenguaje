@@ -8325,6 +8325,28 @@ document.addEventListener('touchcancel', (e) => {
   "para escribir": ["lapiz", "lápiz"]
 };
   
+  function registerExerciseKeys(byAnswer, ex) {
+  var candidates = [ex.correct, ex.answer, ex.customPrompt, ex.prompt];
+  if (Array.isArray(ex.variants)) candidates = candidates.concat(ex.variants);
+
+  candidates.forEach(function (val) {
+    var k = norm(val);
+    if (!k) return;
+    if (!byAnswer[k] || (!byAnswer[k].image && ex.image)) {
+      byAnswer[k] = ex;
+    }
+    var aliases = PROMPT_TO_OPTION_ALIASES[k];
+    if (Array.isArray(aliases)) {
+      aliases.forEach(function (alias) {
+        var ak = norm(alias);
+        if (ak && (!byAnswer[ak] || (!byAnswer[ak].image && ex.image))) {
+          byAnswer[ak] = ex;
+        }
+      });
+    }
+  });
+}
+  
   function syncCustomIcons() {
   var exercises = readCustomExercises();
   if (!exercises.length) return;
