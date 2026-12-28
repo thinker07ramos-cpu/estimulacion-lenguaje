@@ -8419,7 +8419,7 @@ document.addEventListener('touchcancel', (e) => {
   });
 }
   
-function syncCustomIcons() {
+ function syncCustomIcons() {
   var exercises = readCustomExercises();
   if (!exercises.length) return;
 
@@ -8429,7 +8429,7 @@ function syncCustomIcons() {
   });
 
   var promptImg = document.querySelector(
-    "#semanticaPromptWrap img, #semanticaImage, .semantica-prompt img"
+    "#semanticaPromptWrap img, #semanticaImage, .semantica-prompt img, #semModeAsociacion img"
   );
   var promptSrc = promptImg ? promptImg.src : "";
 
@@ -8444,32 +8444,24 @@ function syncCustomIcons() {
       var txt = norm(el.textContent || "");
       if (!txt) return;
 
-      // Blindaje exclusivo para Paraguas: nunca conservar imágenes cruzadas aquí.
+      // Solo limpia Paraguas si tiene una imagen cruzada (consigna o agua); no borra otras opciones.
       if (id === "semanticaOptions" && txt.indexOf("paraguas") !== -1) {
         el.querySelectorAll("img.vv-opt-img, img.vv-custom-ex-img").forEach(function (img) {
-          img.remove();
+          if ((promptSrc && img.src === promptSrc) || img.src.indexOf("2248_500.png") !== -1) {
+            img.remove();
+          }
         });
         return;
       }
 
-      var matchedEx = null;
-      if (id === "semanticaOptions") {
-        matchedEx = byAnswer[txt] || null;
-        if (!matchedEx) {
-          Object.keys(byAnswer).forEach(function (ansKey) {
-            if (!matchedEx && matchesKey(txt, ansKey)) {
-              matchedEx = byAnswer[ansKey];
-            }
-          });
-        }
-      } else {
+      var matchedEx = byAnswer[txt] || null;
+      if (!matchedEx) {
         Object.keys(byAnswer).forEach(function (ansKey) {
           if (!matchedEx && matchesKey(txt, ansKey)) {
             matchedEx = byAnswer[ansKey];
           }
         });
       }
-
       if (!matchedEx) return;
 
       var src = matchedEx.image || matchedEx.imageData || matchedEx.imageSrc || matchedEx.img || "";
@@ -8489,18 +8481,8 @@ function syncCustomIcons() {
     });
   });
 
-  // Limpieza final de seguridad solo si algún img en Paraguas coincide con la consigna o con agua.
-  var semantica = document.getElementById("semanticaOptions");
-  if (semantica) {
-    semantica.querySelectorAll("button, .fono-option").forEach(function (btn) {
-      var t = norm(btn.textContent || "");
-      if (t.indexOf("paraguas") === -1) return;
-      btn.querySelectorAll("img.vv-opt-img, img.vv-custom-ex-img").forEach(function (img) {
-        if ((promptSrc && img.src === promptSrc) || img.src.indexOf("2248_500.png") !== -1) {
-          img.remove();
-        }
-      });
-    });
+  if (typeof syncSemanticaOptionImages === "function") {
+    syncSemanticaOptionImages(byAnswer);
   }
 }
 })();
