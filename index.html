@@ -8377,9 +8377,7 @@ document.addEventListener('touchcancel', (e) => {
       src && (src.indexOf("data:image/") === 0 || src.indexOf("http") === 0)
     );
 
-    // Si el botón tiene un emoji base distinto de 🧠 y no está en PROMPT_TO_OPTION_ALIASES,
-    // es una opción base (p. ej. "Paraguas ☂️") y no debe recibir imágenes de otro ejercicio.
-    var hasBaseEmoji = /[👞⚽☂️🛏️🥛🥄]/.test(rawText);
+    var isParaguasBtn = /paraguas/i.test(rawText);
     var isAliasedForPrompt =
       typeof PROMPT_TO_OPTION_ALIASES !== "undefined" &&
       Object.keys(PROMPT_TO_OPTION_ALIASES).some(function (promptKey) {
@@ -8389,7 +8387,7 @@ document.addEventListener('touchcancel', (e) => {
         });
       });
 
-    if (!hasValidSrc || (hasBaseEmoji && !isAliasedForPrompt)) {
+    if (!hasValidSrc || (isParaguasBtn && !isAliasedForPrompt)) {
       btn.querySelectorAll("img.vv-opt-img, img.vv-custom-ex-img").forEach(function (img) {
         img.remove();
       });
