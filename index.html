@@ -8351,9 +8351,25 @@ document.addEventListener('touchcancel', (e) => {
   var container = document.getElementById("semanticaOptions");
   if (!container || !byAnswer) return;
 
+  var labelToExpectedSrc = {};
+  Object.keys(byAnswer).forEach(function (key) {
+    var ex = byAnswer[key];
+    var candidateSrc = ex
+      ? (ex.image || ex.imageData || ex.imageSrc || ex.img || "")
+      : "";
+    if (
+      candidateSrc &&
+      (candidateSrc.indexOf("data:image/") === 0 || candidateSrc.indexOf("http") === 0)
+    ) {
+      labelToExpectedSrc[norm(key)] = candidateSrc;
+    }
+  });
+
   container.querySelectorAll("button, .fono-option").forEach(function (btn) {
-    var labelKey = norm(btn.textContent);
+    var rawText = btn.textContent || "";
+    var labelKey = norm(rawText);
     var matchedEx = labelKey && byAnswer[labelKey] ? byAnswer[labelKey] : null;
+
     var src = matchedEx
       ? (matchedEx.image || matchedEx.imageData || matchedEx.imageSrc || matchedEx.img || "")
       : "";
@@ -8361,7 +8377,19 @@ document.addEventListener('touchcancel', (e) => {
       src && (src.indexOf("data:image/") === 0 || src.indexOf("http") === 0)
     );
 
-    if (!hasValidSrc) {
+    // Si el botón tiene un emoji base distinto de 🧠 y no está en PROMPT_TO_OPTION_ALIASES,
+    // es una opción base (p. ej. "Paraguas ☂️") y no debe recibir imágenes de otro ejercicio.
+    var hasBaseEmoji = /[👞⚽☂️🛏️🥛🥄]/.test(rawText);
+    var isAliasedForPrompt =
+      typeof PROMPT_TO_OPTION_ALIASES !== "undefined" &&
+      Object.keys(PROMPT_TO_OPTION_ALIASES).some(function (promptKey) {
+        var aliases = PROMPT_TO_OPTION_ALIASES[promptKey] || [];
+        return aliases.some(function (a) {
+          return norm(a) === labelKey;
+        });
+      });
+
+    if (!hasValidSrc || (hasBaseEmoji && !isAliasedForPrompt)) {
       btn.querySelectorAll("img.vv-opt-img, img.vv-custom-ex-img").forEach(function (img) {
         img.remove();
       });
@@ -8372,11 +8400,19 @@ document.addEventListener('touchcancel', (e) => {
       img.remove();
     });
 
+    btn.querySelectorAll("img.vv-opt-img").forEach(function (img) {
+      var expectedForBtn = labelToExpectedSrc[labelKey];
+      if (!expectedForBtn || img.src !== expectedForBtn) {
+        img.remove();
+      }
+    });
+
     var img = btn.querySelector("img.vv-opt-img");
     if (!img) {
       img = document.createElement("img");
       img.className = "vv-opt-img";
-      img.style.cssText = "display:block;width:52px;height:52px;object-fit:contain;margin:0 auto 6px;";
+      img.style.cssText =
+        "display:block;width:52px;height:52px;object-fit:contain;margin:0 auto 6px;";
       btn.insertBefore(img, btn.firstChild);
     }
     if (img.src !== src) {
