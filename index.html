@@ -8353,10 +8353,7 @@ document.addEventListener('touchcancel', (e) => {
 
   var byAnswer = {};
   exercises.forEach(function (ex) {
-    [ex.correct, ex.answer, ex.customPrompt, ex.prompt].forEach(function (val) {
-      var key = norm(val);
-      if (key && !byAnswer[key]) byAnswer[key] = ex;
-    });
+    registerExerciseKeys(byAnswer, ex);
   });
 
   ["semanticaOptions", "fonoOptions", "unirOptionsGrid", "customExercisesList"].forEach(function (id) {
