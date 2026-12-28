@@ -8269,32 +8269,47 @@ document.addEventListener('touchcancel', (e) => {
 }
 
   function applyVisualToNode(node, ex) {
-    if (!node || !ex) return;
-    var imgSrc = ex.imageData || ex.imageSrc || ex.img || "";
-    var emoji = (ex.emoji || ex.symbol || "").trim();
+  if (!node || !ex) return;
 
-    if (imgSrc && (imgSrc.indexOf("data:image/") === 0 || imgSrc.indexOf("http") === 0)) {
-      var img = node.querySelector("img.vv-custom-ex-img");
-      if (!img) {
-        img = document.createElement("img");
-        img.className = "vv-custom-ex-img";
-        img.style.width = "34px";
-        img.style.height = "34px";
-        img.style.objectFit = "contain";
-        img.style.marginLeft = "8px";
-        img.style.verticalAlign = "middle";
-        node.appendChild(img);
-      }
-      img.src = imgSrc;
-      node.innerHTML = node.innerHTML.replace(/🧠/g, "");
-      if (!node.contains(img)) node.appendChild(img);
-      return;
-    }
-
-    if (emoji && emoji !== "🧠") {
-      node.innerHTML = node.innerHTML.replace(/🧠/g, emoji);
-    }
+  // Nunca tocar la consigna superior de Asociación Semántica
+  if (node.id === "semanticaTargetEmoji" || (node.closest && node.closest("#semanticaTargetEmoji"))) {
+    return;
   }
+
+  var imgSrc = ex.image || ex.imageData || ex.imageSrc || ex.img || "";
+  var emoji = (ex.emoji || ex.symbol || "").trim();
+
+  if (imgSrc && (imgSrc.indexOf("data:image/") === 0 || imgSrc.indexOf("http") === 0)) {
+    var img = node.querySelector("img.vv-custom-ex-img");
+    if (!img) {
+      img = document.createElement("img");
+      img.className = "vv-custom-ex-img";
+      img.style.width = "34px";
+      img.style.height = "34px";
+      img.style.objectFit = "contain";
+      img.style.marginLeft = "8px";
+      img.style.verticalAlign = "middle";
+      node.appendChild(img);
+    }
+    if (img.src !== imgSrc) img.src = imgSrc;
+
+    // Quitar 🧠 solo en nodos de texto, sin reescribir innerHTML
+    Array.prototype.slice.call(node.childNodes).forEach(function (child) {
+      if (child.nodeType === 3 && child.nodeValue.indexOf("🧠") !== -1) {
+        child.nodeValue = child.nodeValue.replace(/🧠/g, "");
+      }
+    });
+    return;
+  }
+
+  if (emoji && emoji !== "🧠") {
+    Array.prototype.slice.call(node.childNodes).forEach(function (child) {
+      if (child.nodeType === 3 && child.nodeValue.indexOf("🧠") !== -1) {
+        child.nodeValue = child.nodeValue.replace(/🧠/g, emoji);
+      }
+    });
+  }
+}
 
   function syncCustomIcons() {
     var exercises = readCustomExercises();
