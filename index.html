@@ -8455,7 +8455,8 @@ document.addEventListener('touchcancel', (e) => {
 } 
   
   function syncCustomIcons() {
-  var exercises = readCustomExercises();
+  var exercises = typeof readCustomExercises === "function" ? readCustomExercises() : [];
+  if (!exercises.length) exercises = getFallbackCustomExercises();
   if (!exercises.length) return;
 
   var byAnswer = {};
