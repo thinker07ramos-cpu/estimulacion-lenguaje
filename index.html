@@ -8211,7 +8211,7 @@ document.addEventListener('touchcancel', (e) => {
 })();
 </script>
 
- <script>
+<script>
 (function vozVisualFixCustomExerciseIcons() {
   var STORAGE_KEY = "vozvisual_complete_state_v1";
 
@@ -8225,91 +8225,101 @@ document.addEventListener('touchcancel', (e) => {
   }
 
   function readCustomExercises() {
-  try {
-    var raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    var parsed = JSON.parse(raw);
-    var list = [];
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      var list = [];
 
-    if (Array.isArray(parsed.customExercises)) {
-      list = list.concat(parsed.customExercises);
+      if (Array.isArray(parsed.customExercises)) {
+        list = list.concat(parsed.customExercises);
+      }
+
+      if (Array.isArray(parsed.patients)) {
+        parsed.patients.forEach(function (p) {
+          if (p && Array.isArray(p.customExercises)) {
+            list = list.concat(p.customExercises);
+          }
+        });
+      }
+
+      if (parsed.semanticaDatabase && typeof parsed.semanticaDatabase === "object") {
+        Object.keys(parsed.semanticaDatabase).forEach(function (ageKey) {
+          var arr = parsed.semanticaDatabase[ageKey];
+          if (!Array.isArray(arr)) return;
+          arr.forEach(function (item) {
+            if (!item || typeof item !== "object") return;
+            var isCustom =
+              Boolean(item.customPrompt) ||
+              Boolean(item.image) ||
+              Boolean(item.imageData) ||
+              Boolean(item.imageSrc) ||
+              Boolean(item.img) ||
+              (typeof item.id !== "undefined" && !item.targetCorrect);
+            if (isCustom) list.push(item);
+          });
+        });
+      }
+
+      return list;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function stripBrainDeep(root) {
+    if (!root || typeof document.createTreeWalker !== "function") return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue && n.nodeValue.indexOf("🧠") !== -1) {
+        n.nodeValue = n.nodeValue.replace(/🧠/g, "");
+      }
+    }
+  }
+
+  function applyVisualToNode(node, ex) {
+    if (!node || !ex) return;
+
+    if (node.id === "semanticaTargetEmoji" || (node.closest && node.closest("#semanticaTargetEmoji"))) {
+      return;
     }
 
-    if (Array.isArray(parsed.patients)) {
-      parsed.patients.forEach(function (p) {
-        if (p && Array.isArray(p.customExercises)) {
-          list = list.concat(p.customExercises);
+    var imgSrc = ex.image || ex.imageData || ex.imageSrc || ex.img || "";
+    var emoji = (ex.emoji || ex.symbol || "").trim();
+
+    if (imgSrc && (imgSrc.indexOf("data:image/") === 0 || imgSrc.indexOf("http") === 0)) {
+      var img = node.querySelector("img.vv-custom-ex-img");
+      if (!img) {
+        img = document.createElement("img");
+        img.className = "vv-custom-ex-img";
+        img.style.width = "34px";
+        img.style.height = "34px";
+        img.style.objectFit = "contain";
+        img.style.marginLeft = "8px";
+        img.style.verticalAlign = "middle";
+        node.appendChild(img);
+      }
+      if (img.src !== imgSrc) img.src = imgSrc;
+      stripBrainDeep(node);
+      return;
+    }
+
+    if (emoji && emoji !== "🧠") {
+      stripBrainDeep(node);
+      Array.prototype.slice.call(node.childNodes).forEach(function (child) {
+        if (child.nodeType === 3 && child.nodeValue.indexOf("🧠") !== -1) {
+          child.nodeValue = child.nodeValue.replace(/🧠/g, emoji);
         }
       });
     }
-
-    // Ejercicios personalizados guardados dentro de semanticaDatabase por tramo de edad
-    if (parsed.semanticaDatabase && typeof parsed.semanticaDatabase === "object") {
-      Object.keys(parsed.semanticaDatabase).forEach(function (ageKey) {
-        var arr = parsed.semanticaDatabase[ageKey];
-        if (!Array.isArray(arr)) return;
-        arr.forEach(function (item) {
-          if (!item || typeof item !== "object") return;
-          var isCustom =
-            Boolean(item.customPrompt) ||
-            Boolean(item.image) ||
-            Boolean(item.imageData) ||
-            Boolean(item.imageSrc) ||
-            Boolean(item.img) ||
-            (typeof item.id !== "undefined" && !item.targetCorrect);
-          if (isCustom) list.push(item);
-        });
-      });
-    }
-
-    return list;
-  } catch (e) {
-    return [];
-  }
-}
-
-  function applyVisualToNode(node, ex) {
-  if (!node || !ex) return;
-
-  // Nunca tocar la consigna superior de Asociación Semántica
-  if (node.id === "semanticaTargetEmoji" || (node.closest && node.closest("#semanticaTargetEmoji"))) {
-    return;
   }
 
-  var imgSrc = ex.image || ex.imageData || ex.imageSrc || ex.img || "";
-  var emoji = (ex.emoji || ex.symbol || "").trim();
-
-  if (imgSrc && (imgSrc.indexOf("data:image/") === 0 || imgSrc.indexOf("http") === 0)) {
-    var img = node.querySelector("img.vv-custom-ex-img");
-    if (!img) {
-      img = document.createElement("img");
-      img.className = "vv-custom-ex-img";
-      img.style.width = "34px";
-      img.style.height = "34px";
-      img.style.objectFit = "contain";
-      img.style.marginLeft = "8px";
-      img.style.verticalAlign = "middle";
-      node.appendChild(img);
-    }
-    if (img.src !== imgSrc) img.src = imgSrc;
-
-    // Quitar 🧠 solo en nodos de texto, sin reescribir innerHTML
-    Array.prototype.slice.call(node.childNodes).forEach(function (child) {
-      if (child.nodeType === 3 && child.nodeValue.indexOf("🧠") !== -1) {
-        child.nodeValue = child.nodeValue.replace(/🧠/g, "");
-      }
-    });
-    return;
+  function matchesKey(txt, ansKey) {
+    if (!txt || !ansKey) return false;
+    if (ansKey.length <= 2) return txt === ansKey;
+    return txt === ansKey || txt.indexOf(ansKey) !== -1;
   }
-
-  if (emoji && emoji !== "🧠") {
-    Array.prototype.slice.call(node.childNodes).forEach(function (child) {
-      if (child.nodeType === 3 && child.nodeValue.indexOf("🧠") !== -1) {
-        child.nodeValue = child.nodeValue.replace(/🧠/g, emoji);
-      }
-    });
-  }
-}
 
   function syncCustomIcons() {
     var exercises = readCustomExercises();
@@ -8317,8 +8327,10 @@ document.addEventListener('touchcancel', (e) => {
 
     var byAnswer = {};
     exercises.forEach(function (ex) {
-      var key = norm(ex.correct || ex.answer || ex.prompt || "");
-      if (key) byAnswer[key] = ex;
+      [ex.correct, ex.answer, ex.customPrompt, ex.prompt].forEach(function (val) {
+        var key = norm(val);
+        if (key && !byAnswer[key]) byAnswer[key] = ex;
+      });
     });
 
     ["semanticaOptions", "fonoOptions", "unirOptionsGrid", "customExercisesList"].forEach(function (id) {
@@ -8329,7 +8341,7 @@ document.addEventListener('touchcancel', (e) => {
         var txt = norm(el.textContent);
         if (!txt) return;
         Object.keys(byAnswer).forEach(function (ansKey) {
-          if (ansKey && txt.indexOf(ansKey) !== -1 && (el.textContent.indexOf("🧠") !== -1 || id === "customExercisesList")) {
+          if (matchesKey(txt, ansKey) && (el.textContent.indexOf("🧠") !== -1 || id === "customExercisesList")) {
             applyVisualToNode(el, byAnswer[ansKey]);
           }
         });
@@ -8341,7 +8353,7 @@ document.addEventListener('touchcancel', (e) => {
     var obs = new MutationObserver(function () {
       setTimeout(syncCustomIcons, 80);
     });
-    ["customExercisesList", "semanticaOptions", "fonoOptions", "view-terapeuta"].forEach(function (id) {
+    ["customExercisesList", "semanticaOptions", "fonoOptions", "unirOptionsGrid", "view-terapeuta"].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) obs.observe(el, { childList: true, subtree: true });
     });
@@ -8357,6 +8369,6 @@ document.addEventListener('touchcancel', (e) => {
     syncCustomIcons();
   }
 })();
-</script> 
+</script>
 </body>
-</html>
+</html> 
