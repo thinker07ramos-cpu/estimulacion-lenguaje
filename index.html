@@ -8419,14 +8419,19 @@ document.addEventListener('touchcancel', (e) => {
   });
 }
   
-  function syncCustomIcons() {
+function syncCustomIcons() {
   var exercises = readCustomExercises();
   if (!exercises.length) return;
 
- var byAnswer = {};
+  var byAnswer = {};
   exercises.forEach(function (ex) {
     registerExerciseKeys(byAnswer, ex);
   });
+
+  var promptImg = document.querySelector(
+    "#semanticaPromptWrap img, #semanticaImage, .semantica-prompt img"
+  );
+  var promptSrc = promptImg ? promptImg.src : "";
 
   ["semanticaOptions", "fonoOptions", "unirOptionsGrid", "customExercisesList"].forEach(function (id) {
     var container = document.getElementById(id);
@@ -8436,12 +8441,27 @@ document.addEventListener('touchcancel', (e) => {
       if (el === container || el.children.length > 3) return;
       if (id !== "customExercisesList" && el.tagName !== "BUTTON" && !el.classList.contains("fono-option")) return;
 
-      var txt = norm(el.textContent);
+      var txt = norm(el.textContent || "");
       if (!txt) return;
+
+      // Blindaje exclusivo para Paraguas: nunca conservar imágenes cruzadas aquí.
+      if (id === "semanticaOptions" && txt.indexOf("paraguas") !== -1) {
+        el.querySelectorAll("img.vv-opt-img, img.vv-custom-ex-img").forEach(function (img) {
+          img.remove();
+        });
+        return;
+      }
 
       var matchedEx = null;
       if (id === "semanticaOptions") {
         matchedEx = byAnswer[txt] || null;
+        if (!matchedEx) {
+          Object.keys(byAnswer).forEach(function (ansKey) {
+            if (!matchedEx && matchesKey(txt, ansKey)) {
+              matchedEx = byAnswer[ansKey];
+            }
+          });
+        }
       } else {
         Object.keys(byAnswer).forEach(function (ansKey) {
           if (!matchedEx && matchesKey(txt, ansKey)) {
@@ -8450,14 +8470,7 @@ document.addEventListener('touchcancel', (e) => {
         });
       }
 
-      if (!matchedEx) {
-        if (id === "semanticaOptions") {
-          el.querySelectorAll("img.vv-opt-img, img.vv-custom-ex-img").forEach(function (img) {
-            img.remove();
-          });
-        }
-        return;
-      }
+      if (!matchedEx) return;
 
       var src = matchedEx.image || matchedEx.imageData || matchedEx.imageSrc || matchedEx.img || "";
       if (src && (src.indexOf("data:image/") === 0 || src.indexOf("http") === 0)) {
@@ -8476,11 +8489,21 @@ document.addEventListener('touchcancel', (e) => {
     });
   });
 
-  if (typeof syncSemanticaOptionImages === "function") {
-    syncSemanticaOptionImages(byAnswer);
+  // Limpieza final de seguridad solo si algún img en Paraguas coincide con la consigna o con agua.
+  var semantica = document.getElementById("semanticaOptions");
+  if (semantica) {
+    semantica.querySelectorAll("button, .fono-option").forEach(function (btn) {
+      var t = norm(btn.textContent || "");
+      if (t.indexOf("paraguas") === -1) return;
+      btn.querySelectorAll("img.vv-opt-img, img.vv-custom-ex-img").forEach(function (img) {
+        if ((promptSrc && img.src === promptSrc) || img.src.indexOf("2248_500.png") !== -1) {
+          img.remove();
+        }
+      });
+    });
   }
-} 
+}
 })();
 </script>
 </body>
-</html> 
+</html>  
