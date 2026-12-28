@@ -8322,32 +8322,53 @@ document.addEventListener('touchcancel', (e) => {
   }
 
   function syncCustomIcons() {
-    var exercises = readCustomExercises();
-    if (!exercises.length) return;
+  var exercises = readCustomExercises();
+  if (!exercises.length) return;
 
-    var byAnswer = {};
-    exercises.forEach(function (ex) {
-      [ex.correct, ex.answer, ex.customPrompt, ex.prompt].forEach(function (val) {
-        var key = norm(val);
-        if (key && !byAnswer[key]) byAnswer[key] = ex;
-      });
+  var byAnswer = {};
+  exercises.forEach(function (ex) {
+    [ex.correct, ex.answer, ex.customPrompt, ex.prompt].forEach(function (val) {
+      var key = norm(val);
+      if (key && !byAnswer[key]) byAnswer[key] = ex;
     });
+  });
 
-    ["semanticaOptions", "fonoOptions", "unirOptionsGrid", "customExercisesList"].forEach(function (id) {
-      var container = document.getElementById(id);
-      if (!container) return;
-      container.querySelectorAll("button, .vv-history-row, div").forEach(function (el) {
-        if (el.children.length > 3) return;
-        var txt = norm(el.textContent);
-        if (!txt) return;
-        Object.keys(byAnswer).forEach(function (ansKey) {
-          if (matchesKey(txt, ansKey) && (el.textContent.indexOf("🧠") !== -1 || id === "customExercisesList")) {
-            applyVisualToNode(el, byAnswer[ansKey]);
-          }
-        });
+  ["semanticaOptions", "fonoOptions", "unirOptionsGrid", "customExercisesList"].forEach(function (id) {
+    var container = document.getElementById(id);
+    if (!container) return;
+
+    container.querySelectorAll("button, .vv-history-row, div").forEach(function (el) {
+      if (el === container || el.children.length > 3) return;
+      if (id !== "customExercisesList" && el.tagName !== "BUTTON" && !el.classList.contains("fono-option")) return;
+
+      var txt = norm(el.textContent);
+      if (!txt) return;
+
+      var matchedEx = null;
+      Object.keys(byAnswer).forEach(function (ansKey) {
+        if (!matchedEx && matchesKey(txt, ansKey)) {
+          matchedEx = byAnswer[ansKey];
+        }
       });
+      if (!matchedEx) return;
+
+      var src = matchedEx.image || matchedEx.imageData || matchedEx.imageSrc || matchedEx.img || "";
+      if (src && (src.indexOf("data:image/") === 0 || src.indexOf("http") === 0)) {
+        var img = el.querySelector("img.vv-opt-img");
+        if (!img) {
+          img = document.createElement("img");
+          img.className = "vv-opt-img";
+          img.style.cssText = "display:block;width:52px;height:52px;object-fit:contain;margin:0 auto 6px;";
+          el.insertBefore(img, el.firstChild);
+        }
+        if (img.src !== src) img.src = src;
+        return;
+      }
+
+      applyVisualToNode(el, matchedEx);
     });
-  }
+  });
+}
 
   if (typeof MutationObserver !== "undefined") {
     var obs = new MutationObserver(function () {
