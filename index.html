@@ -3466,168 +3466,366 @@ function exportPatientPDF() {
 
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const minIntentos = 5;
 
   const patientName = pat.name || "Paciente sin nombre";
   const ageGroupLabel = pat.ageGroup || pat.age || "No especificado";
+  const fechaEmision = new Date().toLocaleDateString("es-DO");
   const stats = pat.stats && typeof pat.stats === "object" ? pat.stats : {};
   const totalClicks = Number(stats.totalClicks) || 0;
   const categories = stats.categories && typeof stats.categories === "object" ? stats.categories : {};
-
-  let topCategory = "Ninguna aún";
-  let maxCatCount = 0;
-  Object.entries(categories).forEach(([cat, count]) => {
-    const num = Number(count) || 0;
-    if (num > maxCatCount) {
-      maxCatCount = num;
-      topCategory = cat;
-    }
-  });
-
-  // Encabezado
-  doc.setFillColor(29, 78, 137);
-  doc.rect(0, 0, 210, 28, "F");
-  doc.setFontSize(16);
-  doc.setTextColor(255, 255, 255);
-  doc.text("VozVisual — Reporte Clínico de Progreso", 15, 13);
-  doc.setFontSize(10);
-  doc.text("CAA, Estimulación del Lenguaje y Apoyo Neuropsicológico", 15, 21);
-
-  let yPos = 38;
-
-  // Datos del paciente
-  doc.setFontSize(12);
-  doc.setTextColor(33, 47, 61);
-  doc.text("Datos del Paciente", 15, yPos);
-  yPos += 7;
-
-  doc.setFontSize(10);
-  doc.setTextColor(60, 72, 88);
-  doc.text(`Nombre: ${patientName}`, 15, yPos);
-  yPos += 6;
-  doc.text(`Grupo etario / Edad: ${ageGroupLabel}`, 15, yPos);
-  yPos += 6;
-  doc.text(`Fecha de emisión: ${new Date().toLocaleDateString("es-DO")}`, 15, yPos);
-  yPos += 11;
-
-  // Resumen de estadísticas y uso
-  doc.setFontSize(12);
-  doc.setTextColor(33, 47, 61);
-  doc.text("Resumen de Estadísticas y Uso", 15, yPos);
-  yPos += 7;
-
-  doc.setFontSize(10);
-  doc.setTextColor(60, 72, 88);
-  doc.text(`Total de pictogramas activados: ${totalClicks}`, 15, yPos);
-  yPos += 6;
-  doc.text(
-    `Categoría más solicitada: ${topCategory}${maxCatCount > 0 ? ` (${maxCatCount})` : ""}`,
-    15,
-    yPos
-  );
-  yPos += 11;
-
-  // Agenda Visual Actual
   const pasos = Array.isArray(pat.agendaSteps) ? pat.agendaSteps : [];
-  doc.setFontSize(12);
-  doc.setTextColor(33, 47, 61);
-  doc.text("Agenda Visual Actual", 15, yPos);
-  yPos += 7;
+  const log = Array.isArray(window.vvClinicalLog) ? window.vvClinicalLog : [];
 
-  doc.setFontSize(10);
-  doc.setTextColor(60, 72, 88);
+  // Categorías CAA ordenadas
+  const catEntries = Object.entries(categories)
+    .map(([cat, count]) => ({ cat, count: Number(count) || 0 }))
+    .filter((c) => c.count > 0)
+    .sort((a, b) => b.count - a.count);
 
-  if (pasos.length > 0) {
-    pasos.forEach((step, idx) => {
-      if (yPos > 265) {
-        doc.addPage();
-        yPos = 25;
-      }
-      const stepTitle = typeof step === "string" ? step : step && (step.text || step.title || step.label) ? (step.text || step.title || step.label) : `Paso ${idx + 1}`;
-      const done = Boolean(step && typeof step === "object" && step.completed);
-      const statusMark = done ? "[Completado]" : "[Pendiente]";
-      doc.text(`${idx + 1}. ${stepTitle} — ${statusMark}`, 18, yPos);
-      yPos += 6;
+  const topCategory = catEntries.length > 0 ? catEntries[0].cat : "Ninguna aún";
+  const maxCatCount = catEntries.length > 0 ? catEntries[0].count : 0;
+
+  // Agrupación de ejercicios desde vvClinicalLog
+  const ejMap = {};
+  log.forEach((r) => {
+    if (!r) return;
+    const nombre = r.ejercicio || r.exercise || r.tipo || r.categoria || "Ejercicio general";
+    if (!ejMap[nombre]) {
+      ejMap[nombre] = { nombre, intentos: 0, aciertos: 0, exigencia: r.exigencia || (r.custom ? "Media" : "Media") };
+    }
+    ejMap[nombre].intentos += 1;
+    if (r.esAcierto) ejMap[nombre].aciertos += 1;
+  });
+  const ejercicios = Object.values(ejMap);
+
+  const evalEj = (ej) => {
+    const pct = ej.intentos > 0 ? Math.round((ej.aciertos / ej.intentos) * 100) : 0;
+    if (ej.intentos < minIntentos) {
+      return { pct, lectura: "Muestra insuficiente", color: [154, 167, 165], badgeBg: [244, 238, 220], badgeTxt: [110, 88, 20] };
+    }
+    if (pct >= 85) {
+      return { pct, lectura: "Fortaleza consolidada", color: [43, 122, 86], badgeBg: [223, 240, 232], badgeTxt: [26, 94, 63] };
+    }
+    if (pct < 55) {
+      return { pct, lectura: "Área de mejora prioritaria", color: [201, 106, 43], badgeBg: [250, 232, 220], badgeTxt: [140, 61, 18] };
+    }
+    return { pct, lectura: "En desarrollo", color: [46, 125, 120], badgeBg: [230, 239, 247], badgeTxt: [34, 84, 125] };
+  };
+
+  // ==================== PÁGINA 1 ====================
+  // Banner
+  doc.setFillColor(29, 78, 79);
+  doc.rect(0, 0, 210, 28, "F");
+  doc.setFontSize(7.5);
+  doc.setTextColor(210, 232, 228);
+  doc.text("CENIOR · REPORTE CLÍNICO V9", 14, 9);
+  doc.setFontSize(15.5);
+  doc.setTextColor(255, 255, 255);
+  doc.text("VozVisual — Reporte Clínico de Progreso", 14, 17);
+  doc.setFontSize(9);
+  doc.setTextColor(230, 242, 240);
+  doc.text("CAA, Estimulación del Lenguaje y Apoyo Neuropsicológico", 14, 23.5);
+
+  let y = 34;
+
+  // Ficha del paciente
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(210, 223, 220);
+  doc.rect(14, y, 182, 16, "FD");
+  doc.setFillColor(237, 244, 242);
+  doc.rect(14, y, 34, 8, "F");
+  doc.rect(105, y, 30, 8, "F");
+  doc.rect(14, y + 8, 34, 8, "F");
+  doc.rect(105, y + 8, 30, 8, "F");
+  doc.line(14, y + 8, 196, y + 8);
+  doc.line(105, y, 105, y + 16);
+
+  doc.setFontSize(8);
+  doc.setTextColor(29, 78, 79);
+  doc.text("Paciente", 16, y + 5.3);
+  doc.text("Fecha", 107, y + 5.3);
+  doc.text("Grupo etario", 16, y + 13.3);
+  doc.text("Umbral", 107, y + 13.3);
+
+  doc.setTextColor(29, 43, 41);
+  doc.text(patientName.slice(0, 28), 50, y + 5.3);
+  doc.text(fechaEmision, 137, y + 5.3);
+  doc.text(String(ageGroupLabel).slice(0, 24), 50, y + 13.3);
+  doc.text(`Mín. ${minIntentos} intentos`, 137, y + 13.3);
+
+  y += 21;
+
+  // Alcance
+  doc.setFillColor(246, 250, 249);
+  doc.setDrawColor(203, 217, 213);
+  doc.rect(14, y, 182, 12, "FD");
+  doc.setFillColor(46, 125, 120);
+  doc.rect(14, y, 2, 12, "F");
+  doc.setFontSize(7.6);
+  doc.setTextColor(29, 43, 41);
+  doc.text(
+    "Alcance del corte: Comunicación libre (CAA), ejercicios evaluados y agenda visual predictiva se reportan en dominios separados.",
+    19,
+    y + 7.2
+  );
+
+  y += 19;
+
+  // 1. Comunicación libre (CAA)
+  doc.setFillColor(46, 125, 120);
+  doc.rect(14, y - 4, 2, 5.5, "F");
+  doc.setFontSize(10.5);
+  doc.setTextColor(29, 78, 79);
+  doc.text("1. Comunicación libre, categoría semántica y rastreo de estímulos (CAA)", 18, y);
+  y += 5;
+
+  // KPIs
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(210, 223, 220);
+  doc.rect(14, y, 89, 14, "FD");
+  doc.rect(107, y, 89, 14, "FD");
+  doc.setFontSize(11);
+  doc.setTextColor(29, 78, 79);
+  doc.text(`${totalClicks} activaciones`, 18, y + 6.5);
+  doc.text(`${topCategory}${maxCatCount > 0 ? ` (${maxCatCount})` : ""}`.slice(0, 26), 111, y + 6.5);
+  doc.setFontSize(7.2);
+  doc.setTextColor(79, 99, 96);
+  doc.text(`Uso libre (${catEntries.length} categoría(s); no puntúa)`, 18, y + 11.2);
+  doc.text("Categoría principal · foco de interés o dominio", 111, y + 11.2);
+  y += 18;
+
+  // Tabla CAA
+  doc.setFillColor(233, 241, 239);
+  doc.rect(14, y, 182, 6.5, "F");
+  doc.setFontSize(7.5);
+  doc.setTextColor(29, 78, 79);
+  doc.text("Categoría", 16, y + 4.5);
+  doc.text("Activaciones", 68, y + 4.5);
+  doc.text("Señal", 102, y + 4.5);
+  doc.text("Uso clínico / encadenamiento", 132, y + 4.5);
+  y += 6.5;
+
+  doc.setFontSize(7.4);
+  if (catEntries.length > 0) {
+    catEntries.slice(0, 6).forEach((item) => {
+      doc.setDrawColor(231, 239, 237);
+      doc.line(14, y + 6.5, 196, y + 6.5);
+      doc.setTextColor(29, 43, 41);
+      doc.text(item.cat.slice(0, 24), 16, y + 4.5);
+      doc.text(String(item.count), 68, y + 4.5);
+      doc.text(item.count >= 2 ? "Interés / dominio" : "Uso libre", 102, y + 4.5);
+      doc.text("Ancla para frase corta y ampliar vocabulario afín.", 132, y + 4.5);
+      y += 6.5;
     });
   } else {
-    doc.text("Sin pasos configurados en la agenda visual actual.", 18, yPos);
-    yPos += 6;
+    doc.setTextColor(90, 106, 103);
+    doc.text("Sin activaciones de pictogramas registradas en este corte.", 16, y + 4.8);
+    y += 7;
   }
 
-  yPos += 6;
+  y += 10;
 
-  // Cálculo de porcentajes para barras de progreso
-  const log = Array.isArray(window.vvClinicalLog) ? window.vvClinicalLog : [];
-  const totalEj = log.length;
-  const aciertosEj = log.filter((r) => r && r.esAcierto).length;
-  const pctEj = totalEj > 0 ? Math.round((aciertosEj / totalEj) * 100) : 0;
+  // 2. Desempeño en ejercicios evaluados
+  doc.setFillColor(46, 125, 120);
+  doc.rect(14, y - 4, 2, 5.5, "F");
+  doc.setFontSize(10.5);
+  doc.setTextColor(29, 78, 79);
+  doc.text("2. Desempeño en ejercicios evaluados (ponderado por umbral)", 18, y);
+  y += 5;
+
+  doc.setFillColor(29, 78, 79);
+  doc.rect(14, y, 182, 7, "F");
+  doc.setFontSize(7.4);
+  doc.setTextColor(255, 255, 255);
+  doc.text("Ejercicio", 16, y + 4.8);
+  doc.text("Exig.", 72, y + 4.8);
+  doc.text("Int.", 88, y + 4.8);
+  doc.text("Precisión", 101, y + 4.8);
+  doc.text("Barra", 128, y + 4.8);
+  doc.text("Lectura clínica", 156, y + 4.8);
+  y += 7;
+
+  if (ejercicios.length > 0) {
+    ejercicios.slice(0, 8).forEach((ej) => {
+      const ev = evalEj(ej);
+      doc.setDrawColor(231, 239, 237);
+      doc.line(14, y + 7.5, 196, y + 7.5);
+      doc.setFontSize(7.4);
+      doc.setTextColor(29, 43, 41);
+      doc.text(ej.nombre.slice(0, 28), 16, y + 5);
+      doc.text(ej.exigencia, 72, y + 5);
+      doc.text(String(ej.intentos), 88, y + 5);
+      doc.text(`${ev.pct}% (${ej.aciertos}/${ej.intentos})`, 101, y + 5);
+
+      // Barra
+      doc.setFillColor(231, 238, 236);
+      doc.rect(128, y + 2.8, 24, 2.8, "F");
+      doc.setFillColor(ev.color[0], ev.color[1], ev.color[2]);
+      doc.rect(128, y + 2.8, Math.max(0.5, (24 * ev.pct) / 100), 2.8, "F");
+
+      // Badge lectura
+      doc.setFillColor(ev.badgeBg[0], ev.badgeBg[1], ev.badgeBg[2]);
+      doc.rect(155, y + 1.5, 39, 4.6, "F");
+      doc.setFontSize(6.6);
+      doc.setTextColor(ev.badgeTxt[0], ev.badgeTxt[1], ev.badgeTxt[2]);
+      doc.text(ev.lectura, 156.5, y + 4.8);
+
+      y += 7.5;
+    });
+  } else {
+    doc.setFontSize(7.5);
+    doc.setTextColor(90, 106, 103);
+    doc.text("Sin intentos registrados aún en vvClinicalLog.", 16, y + 5);
+    y += 8;
+  }
+
+  y += 3;
+  doc.setFontSize(6.9);
+  doc.setTextColor(79, 99, 96);
+  doc.text(
+    `Regla: Fortaleza y Área de mejora exigen >= ${minIntentos} intentos. Con menos de ${minIntentos} se etiqueta como Muestra insuficiente.`,
+    14,
+    y + 2
+  );
+
+  // ==================== PÁGINA 2 (Salto limpio antes del bloque 3) ====================
+  doc.addPage();
+  y = 20;
+
+  // 3. Agenda visual predictiva
+  doc.setFillColor(46, 125, 120);
+  doc.rect(14, y - 4, 2, 5.5, "F");
+  doc.setFontSize(10.5);
+  doc.setTextColor(29, 78, 79);
+  doc.text("3. Agenda visual predictiva — Seguimiento ejecutivo (perfil activo)", 18, y);
+  y += 5;
 
   const completados = pasos.filter((s) => s && typeof s === "object" && s.completed).length;
   const pctAgenda = pasos.length > 0 ? Math.round((completados / pasos.length) * 100) : 0;
 
-  const totalCustom = log.filter((r) => r && r.custom).length;
-  const aciertosCustom = log.filter((r) => r && r.custom && r.esAcierto).length;
-  const pctCustom = totalCustom > 0 ? Math.round((aciertosCustom / totalCustom) * 100) : 0;
+  doc.setFillColor(233, 241, 239);
+  doc.rect(14, y, 182, 6.5, "F");
+  doc.setFontSize(7.5);
+  doc.setTextColor(29, 78, 79);
+  doc.text("#", 17, y + 4.5);
+  doc.text("Paso / actividad", 26, y + 4.5);
+  doc.text("Estado", 155, y + 4.5);
+  y += 6.5;
 
-  if (yPos > 225) {
-    doc.addPage();
-    yPos = 25;
-  }
+  doc.setFontSize(7.5);
+  if (pasos.length > 0) {
+    pasos.forEach((step, idx) => {
+      if (y > 255) {
+        doc.addPage();
+        y = 20;
+      }
+      const stepTitle =
+        typeof step === "string"
+          ? step
+          : step && (step.text || step.title || step.label)
+            ? step.text || step.title || step.label
+            : `Paso ${idx + 1}`;
+      const done = Boolean(step && typeof step === "object" && step.completed);
+      doc.setDrawColor(231, 239, 237);
+      doc.line(14, y + 6.5, 196, y + 6.5);
+      doc.setTextColor(29, 43, 41);
+      doc.text(String(idx + 1), 17, y + 4.5);
+      doc.text(String(stepTitle).slice(0, 62), 26, y + 4.5);
 
-  doc.setFontSize(12);
-  doc.setTextColor(33, 47, 61);
-  doc.text("Resumen Gráfico de Progreso", 15, yPos);
-  yPos += 12;
-
-  drawPdfProgressBar(
-    doc,
-    20,
-    yPos,
-    150,
-    6,
-    pctEj,
-    `Precisión en ejercicios: ${pctEj}% (${aciertosEj}/${totalEj})`,
-    [80, 184, 156]
-  );
-  yPos += 15;
-
-  drawPdfProgressBar(
-    doc,
-    20,
-    yPos,
-    150,
-    6,
-    pctAgenda,
-    `Avance en Agenda Visual: ${pctAgenda}% (${completados}/${pasos.length})`,
-    [52, 132, 219]
-  );
-  yPos += 15;
-
-  drawPdfProgressBar(
-    doc,
-    20,
-    yPos,
-    150,
-    6,
-    pctCustom,
-    `Ejercicios personalizados correctos: ${pctCustom}% (${aciertosCustom}/${totalCustom})`,
-    [230, 126, 34]
-  );
-
-  // Pie de página seguro
-  if (yPos > 272) {
-    doc.addPage();
-    yPos = 25;
+      doc.setFillColor(done ? 223 : 236, done ? 240 : 239, done ? 232 : 239);
+      doc.rect(154, y + 1.2, 26, 4.3, "F");
+      doc.setTextColor(done ? 26 : 84, done ? 94 : 98, done ? 63 : 96);
+      doc.text(done ? "Completado" : "Pendiente", 156, y + 4.3);
+      y += 6.5;
+    });
   } else {
-    yPos += 12;
+    doc.setTextColor(90, 106, 103);
+    doc.text("Sin pasos configurados en la agenda visual actual.", 16, y + 4.8);
+    y += 7;
   }
 
-  doc.setFontSize(9);
-  doc.setTextColor(150, 150, 150);
+  y += 12;
+
+  // 4. Síntesis clínica ampliada y sugerencias
+  doc.setFillColor(46, 125, 120);
+  doc.rect(14, y - 4, 2, 5.5, "F");
+  doc.setFontSize(10.5);
+  doc.setTextColor(29, 78, 79);
+  doc.text("4. Síntesis clínica ampliada y sugerencias automáticas de mejora", 18, y);
+  y += 6;
+
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(203, 217, 213);
+  doc.rect(14, y, 182, 26, "FD");
+  doc.setFontSize(7.6);
+  doc.setTextColor(29, 78, 79);
+  doc.text("1. CAA y semántica:", 17, y + 6);
+  doc.text("2. Ejercicios evaluados:", 17, y + 14);
+  doc.text("3. Agenda / ejecutivo:", 17, y + 22);
+
+  const totalEj = log.length;
+  const aciertosEj = log.filter((r) => r && r.esAcierto).length;
+  const pctEj = totalEj > 0 ? Math.round((aciertosEj / totalEj) * 100) : 0;
+
+  doc.setTextColor(29, 43, 41);
+  doc.text(`${totalClicks} activaciones totales; categoría principal: ${topCategory} (${maxCatCount}).`, 58, y + 6);
+  doc.text(`${aciertosEj}/${totalEj} aciertos (${pctEj}%) en ${ejercicios.length} tipo(s) de ejercicio registrados.`, 58, y + 14);
+  doc.text(`Cumplimiento actual de agenda visual: ${completados}/${pasos.length} pasos (${pctAgenda}%).`, 58, y + 22);
+
+  y += 33;
+
+  // Tabla de sugerencias automáticas
+  doc.setFillColor(29, 78, 79);
+  doc.rect(14, y, 182, 6.5, "F");
+  doc.setFontSize(7.4);
+  doc.setTextColor(255, 255, 255);
+  doc.text("Eje de observancia", 16, y + 4.5);
+  doc.text("Prioridad", 64, y + 4.5);
+  doc.text("Acción sugerida / encadenamiento clínico", 90, y + 4.5);
+  y += 6.5;
+
+  const sugerencias = [
+    { eje: "Pictogramas y semántica", prio: "Alta", acc: `Usar ${topCategory} como ancla para ampliar frases cortas y redes léxicas.` },
+    { eje: "Ejercicios y muestra", prio: "Consolidar", acc: `Asegurar >= ${minIntentos} intentos por ejercicio antes de emitir conclusiones definitivas.` },
+    { eje: "Agendas incompletas", prio: pctAgenda < 100 ? "Vigilancia" : "Mantener", acc: pctAgenda < 100 ? "Revisar pasos pendientes con familia/equipo y modelar transiciones." : "Mantener autonomía en la rutina completada." }
+  ];
+
+  doc.setFontSize(7.3);
+  sugerencias.forEach((s) => {
+    doc.setDrawColor(231, 239, 237);
+    doc.line(14, y + 7, 196, y + 7);
+    doc.setTextColor(29, 43, 41);
+    doc.text(s.eje, 16, y + 4.8);
+    doc.text(s.prio, 64, y + 4.8);
+    doc.text(s.acc.slice(0, 68), 90, y + 4.8);
+    y += 7;
+  });
+
+  y += 8;
+
+  // Criterio de derivación
+  doc.setFillColor(253, 246, 236);
+  doc.setDrawColor(229, 198, 156);
+  doc.rect(14, y, 182, 16, "FD");
+  doc.setFillColor(184, 107, 36);
+  doc.rect(14, y, 2.5, 16, "F");
+  doc.setFontSize(7.6);
+  doc.setTextColor(125, 67, 16);
+  doc.text("Criterio de derivación / búsqueda de asistencia clínica (si aplica)", 19, y + 5.5);
+  doc.setFontSize(7.1);
+  doc.setTextColor(70, 50, 30);
   doc.text(
-    "Generado automáticamente por la plataforma VozVisual (CAA & Estimulación del Lenguaje).",
-    15,
-    yPos
+    "Considerar interconsulta interdisciplinaria si persisten dificultades en varios cortes consecutivos, bloqueos en transiciones de agenda o signos de alerta atencional/auditiva.",
+    19,
+    y + 11.2,
+    { maxWidth: 173 }
   );
+
+  // Pie de página
+  doc.setFontSize(7.2);
+  doc.setTextColor(120, 130, 128);
+  doc.text("Generado por VozVisual · Reporte clínico v9 (CENIOR).", 14, 286);
 
   const safeFileName = patientName
     .normalize("NFD")
