@@ -6582,12 +6582,54 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
 
   const imgPersonalizada = fuentes.find((u) => u && u !== svgFallback) || "";
   
+ const normalizarClave = (str) =>
+    String(str || "")
+      .replace(emojiRegex, "")
+      .trim()
+      .toLowerCase();
+
+  const claveCorrecta = normalizarClave(correctaRaw || correcta);
+
   grid.innerHTML = "";
   opcionesBarajadas.forEach((opcionTexto) => {
     const b = document.createElement("button");
     b.className = "fono-option";
     b.type = "button";
-    b.innerText = opcionTexto;
+
+    const esCorrecta =
+      Boolean(imgPersonalizada) &&
+      claveCorrecta &&
+      normalizarClave(opcionTexto).includes(claveCorrecta);
+
+    if (esCorrecta) {
+      b.style.display = "flex";
+      b.style.alignItems = "center";
+      b.style.justifyContent = "center";
+      b.style.gap = "10px";
+
+      const spanTxt = document.createElement("span");
+      spanTxt.textContent = opcionTexto;
+
+      const imgBtn = document.createElement("img");
+      imgBtn.src = imgPersonalizada;
+      imgBtn.alt = safeAlt;
+      imgBtn.dataset.semImg = "1";
+      imgBtn.style.cssText =
+        "width:36px;height:36px;object-fit:contain;border-radius:8px;background:#fff;flex-shrink:0;";
+
+      imgBtn.addEventListener(
+        "error",
+        () => {
+          imgBtn.remove();
+        },
+        { once: true }
+      );
+
+      b.append(spanTxt, imgBtn);
+    } else {
+      b.innerText = opcionTexto;
+    }
+
     b.addEventListener("click", () => {
       if (typeof checkSem === "function") {
         checkSem(opcionTexto);
