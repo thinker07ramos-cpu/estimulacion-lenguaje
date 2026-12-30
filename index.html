@@ -6580,6 +6580,8 @@ function renderSemanticaRound(listaEjercicios, itemActual) {
 
   const opcionesBarajadas = [...opcionesUnicas].sort(() => Math.random() - 0.5);
 
+  const imgPersonalizada = fuentes.find((u) => u && u !== svgFallback) || "";
+  
   grid.innerHTML = "";
   opcionesBarajadas.forEach((opcionTexto) => {
     const b = document.createElement("button");
