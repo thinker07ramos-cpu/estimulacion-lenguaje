@@ -3569,15 +3569,48 @@ function exportPatientPDF() {
   const topCategory = topCatRow ? topCatRow.cat : "Ninguna aún";
   const maxCatCount = topCatRow ? topCatRow.veces : 0;
 
-  // 2) Agrupación de ejercicios evaluados desde vvClinicalLog
+  // 2) Agrupación de ejercicios evaluados desde vvClinicalLog (+ respaldo en localStorage)
+  const formatExerciseName = (raw) => {
+    const map = {
+      "sonido-inicial": "Sonido inicial",
+      "unir-palabra": "Unir palabra con objeto",
+      "asociacion-semantica": "Asociación semántica",
+      "agrupar": "Agrupar"
+    };
+    const key = String(raw || "").trim().toLowerCase();
+    if (map[key]) return map[key];
+    return key
+      ? key.replace(/[-_]+/g, " ").replace(/^\w/, (c) => c.toUpperCase())
+      : "Ejercicio general";
+  };
+
+  let logSource = Array.isArray(window.vvClinicalLog) && window.vvClinicalLog.length
+    ? window.vvClinicalLog
+    : [];
+  if (!logSource.length && Array.isArray(pat.clinicalLog)) {
+    logSource = pat.clinicalLog;
+  }
+  if (!logSource.length) {
+    try {
+      const saved = JSON.parse(localStorage.getItem("vvClinicalLog") || "[]");
+      if (Array.isArray(saved)) logSource = saved;
+    } catch (_) {}
+  }
+
   const ejMap = {};
-  log.forEach((r) => {
+  logSource.forEach((r) => {
     if (!r) return;
-    const nombre = r.ejercicio || r.exercise || r.tipo || r.categoria || "Ejercicio general";
+    const nombre = formatExerciseName(r.exercise || r.ejercicio || r.tipo || r.categoria);
     if (!ejMap[nombre]) {
       ejMap[nombre] = {
         nombre,
-        exigencia: r.exigencia || (r.custom ? "Media" : /asoci|agrup|semánt/i.test(nombre) ? "Alta" : /sonido|fonolog/i.test(nombre) ? "Media" : "Baja"),
+        exigencia:
+          r.exigencia ||
+          (/asoci|agrup|semánt/i.test(nombre)
+            ? "Alta"
+            : /sonido|fonolog/i.test(nombre)
+              ? "Media"
+              : "Baja"),
         intentos: 0,
         aciertos: 0
       };
