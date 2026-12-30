@@ -6530,7 +6530,8 @@ function pickNonRepeatingItem(items, lastItem, getKey) {
     custom: Boolean(isCustom),
     timestamp: Date.now()
   });
-
+try { localStorage.setItem("vvClinicalLog", JSON.stringify(window.vvClinicalLog)); } catch (_) {}
+      
   if (typeof persistState === "function") {
     persistState();
   }
